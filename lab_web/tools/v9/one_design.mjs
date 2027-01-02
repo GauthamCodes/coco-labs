@@ -7,7 +7,7 @@
  *
  * It opens every page of look.mjs at the three sizes, every chapter with all its parts, and every public address
  * (public_pages.json) once, and reads what the browser really draws: typeface, size and weight of every text, every
- * colour, every corner, every shadow. Anything that is not a value of src/design/design.css fails, and so does a page
+ * colour, every corner, every shadow (Drive's controls alone may round theirs, 2026-12-29). Anything that is not a value of src/design/design.css fails, and so does a page
  * without the one header, with a header that moved, with two labels, with two filled main buttons on one screen, or with
  * anything light that is larger than a button: there is no light page. Text has the four sizes; only a heading, which is
  * in Barlow Condensed, may grow with the window (28 to 156 px). A gradient may only darken a picture under its words, or be
@@ -28,7 +28,7 @@ export const DESIGN = {
   colours: [...new Set(Object.values(values).filter((v) => /^#[\da-f]{6}$/i.test(v)).map((v) => [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)).join(',')))],
   sizes: Object.entries(values).filter(([n]) => /^--t\d\d$/.test(n)).map(([, v]) => parseFloat(v)),
   faces: ['--sans', '--sign', '--mono'].map((n) => values[n].split(',')[0].replaceAll("'", '')),
-  weights: ['400', '500', '600'], corner: parseFloat(values['--corner']),
+  weights: ['400', '500', '600'], corner: parseFloat(values['--corner']), round: parseFloat(values['--round']),
   sign: values['--sign'].split(',')[0].replaceAll("'", ''), night: [1, 3, 5].map((i) => parseInt(values['--bg'].slice(i, i + 2), 16)).join(','),
 };
 
@@ -56,7 +56,7 @@ export function strangers(d) {
     if (/gradient/.test(s.backgroundImage) && !e.closest('.cl-scale, .cl-key, .in-ends, .in-heat') && !s.backgroundImage.match(/rgba?\([^)]*\)/g)?.every((c) => c.replace(/^rgba?\(|\)$/g, '').split(', ').slice(0, 3).join(',') === d.night || /, 0\)$/.test(c))) add('a gradient', e);
     if (/^(INPUT)$/.test(e.tagName) && /^(checkbox|radio|color)$/.test(e.type)) continue;   // the browser draws them
     for (const side of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(s[`border${side}Width`]) && s[`border${side}Style`] !== 'none') { const c = rgb(s[`border${side}Color`]); if (c.seen && !colours.has(c.is)) { add(`border ${c.is}`, e); break; } }
-    for (const corner of ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft']) { const r = s[`border${corner}Radius`]; if (!(r === '0px' || r === '50%' || parseFloat(r) === d.corner)) { add(`corner ${r}`, e); break; } }
+    for (const corner of ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft']) { const r = s[`border${corner}Radius`]; if (!(r === '0px' || r === '50%' || parseFloat(r) === d.corner || (parseFloat(r) === d.round && e.closest('.dr, .dr-stop-layer')))) { add(`corner ${r}`, e); break; } }
     for (const shadow of [s.boxShadow, s.textShadow]) if (shadow !== 'none') { const blur = shadow.match(/-?[\d.]+px -?[\d.]+px (-?[\d.]+)px/); if (blur && parseFloat(blur[1]) > 0 && !shadow.startsWith(`rgb(${d.night.replaceAll(',', ', ')})`)) add('a soft shadow', e); }
   }
   return [...found].map(([k, n]) => (n > 1 ? `${k} (${n} times)` : k));

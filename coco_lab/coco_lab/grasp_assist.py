@@ -298,7 +298,9 @@ class GraspAssist:
     Inputs (``config``): ``assist.grasp=go`` (the G button: pick the best
     candidate, or release what is carried), ``assist.target=<object id>|any``
     (restrict the choice), ``assist.abort=1``. A person's teleop, a goal click
-    or STOP ends an attempt (STOP > the person > assists, README invariant 3).
+    or STOP ends an attempt (STOP > the person > assists, README invariant 3);
+    during a release it ends the letting go, and COCO goes on holding the object.
+    A release whose put-down point is in a wall or shelf is refused.
     """
 
     def __init__(self, arena):
@@ -363,7 +365,9 @@ class GraspAssist:
         """Advance the attempt one tick (after the robot moved and scanned)."""
         if self.pending_abort:
             self.pending_abort = False
-            if self.phase not in ('idle', 'carry'):
+            if self.phase == 'release':
+                self._hold_on(a, 'aborted by the person')
+            elif self.phase not in ('idle', 'carry'):
                 self._end(a, 'aborted', 'aborted by the person')
         if self.pending:
             self.pending = False
@@ -380,6 +384,13 @@ class GraspAssist:
 
     def _press(self, a) -> None:
         if self.phase == 'carry':
+            x, y, th = a.pose
+            mid = (WINDOW[0] + WINDOW[1]) / 2
+            if a.smap.is_blocked(x + mid * math.cos(th), y + mid * math.sin(th)):
+                # v8.0.1 ninth look (R4): put down there, it would stay inside the wall or shelf
+                self.reason = f'no room to put {self.target} down: a wall or shelf is in front'
+                self._stage(a, 'refused', self.target, self.reason)
+                return
             self.phase, self.since = 'release', a.t_world
             self._drive(a, 0.0, 0.0)
             self._stage(a, 'release', self.target, 'ok')
@@ -597,7 +608,10 @@ class GraspAssist:
 
     def _script(self, a) -> None:
         if self._interrupted(a):
-            self._end(a, 'aborted', 'the person took the wheels, or STOP')
+            if self.phase == 'release':
+                self._hold_on(a, 'the person took the wheels, or STOP')
+            else:
+                self._end(a, 'aborted', 'the person took the wheels, or STOP')
             return
         self._drive(a, 0.0, 0.0)
         t = a.t_world - self.since
@@ -639,6 +653,18 @@ class GraspAssist:
         mid = (WINDOW[0] + WINDOW[1]) / 2
         o.update(x=x + mid * math.cos(th), y=y + mid * math.sin(th),
                  z=self._floor_at(a, x, y))
+
+    def _hold_on(self, a, why) -> None:
+        """
+        End an interrupted release: the magnet still holds the object (v8.0.1 ninth look, R1).
+
+        The release is the assist's own action, so the person, a goal or STOP interrupts it
+        and COCO goes on carrying; the wheels stay with whoever took them. (Before, the
+        attempt ended with the object still marked carried and nothing carrying it.)
+        """
+        self.reason = f'{why}: still holding {self.target}'
+        self._stage(a, 'aborted', self.target, self.reason)
+        self.phase, self.since = 'carry', a.t_world
 
     def carried(self) -> Optional[str]:
         """Return the id of the object the magnet holds, if any."""

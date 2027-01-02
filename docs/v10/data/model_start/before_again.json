@@ -1,0 +1,89 @@
+{
+ "what": "the drive worker's start in Pyodide-in-Node (tools/perf/model_start.mjs): middle of the runs, milliseconds",
+ "site": "/tmp/dist_base",
+ "runs": 5,
+ "node": "v24.21.0",
+ "coco_lab_zip_sha256": "acaf2d7949d49fed5e43a441aca9b471d989bb6cc1b946b6055f1645ced99066",
+ "hashes": [
+  "07c5c57bdff8c1f6f53374baac675092cbe777985315d1a50ceccda5c57bceaa"
+ ],
+ "middle": {
+  "pyodide_ms": 445,
+  "import_ms": 152,
+  "pack_ms": 65,
+  "game_init_ms": 813,
+  "again_ms": 781,
+  "to_drive_ms": 1475
+ },
+ "all": [
+  {
+   "pyodide_ms": 454,
+   "import_ms": 152,
+   "pack_ms": 66,
+   "game_init_ms": 810,
+   "again_ms": 783
+  },
+  {
+   "pyodide_ms": 445,
+   "import_ms": 176,
+   "pack_ms": 67,
+   "game_init_ms": 838,
+   "again_ms": 784
+  },
+  {
+   "pyodide_ms": 427,
+   "import_ms": 149,
+   "pack_ms": 65,
+   "game_init_ms": 820,
+   "again_ms": 781
+  },
+  {
+   "pyodide_ms": 426,
+   "import_ms": 146,
+   "pack_ms": 65,
+   "game_init_ms": 795,
+   "again_ms": 778
+  },
+  {
+   "pyodide_ms": 447,
+   "import_ms": 152,
+   "pack_ms": 65,
+   "game_init_ms": 813,
+   "again_ms": 774
+  }
+ ],
+ "conditions": {
+  "start": {
+   "gpu_driver": "unavailable",
+   "at_utc": "2026-12-28T22:27:29.316Z",
+   "power_profile": "unknown",
+   "ac_power": null,
+   "battery": null,
+   "cpu_governor": "unknown",
+   "load_average": {
+    "1m": 0.96,
+    "5m": 1.16,
+    "15m": 1.41
+   },
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "threads": 4,
+   "standard": false
+  },
+  "end": {
+   "gpu_driver": "unavailable",
+   "at_utc": "2026-12-28T22:27:40.948Z",
+   "power_profile": "unknown",
+   "ac_power": null,
+   "battery": null,
+   "cpu_governor": "unknown",
+   "load_average": {
+    "1m": 1.29,
+    "5m": 1.22,
+    "15m": 1.43
+   },
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "threads": 4,
+   "standard": false
+  }
+ }
+}

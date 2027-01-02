@@ -600,7 +600,13 @@ def _check_actor(a, rects, inner) -> None:
         for j in range(n + 1):
             f = j / n
             corners = obb_corners(x0 + f * (x1 - x0), y0 + f * (y1 - y0), yaw, length, width)
+            # obb_hits_rect's own first test, done once for the quad: a rectangle it
+            # clears is never asked (the answer, and so the spec's verdict, is the same)
+            xs, ys = [p[0] for p in corners], [p[1] for p in corners]
+            hx, lx, hy, ly = max(xs), min(xs), max(ys), min(ys)
             for rid, r in rects:
+                if hx <= r[0] or lx >= r[1] or hy <= r[2] or ly >= r[3]:
+                    continue
                 if obb_hits_rect(corners, r):
                     raise SpecError(f'{w}: its lane runs through {rid!r} near '
                                     f'({x0 + f * (x1 - x0):.2f}, {y0 + f * (y1 - y0):.2f})')

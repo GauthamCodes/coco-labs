@@ -121,6 +121,11 @@ def validate(e: Dict) -> None:
     if t in ('code', 'benchmark'):
         file_text(e['starter'])
         file_text(e['solution'])
+    if 'yours' in e:
+        names = _defs(file_text(e['starter'])) if t == 'code' else {}
+        if not (isinstance(e['yours'], list) and e['yours'] and
+                all(isinstance(n, str) and n in names and n != e['entry'] for n in e['yours'])):
+            raise CourseError(f'{e["id"]}: yours names functions of the starter (not its entry)')
     if not e.get('checks'):
         raise CourseError(f'{e["id"]}: at least one check')
     for c in e['checks']:
@@ -194,24 +199,31 @@ def scenarios(e: Dict, which: str, answer: Optional[Dict] = None) -> List[Dict]:
                 f = B.features(w, s)
                 if f is None or not _keep(f, g.get('keep', {})):
                     continue
-                scen.append(dict(s, features=f))
+                s = dict(s, features=f)
+                if e.get('zones'):
+                    s['zone'] = _zone(e, _trip(s))
+                    if not _way_round(e, _trip(s), s['zone']):
+                        continue   # nobody could make this trip (v8.0.1)
+                scen.append(s)
                 if len(scen) == n:
                     break
             if len(scen) == n:
                 break
         if len(scen) < n:
             raise CourseError(f'{e["id"]}: only {len(scen)} of {n} {which} scenarios pass')
-    out = []
-    keep = ('start', 'goal', 'seed', 'config', 'kidnap', 'kidnap_at_s')
-    for i, s in enumerate(scen):
-        d = {k: s[k] for k in keep if k in s}
-        d['id'] = f'{which[0]}{i + 1}'
-        d['start'] = [round(v, 6) for v in d['start']]
-        d['goal'] = [round(v, 6) for v in d['goal'][:2]]
-        out.append(d)
+    out = [_trip(s, f'{which[0]}{i + 1}') for i, s in enumerate(scen)]
     if e.get('zones'):
-        out = [dict(s, zone=_zone(e, s)) for s in out]
+        out = [dict(d, zone=s['zone'] if 'zone' in s else _zone(e, d)) for d, s in zip(out, scen)]
     return out
+
+
+def _trip(s: Dict, name: str = 'x1') -> Dict:
+    """Return what an experiment takes of a drawn scenario."""
+    d = {k: s[k] for k in ('start', 'goal', 'seed', 'config', 'kidnap', 'kidnap_at_s') if k in s}
+    d['id'] = name
+    d['start'] = [round(v, 6) for v in d['start']]
+    d['goal'] = [round(v, 6) for v in d['goal'][:2]]
+    return d
 
 
 def _zone(e: Dict, s: Dict) -> List[float]:
@@ -224,6 +236,34 @@ def _zone(e: Dict, s: Dict) -> List[float]:
     half = e['zones']['half_m']
     return [round(mid[0] - half, 3), round(mid[1] - half, 3),
             round(mid[0] + half, 3), round(mid[1] + half, 3)]
+
+
+def _way_round(e: Dict, s: Dict, zone: List[float]) -> bool:
+    """Return whether the trip can be made with the zone closed (any way will do)."""
+    from heapq import heappop, heappush
+
+    from . import experiments as ex
+    from .costmap import InflationParams
+    from .exp_families import COSTMAPS
+    w = ex.world(e['world'])
+    m = w.lab_map
+    p = ex.plan(_spec(e, [{'name': 'astar'}], [dict(s, zone=None)]))['runs'][0]['params']
+    _, grid = COSTMAPS.get(w, InflationParams(p['inflation_radius'], p['cost_scaling_factor'],
+                                              p['robot_radius']),
+                           p['connectivity'], p['cost_weight'])
+    a, b = m.cell_at(*s['start'][:2]), m.cell_at(*s['goal'][:2])
+    heap, seen = [(0, a)], {a}
+    while heap:
+        _, c = heappop(heap)
+        if c == b:
+            return True
+        for n in grid.neighbours(c):
+            if n not in seen:
+                seen.add(n)
+                x, y = m.cell_centre(*n)
+                if not (zone[0] <= x <= zone[2] and zone[1] <= y <= zone[3]):
+                    heappush(heap, (max(abs(n[0] - b[0]), abs(n[1] - b[1])), n))
+    return False
 
 
 def _reference_cells(e: Dict, s: Dict) -> List:
@@ -256,6 +296,60 @@ def _spec(e: Dict, algorithms: List[Dict], scen: List[Dict]) -> Dict:
     if e['family'] in ('control', 'localisation'):
         spec['limits'] = {'max_ticks': e.get('max_ticks', 1500)}
     return spec
+
+
+def _defs(src: str) -> Dict[str, tuple]:
+    """Return a file's top-level functions: ``{name: (first line, last line)}`` (1-based)."""
+    import ast
+    out = {}
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.FunctionDef):
+            first = min([node.lineno] + [d.lineno for d in node.decorator_list])
+            out[node.name] = (first, node.end_lineno)
+    return out
+
+
+def run_code(e: Dict, code: str) -> str:
+    """
+    Return the file that is run for an answer (v8.0.1).
+
+    That is the answer itself, or, for an exercise with ``yours``, the answer followed by the
+    starter without those functions. Such an exercise asks for those functions only
+    (m1-heuristic: ``heuristic()``); the rest of the starter, the search loop and what it
+    reports, is fixed. Defined after the answer, the starter's ``plan()`` and imports are the
+    ones that run, and they call the answer's ``heuristic()``. A file that reported every second
+    expansion of a loop of its own used to pass on half of h = 0's expansions. An answer that
+    keeps the starter's loop runs exactly as before, so its grade and digest are unchanged; its
+    own lines keep their numbers.
+    """
+    yours = e.get('yours')
+    if not yours:
+        return code
+    src = file_text(e['starter'])
+    cut = set()
+    for name, (a, b) in _defs(src).items():
+        if name in yours:
+            cut.update(range(a, b + 1))
+    lines = src.splitlines(keepends=True)
+    given = ''.join(line for i, line in enumerate(lines, 1) if i not in cut)
+    return (code.rstrip('\n') + '\n\n\n# -- the given part of the exercise (only '
+            + ', '.join(f'{n}()' for n in yours) + " above is the answer's) --\n" + given)
+
+
+def own_line(code: str, ran: str, line: Optional[int]) -> Optional[int]:
+    """
+    Return where a line of the file that ran (:func:`run_code`) stands in the answer (v8.0.1).
+
+    The answer's own lines keep their numbers. A line of the given part stands past its end; most
+    answers have the starter's loop in them too, so it is the only line there with the same words.
+    None when there is no such line, or more than one.
+    """
+    mine = code.splitlines()
+    if line is None or line <= len(mine):
+        return line
+    text = dict(enumerate(ran.splitlines(), 1)).get(line)
+    same = [i for i, t in enumerate(mine, 1) if t == text]
+    return same[0] if len(same) == 1 else None
 
 
 def _user_algo(code: str, params: Optional[Dict] = None) -> Dict:
@@ -401,15 +495,29 @@ def check_sum_ratio_min(c, runs, which, **_):
 
 
 def check_zone_avoid(c, runs, which, scen=None, **_):
-    """Planning: no cell of the path has its centre inside the scenario's no-go rectangle."""
+    """
+    Planning: no cell the path goes through has its centre inside the scenario's no-go rectangle.
+
+    The cells between two waypoints that are not neighbours count too, the same cells that
+    :func:`exp_families.measure_path` tests for walls. Until v8.0.1 only the waypoints did, and a
+    path that left out the ones in the zone jumped over it and passed.
+    """
     from . import experiments as ex
+    from .exp_families import _supercover
     out = []
     zones = {s['id']: s['zone'] for s in scen}
     for r in runs['user']:
         z = zones[r['scenario']]
         m = ex.world(r['_world']).lab_map
+        given = [tuple(cell) for cell in r.get('path_cells') or []]
+        through = given[:1]
+        for (r0, c0), (r1, c1) in zip(given, given[1:]):
+            if abs(r1 - r0) <= 1 and abs(c1 - c0) <= 1:
+                through.append((r1, c1))
+            else:
+                through.extend(cell for cell in _supercover(r0, c0, r1, c1) if cell != (r0, c0))
         inside = 0
-        for cell in r.get('path_cells') or []:
+        for cell in through:
             x, y = m.cell_centre(*cell)
             if z[0] <= x <= z[2] and z[1] <= y <= z[3]:
                 inside += 1
@@ -448,13 +556,14 @@ def check_median_ratio_max(c, runs, which, **_):
 
 def check_function_cases(c, runs, which, fns=None, cases=None, **_):
     """Check that a function returns the reference solution's values on every case."""
+    from .api import _own   # each call gets lists of its own: an answer may use them up
     user, ref = fns
     tol = c.get('tol', 0.0)
     bad = []
     for args in cases:
-        want = ref(*args)
+        want = ref(*_own(args))
         try:
-            got = user(*args)
+            got = user(*_own(args))
         except Exception as e:  # the learner's function raised: that is the answer to grade
             return [_result(c, False, which, None, None, None,
                             f'your {c["function"]}{_args(args)} raised {type(e).__name__}: '
@@ -471,13 +580,26 @@ def check_function_cases(c, runs, which, fns=None, cases=None, **_):
                     f'all {len(cases)} cases match')]
 
 
+def _out_of_reach(n: int, w: float, copies: int) -> bool:
+    """Return whether no fair draw of ``n`` gives a weight ``w`` this many copies (Chernoff)."""
+    a = copies / n
+    if w >= 1.0 or a == w:
+        return a != w
+    d = (a * math.log(a / w) if a else 0.0) + \
+        ((1 - a) * math.log((1 - a) / (1 - w)) if a < 1 else 0.0)
+    return n * d > 21.0   # a chance below e^-21, one in a billion
+
+
 def check_resample(c, runs, which, fns=None, cases=None, **_):
     """
     Check resampling by properties (any correct resampler passes; the rng is seeded).
 
-    the same number of particles; each one of the inputs; never a zero-weight particle; and
-    each particle's count within ``N w +- (4 sqrt(N w (1 - w)) + 1)`` (a 4-sigma band that
-    multinomial, systematic and stratified resampling all meet at these sizes).
+    the same number of particles; each one of the inputs; never a zero-weight particle; no
+    particle with more or fewer copies than chance could give it (one draw per copy is the
+    method with the most chance in it; systematic and stratified draws have less); and, over
+    all of them, heavy particles neither favoured nor neglected: ``sum (copies - N w) w`` stays
+    within six standard deviations of 0. Until v8.0.1 one draw per copy was refused in every
+    eighth try, and copies by the squared weights passed (docs/v8.0.1/data/exercises.txt).
     """
     from .rng import Rng
     from . import api
@@ -485,7 +607,7 @@ def check_resample(c, runs, which, fns=None, cases=None, **_):
     for k, (parts, wts, seed) in enumerate(cases):
         rng = api.Random(Rng(seed))
         try:
-            out = user(list(parts), list(wts), rng)
+            out = user(api._own(parts), list(wts), rng)
         except Exception as e:  # graded, not raised
             return [_result(c, False, which, None, None, None,
                             f'case {k + 1}: resample raised {type(e).__name__}: {str(e)[:160]}')]
@@ -509,11 +631,19 @@ def check_resample(c, runs, which, fns=None, cases=None, **_):
                 return [_result(c, False, which, None, ci, 0,
                                 f'case {k + 1}: particle {i} has weight 0 but was copied {ci} '
                                 'times (a zero-weight guess must die)')]
-            band = 4 * math.sqrt(n * wi * (1 - wi)) + 1
-            if abs(ci - n * wi) > band:
+            if wi and _out_of_reach(n, wi, ci):
                 return [_result(c, False, which, None, ci, round(n * wi, 2),
                                 f'case {k + 1}: particle {i} (weight {wi:.3f}) was copied {ci} '
                                 f'times; about {n * wi:.1f} expected (copies follow the weights)')]
+        # do the copies follow the weights as a whole? The average weight of a copy says it
+        mean = math.fsum(w * w for w in wts)
+        off = math.fsum((ci - n * wi) * wi for wi, ci in zip(wts, counts)) / n
+        sigma = math.sqrt(max(0.0, math.fsum(w * w * w for w in wts) - mean * mean) / n)
+        if abs(off) > 6 * sigma + 1e-9:
+            return [_result(c, False, which, None, round(mean + off, 6), round(mean, 6),
+                            f'case {k + 1}: heavy particles were copied too '
+                            f'{"often" if off > 0 else "rarely"}: a copy weighs {mean + off:.4f} '
+                            f'on average, {mean:.4f} expected (copies follow the weights)')]
     return [_result(c, True, which, None, f'{len(cases)}/{len(cases)}', len(cases),
                     f'all {len(cases)} weight sets resampled correctly')]
 
@@ -692,8 +822,8 @@ def _load(code: str, entries: List[str]):
     m = user_code.UserModule(code, entry=entries[0])
     fns = []
     for name in entries:
-        f = m.namespace.get(name)
-        if not callable(f):
+        f = m.function(name)
+        if f is None:
             raise CourseError(f'the file has no function {name}()')
         fns.append(f)
     return fns
@@ -779,7 +909,8 @@ def grade(ex_id: str, answer: Dict) -> Dict:
                 cases = _cases(e, which, answer)
                 for c in e['checks']:
                     f = (fns_user[0], fns_ref[0])
-                    results += CHECKS[c['kind']](c, None, which, fns=f, cases=cases)
+                    with fns_user[0].running():   # to compare an answer is to read it
+                        results += CHECKS[c['kind']](c, None, which, fns=f, cases=cases)
         else:
             results += _grade_runs(e, answer, info)
     except Exception as err:  # noqa: B902 -- a broken answer is a graded answer
@@ -808,8 +939,9 @@ def _grade_runs(e: Dict, answer: Dict, info: Dict) -> List[Dict]:
         user = {'name': e['algorithm'], 'params': params}
     else:
         code = answer.get('code', '')
-        _load(code, [e['entry']])          # a file that does not load fails here, with its line
-        user = _user_algo(code)
+        # a file that does not load fails here, with its line; so does one without its functions
+        _load(code, [e['entry']] + e.get('yours', []))
+        user = _user_algo(run_code(e, code))
     others = {}
     for name, how in e.get('compare', {}).items():
         if how.get('solution'):

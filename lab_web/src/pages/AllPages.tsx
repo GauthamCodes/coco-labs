@@ -19,8 +19,10 @@ export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
   { title: 'Drive', of: [
     { name: 'Choose a world', href: `${BASE}?view=play`, says: 'The two worlds, and three challenges that start at once.' },
     { name: 'Drive in the Depot', href: `${BASE}?view=play&game=free&world=depot`, says: 'A 48 by 32 metre warehouse with racks and forklifts.' },
-    { name: 'Drive on the Proving Ground', href: `${BASE}?view=play&game=free&world=proving`, says: 'A 24 by 18 metre test floor with ramps.' },
+    { name: 'Drive on the Proving Ground', href: `${BASE}?view=play&game=free&world=proving`, says: 'A 24 by 18 metre test floor. Its ramps stop COCO like walls, but COCO can drive up the one in the Depot.' },
     ...challenges(BASE).map((c) => ({ name: c.title, says: c.text, href: c.href })),
+    // the header puts Draw a world under Drive, and so does its own way back (Gautham, 2026-12-25)
+    { name: editor.label, href: BASE + editor.href, says: editor.says },
     { name: 'Run real ROS 2', href: `${BASE}?view=ros2`, says: 'COCO’s own robot software, driving it in the Gazebo simulator on a computer that GitHub lends you.' },
   ] },
   { title: 'More to do in the two worlds', of: ALSO(BASE) },
@@ -33,7 +35,6 @@ export const PAGES: readonly { title: string; of: readonly Entry[] }[] = [
   ] },
   { title: 'Build', of: [
     { name: 'COCO, part by part', href: `${BASE}?view=urdf`, says: 'Pull the robot apart, change it, and see the lines of its file that change with it. Or load a robot of your own.' },
-    { name: editor.label, href: BASE + editor.href, says: editor.says },
   ] },
   { title: 'Research', of: [
     { name: 'Seven questions about robots', href: `${BASE}?view=workbench`, says: 'Each with its answer, and every run behind it.' },

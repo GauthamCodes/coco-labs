@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Fragment, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { addressFor, entryRoute, publicPageFor, titleOf } from './publicPages';
+import { addressFor, entryRoute, pageOf, pageTitle, publicPageFor } from './publicPages';
 import { needsRunIds, route } from './landing';
 import { learnPage, learnTitle } from './lesson/pages';
 import { askFor, withoutChip } from './game/files';
@@ -21,7 +21,7 @@ import { decodeChallenge, urlFieldError } from './links/bounds.mjs';
 import './design/design.css';
 import './design/page.css';
 import { holdSliders } from './design/sliders';
-import { loadedAgain } from './offline/gone';
+import { loadedAgain, loadedFine } from './offline/gone';
 import { watchInstall } from './offline/install';
 import { initUpdates } from './offline/updates';
 import { UpdateNotice } from './shell/UpdateNotice';
@@ -80,10 +80,9 @@ async function display(hops = 0) {
     }
     screen = screenOf(destination.app, params);
     // a page that has an address of its own shows it, whichever way somebody came: that is the one worth copying
-    const own = addressFor(params), view = params.get('view'), kind = own ?? (view ? addressFor(new URLSearchParams({ view })) : null), page = kind ? publicPageFor(kind) : undefined;
+    const own = addressFor(params), page = pageOf(params);
     if (own && own !== window.location.pathname) window.history.replaceState(window.history.state, '', own + window.location.hash);
-    const name = destination.app === 'learn' ? learnTitle(params) : destination.app === 'live' && params.get('robot') === 'external' ? 'Connect your own robot' : null;
-    document.title = name ? `${name} · COCO Lab` : page ? titleOf(page) : 'COCO Lab';   // a page about one thing among many says which one itself
+    document.title = pageTitle(destination.app, params, page, destination.app === 'learn' ? learnTitle(params) : null);   // a page about one thing among many says which one itself
     switch (destination.app) {
       case 'title': { const { Home } = await import('./home/Home'); node = <Home />; break; }
       case 'privacy': { const { Privacy } = await import('./pages/Small'); node = <Privacy />; break; }
@@ -98,7 +97,7 @@ async function display(hops = 0) {
       case 'arena': { const { ArenaApp } = await import('./arena/ArenaApp'); node = <ArenaApp />; break; }
       case 'casefiles': { const { Recordings } = await import('./research/Recordings'); node = <Recordings />; break; }
       case 'play': {
-        if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <NoModel />; screen = 'site'; break; }
+        if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') { node = <NoModel />; screen = 'site'; document.title = 'This browser cannot run COCO’s model · COCO Lab'; break; }
         footer = screen === 'worlds';
         // V10: the world's files are asked for while the code that draws them loads; Python follows them (game/stage.ts)
         const world = params.get('world') === 'proving' ? 'proving' : params.get('game') === 'fetch_colour' ? 'depot_colours' : 'depot';
@@ -113,7 +112,7 @@ async function display(hops = 0) {
       case 'urdf': { const { UrdfStudio } = await import('./urdf/UrdfStudio'); node = <UrdfStudio />; break; }
     }
   }
-  if (ownGeneration === generation) render(node, screen, footer);
+  if (ownGeneration === generation) { render(node, screen, footer); loadedFine(); }
 }
 const show = () => void display().catch(error => loadedAgain(error) || render(<PageError error={error instanceof Error ? error : new Error(String(error))} />, 'site'));
 window.addEventListener('popstate', show);

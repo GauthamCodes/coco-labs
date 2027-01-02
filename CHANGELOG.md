@@ -5,6 +5,33 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
+## v8.0.1 — 2027-01-02
+
+Is everything on the site right? The algorithms, the robot, the answers of Research, the chapters, Build, and then the other pages too, were held against something that is not our own code: formulas, small solvers written for it, SciPy, ROS 2's and Gazebo's own programs. How, on how many cases, what came out, and what was not checked: [v8.0.1 status](docs/v8.0.1/STATUS.md).
+
+**What the site said wrong until now**
+- *The browser model beside ROS 2.* "They agree on 77 of 80 planned routes and in 25 to 39 of 70 drives." But some of these begin or end on the Depot's raised floor, and ROS 2 steers by a flat map that does not have it. [Without them](docs/v8.0.1/data/ros2_ends.txt), the same program finds a path in both on all 62 routes. Of 54 drives, COCO finishes 50 to 54 in ROS 2 (each tried three times, two have to work) and only 21 to 38 in the browser, depending on how it steers.
+- *Touching a wall.* The model stops COCO only when its middle is 11 cm from a wall. The leaderboard shows no touch for the waypoint driver, yet COCO's body was inside a wall in [227 of its 370 drives](docs/v8.0.1/data/walls.txt). The results stay; the page now says what they count.
+- *Near forklifts* the model takes the forklifts for larger than they are. With their true shape DWA touches something 13 times and Regulated Pure Pursuit 6 times, [not 20 and 8](docs/v8.0.1/data/forklifts.txt).
+- *The Kalman filter's oval* holds COCO [71 times in 100](docs/v8.0.1/data/filters.txt), not 95.
+- *Equal paths.* The leaderboard put Dijkstra above A* by the last digit of a sum, and three older files to download still call their paths "significantly different". They are equal.
+- *A recorded drive.* In "A long drive" the outline is where COCO believed it was. The page said: where it really was.
+
+**Repaired**
+- *Test your own method.* A program that changed its map changed it for every other one. Python's `math`, `**` and `random` now do what Python's do, and ordinary files load. A localiser got COCO's true speed for nothing, a smoothed path was told too long, and squares were counted twice. What is wrong with an answer stands where one looks. On a slow computer the page stopped controllers and filters that had done nothing wrong. The ROS 2 package finds its settings, no longer moves a blocked goal by metres without a word, and [drives in COCO's own stack](docs/v8.0.1/data/ros2_packages.txt).
+- *Build.* It reads a file as ROS and Gazebo do, and says where it reads something else, with the line. "Bigger wheels" and "Longer arm" change what is seen and what collides alike, and [stand still in Gazebo](docs/v8.0.1/data/gazebo_edits.txt). Twelve robots by other people stand where their files say.
+- *Learn.* "A bog" broke chapter 6. Two exercises now and then refused a right answer. The advice beside the PID sliders led nowhere from most settings. For wheels that run backwards chapter 1 said the opposite of its own rule.
+- *Drive looks like a game again*, as it did up to v7.1.0, in the colours of now: a dial for the speed beside the map, **View** (the camera) and **Map** under the right thumb, **ROS 2** beside Pause, and Pause as a menu in the middle. It says who drives, how far the goal is and which way. The stick, the keys and a gamepad's buttons show what is pressed. **A phone is held sideways to drive**; held upright, the page asks to turn it. Both thumbs work at once, and by keyboard everything can be reached, a goal on the map too.
+- *Driving.* While the stick moved, the world could run up to four times too fast, and a stick that was let go could leave COCO creeping. The Proving Ground's ramps stop COCO like a wall, and the page now says it. On a slow computer a click on the floor could do nothing. On a tablet the map could not be closed once a goal was on it. A race counts its first step now, so a best time from before can be 0.1 s too short.
+- *STOP with real ROS 2.* When the page stood still for more than two seconds, or the line was slow, a thumb still on the stick could undo STOP. Now it holds until COCO itself has answered. If no answer comes, the page says so and sends STOP again when the line is back.
+- *The start.* The model builds the Depot in 0.23 s instead of 0.60 s on our laptop. On a second visit COCO drives after 2.7 s instead of 3.3 s, on a first one after 7.0 s instead of 7.5 s ([measured](docs/v8.0.1/data/start.json) in turns, on a slow line).
+- *The other tools.* The world editor called a goal inside a box reachable, and on a phone it put a piece a metre lower than where one dropped it. An experiment with one route could hang and lose its results, one that was stopped early stood still for a minute, and a slip in its text took the page away. Compare moved a goal without a word. A cut or changed link opened something else, and now says that it is damaged. Eleven libraries lacked their licence texts.
+- *Safari* never lets a website reach one's own computer. Whoever wants real ROS 2 there needs another browser, and is told so.
+- [Four students, eight reviewers and eight checkers without history](docs/v8.0.1/STUDENTS.md) looked for faults, the students with 81 programs and 288 robot files of their own. They reported 198 that were right. [Seven more looks](docs/v8.0.1/STATUS.md) at the other pages found 110, six testers who used all of it in a real browser 34, and six more who went over the new Drive 44. Some are in two of these. How it was all put together: [the record](docs/v8.0.1/INTEGRATION.md).
+
+**Still not good**
+- The model still lets COCO's body into a wall before it counts, our RRT* leaves out a step of the published method, and the Kalman filter is too sure of itself. Each repair would change stored results.
+
 ## v8.0.0 — 2026-12-27
 
 A simulator that you step into. What was checked, how, and everything else that was repaired: [V10 status](docs/v10/V10_STATUS.md) and [V9 status](docs/v9/V9_STATUS.md).

@@ -1,0 +1,69 @@
+The stored results once more with the code of commit 33694392 (v8.0.1, after the third round of repairs). 29 December 2026, 02:09 to 05:35, on the laptop.
+python -m coco_lab.experiments verify FOLDER [--sample SHARE]: every run is done again, and its chain of hashes, its counts and its path have to be the stored ones.
+"all": every run of the set. A number: that share of it, drawn by the program.
+
+docs/v9/data/answers/any-angle/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/corner-time/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/depot-search/ all: verified 200 run(s): 200 match, 0 differ
+docs/v9/data/answers/fleet-deadlocks/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/forklift-contacts/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/narrow-search/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/position-error/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/search-cost/ all: verified 100 run(s): 100 match, 0 differ
+docs/v2/r6/bench/arena-nav-50/planning/public 0.15: verified 38 run(s): 38 match, 0 differ
+docs/v2/r6/bench/arena-nav-50/localisation/public 0.15: verified 8 run(s): 8 match, 0 differ
+docs/v2/r6/bench/depot-clutter-50/planning/public 0.15: verified 38 run(s): 38 match, 0 differ
+docs/v2/r6/bench/depot-long-50/planning/public 0.15: verified 38 run(s): 38 match, 0 differ
+docs/v2/r6/bench/depot-narrow-30/planning/public 0.15: verified 22 run(s): 22 match, 0 differ
+docs/v2/r6/bench/depot-nav-100/planning/public 0.15: verified 75 run(s): 75 match, 0 differ
+docs/v2/r6/bench/depot-nav-100/localisation/public 0.15: verified 15 run(s): 15 match, 0 differ
+docs/v2/r6/bench/loc-kidnap-20/localisation/public 0.15: verified 3 run(s): 3 match, 0 differ
+docs/v2/r6/bench/loc-track-30/localisation/public 0.15: verified 4 run(s): 4 match, 0 differ
+docs/v2/r6/bench/multi-depot-30/multirobot/public 0.15: verified 14 run(s): 14 match, 0 differ
+docs/v2/r3/bench/arena-nav-50/planning/public 0.1: verified 30 run(s): 30 match, 0 differ
+docs/v2/r3/bench/arena-nav-50/control/public 0.1: verified 20 run(s): 20 match, 0 differ
+docs/v2/r3/bench/arena-nav-50/localisation/public 0.1: verified 15 run(s): 15 match, 0 differ
+docs/v2/r3/bench/ctrl-corners-30/control/public 0.1: verified 12 run(s): 12 match, 0 differ
+docs/v2/r3/bench/ctrl-corridor-30/control/public 0.1: verified 12 run(s): 12 match, 0 differ
+docs/v2/r3/bench/ctrl-dynamic-30/control/public 0.1: verified 12 run(s): 12 match, 0 differ
+docs/v2/r3/bench/depot-clutter-50/planning/public 0.1: verified 30 run(s): 30 match, 0 differ
+docs/v2/r3/bench/depot-clutter-50/control/public 0.1: verified 20 run(s): 20 match, 0 differ
+docs/v2/r3/bench/depot-long-50/planning/public 0.1: verified 30 run(s): 30 match, 0 differ
+docs/v2/r3/bench/depot-long-50/control/public 0.1: verified 20 run(s): 20 match, 0 differ
+docs/v2/r3/bench/depot-narrow-30/planning/public 0.1: verified 18 run(s): 18 match, 0 differ
+docs/v2/r3/bench/depot-narrow-30/control/public 0.1: verified 12 run(s): 12 match, 0 differ
+docs/v2/r3/bench/depot-nav-100/planning/public 0.1: verified 60 run(s): 60 match, 0 differ
+docs/v2/r3/bench/depot-nav-100/control/public 0.1: verified 40 run(s): 40 match, 0 differ
+docs/v2/r3/bench/depot-nav-100/localisation/public 0.1: verified 30 run(s): 30 match, 0 differ
+docs/v2/r3/bench/loc-global-20/localisation/public 0.1: verified 4 run(s): 4 match, 0 differ
+docs/v2/r3/bench/loc-global-active-20/localisation/public 0.1: verified 4 run(s): 4 match, 0 differ
+docs/v2/r3/bench/loc-kidnap-20/localisation/public 0.1: verified 6 run(s): 6 match, 0 differ
+docs/v2/r3/bench/loc-kidnap-active-20/localisation/public 0.1: verified 6 run(s): 6 match, 0 differ
+docs/v2/r3/bench/loc-track-30/localisation/public 0.1: verified 9 run(s): 9 match, 0 differ
+
+1,305 runs in 38 sets: 1,305 match, 0 differ. Among them are all 660 runs behind the seven questions of Research.
+
+Once more with the joined version, commit 4d537328 (v8.0.1 with the pull requests #142 to #153), 30 December 2026, 05:04 to 06:00, on the laptop.
+
+docs/v9/data/answers/any-angle/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/depot-search/ all: verified 200 run(s): 200 match, 0 differ
+docs/v9/data/answers/narrow-search/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/search-cost/ all: verified 100 run(s): 100 match, 0 differ
+docs/v9/data/answers/corner-time/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/position-error/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/forklift-contacts/ all: verified 60 run(s): 60 match, 0 differ
+docs/v9/data/answers/fleet-deadlocks/ all: verified 60 run(s): 60 match, 0 differ
+docs/v2/r6/bench/arena-nav-50/planning/public 0.05: verified 12 run(s): 12 match, 0 differ
+docs/v2/r6/bench/depot-clutter-50/planning/public 0.05: verified 12 run(s): 12 match, 0 differ
+docs/v2/r6/bench/depot-long-50/planning/public 0.05: verified 12 run(s): 12 match, 0 differ
+docs/v2/r6/bench/depot-narrow-30/planning/public 0.05: verified 8 run(s): 8 match, 0 differ
+docs/v2/r6/bench/depot-nav-100/planning/public 0.05: verified 25 run(s): 25 match, 0 differ
+docs/v2/r3/bench/arena-nav-50/control/public 0.05: verified 10 run(s): 10 match, 0 differ
+docs/v2/r3/bench/ctrl-corners-30/control/public 0.05: verified 6 run(s): 6 match, 0 differ
+docs/v2/r3/bench/ctrl-corridor-30/control/public 0.05: verified 6 run(s): 6 match, 0 differ
+docs/v2/r3/bench/ctrl-dynamic-30/control/public 0.05: verified 6 run(s): 6 match, 0 differ
+docs/v2/r3/bench/depot-clutter-50/control/public 0.05: verified 10 run(s): 10 match, 0 differ
+docs/v2/r3/bench/depot-long-50/control/public 0.05: verified 10 run(s): 10 match, 0 differ
+docs/v2/r3/bench/depot-narrow-30/control/public 0.05: verified 6 run(s): 6 match, 0 differ
+
+783 runs in 20 sets: 783 match, 0 differ. Among them are again all 660 runs behind the seven questions of Research.

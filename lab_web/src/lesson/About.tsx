@@ -105,12 +105,18 @@ function Copy({ link, name, testid }: { link: string; name: string; testid: stri
   const [copied, setCopied] = useState(false);
   return <p className="learn-link"><a href={link} data-testid={testid}>{name}</a><button type="button" className="cl-btn cl-btn--line" onClick={() => { void navigator.clipboard?.writeText(link).then(() => setCopied(true)); }}>{copied ? 'Copied' : 'Copy the link'}</button></p>;
 }
+/** Why there is no link yet. Some chapters have no answer that can be tested again, and who has finished only those is told so (v8.0.1: "Finish one first"). */
+export function nothingYet(assignment: boolean): string {
+  const none = CHAPTERS.flatMap((c, k) => ('lesson' in c ? [] : [k + 1]));
+  return assignment ? 'There is no answer to put in the link yet. Finish one first.'
+    : `There is no answer to put in the link yet. Chapters ${none.slice(0, -1).join(', ')} and ${none.at(-1)} have none that can be tested again. Finish another one, or write something in Python.`;
+}
 function MakeLink({ course: c, title, ids, askName, assignment }: { course: Course; title: string; ids: readonly string[]; askName: boolean; assignment?: string }) {
   const [name, setName] = useState(''), [link, setLink] = useState(''), [wrong, setWrong] = useState('');
   const entries = ids.flatMap((id) => { const f = findLesson(c, id), p = lessonProgress(id); return f && p.passed && p.answer ? [{ lesson: id, exercise: f.lesson.try, answer: p.answer, hints: p.hints, solution: p.solution }] : []; });
   const make = async () => {
     setWrong('');
-    if (!entries.length) { setWrong('There is nothing to show yet. Finish one first.'); return; }
+    if (!entries.length) { setWrong(nothingYet(!!assignment)); return; }
     try { setLink(`${here()}?view=learn&page=verify#${await completionFragment({ title, name: name.trim() || undefined, assignment, issued: new Date().toISOString().slice(0, 10), entries })}`); } catch (x) { setWrong(String((x as Error).message)); }
   };
   return <div className="learn-make">
@@ -138,7 +144,7 @@ async function testAgain(c: Course, done: Completion, onRow?: (r: Row) => void):
 }
 function Tested({ rows }: { rows: readonly Row[] }) {
   return <div className="learn-table"><table data-testid="verify-table"><thead><tr><th scope="col">What</th><th scope="col">Tested now</th><th scope="col">Help, as they say</th></tr></thead>
-    <tbody>{rows.map((r) => <tr key={r.lesson} data-ok={r.passed || undefined}><th scope="row">{r.title}</th><td><b>{r.passed ? 'Right' : 'Wrong'}</b><small>{r.message}</small></td><td>{r.solution ? 'looked at our way' : r.hints ? (r.hints === 1 ? 'one hint' : `${r.hints} hints`) : 'none'}</td></tr>)}</tbody></table></div>;
+    <tbody>{rows.map((r, i) => <tr key={`${i}:${r.lesson}`} data-ok={r.passed || undefined}><th scope="row">{r.title}</th><td><b>{r.passed ? 'Right' : 'Wrong'}</b><small>{r.message}</small></td><td>{r.solution ? 'looked at our way' : r.hints ? (r.hints === 1 ? 'one hint' : `${r.hints} hints`) : 'none'}</td></tr>)}</tbody></table></div>;
 }
 /** What stands behind the # of a link, and of the next one that is opened in the same tab: a browser does not load the page again for that. */
 function useBehind(kind: 'assign' | 'done'): string {

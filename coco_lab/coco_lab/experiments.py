@@ -100,6 +100,13 @@ ALGORITHMS = {
 USER = 'user'
 USER_FAMILIES = ('planning', 'control', 'localisation')
 API_VERSION = 1
+#: How somebody's own file is run and measured, in the manifest of an export that has one. 2 since
+#: v8.0.1: ``**`` and ``math`` calculate as Python's do, a localiser's speed has the wheels' own
+#: error, a smoothed path its own length. An export without this number is from before.
+OWN_FILES = 2
+FROM_BEFORE = ('These runs are of a file of your own, exported before COCO Lab 8.0.1. That version '
+               'repaired how such files are run and measured, so some numbers can come out '
+               'differently. The version that made them still repeats them: git checkout v8.0.0')
 LABELS = {'user': 'Your algorithm',
           'bfs': 'BFS', 'dijkstra': 'Dijkstra', 'astar': 'A*', 'greedy': 'Greedy best-first',
           'weighted_astar': 'Weighted A*', 'dstar_lite': 'D* Lite', 'builtin': 'Waypoint driver',
@@ -595,6 +602,8 @@ def _inline(w, scen) -> List[Dict]:
 def _rounds(sc: Dict) -> List[Dict]:
     game = sc.get('game')
     if game == 'fetch_rush':
+        if sc.get('rounds') == []:   # QA 2026-12-29: no round ticked played all twelve
+            raise SpecError('choose at least one Fetch Rush round')
         rounds = sc.get('rounds') or [{'seed': s, 'mode': m}
                                       for m in FETCH_RUSH_MODES for s in FETCH_RUSH_SEEDS]
         out = []
@@ -606,6 +615,8 @@ def _rounds(sc: Dict) -> List[Dict]:
                         'mode': r['mode'], 'rules': FETCH_RUSH_RULES})
         return out
     if game == 'fetch_colour':
+        if sc.get('colours') == []:   # QA 2026-12-29: no rod ticked fetched all four
+            raise SpecError('choose at least one rod to fetch')
         colours = sc.get('colours') or list(FETCH_COLOURS)
         if any(c not in FETCH_COLOURS for c in colours):
             raise SpecError(f'Fetch by colour has rods {list(FETCH_COLOURS)}')
@@ -656,6 +667,8 @@ def plan(spec: Dict) -> Dict:
         vals = p.get('values') or []
         if not 1 <= len(vals) <= LIMITS['sweep_values']:
             raise SpecError(f'a swept parameter has 1 to {LIMITS["sweep_values"]} values')
+        if any(p['name'] in pt for pt in points):
+            raise SpecError(f'{p["name"]} is varied twice')
         points = [dict(pt, **{p['name']: v}) for pt in points for v in vals]
     if len(points) > LIMITS['sweep_points']:
         raise SpecError(f'at most {LIMITS["sweep_points"]} sweep points')
@@ -704,9 +717,17 @@ def plan(spec: Dict) -> Dict:
                                               or API_BUILTIN_LABELS[name]),
                                     'params': per_point[0] if not sp else given,
                                     '_per_point': per_point}, **user))
+    for n in [p['name'] for p in sp]:
+        # QA 2026-12-29: a swept parameter that no method has made identical copies of every run
+        has = any(_applies(family, a['name'], n) for a in resolved_algos)
+        if not has and not str(n).startswith('user.'):
+            raise SpecError(f'no algorithm here has the parameter {n!r} to sweep')
     seed = spec.get('seed', 1)
     if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed < (1 << 63):
         raise SpecError('seed is an integer in [0, 2**63)')
+    s = sc.get('seed', seed)
+    if isinstance(s, bool) or not isinstance(s, int):
+        raise SpecError('the seed of the scenarios is an integer')
     info = {'kind': kind}
     try:
         if family == 'fulltask':
@@ -717,6 +738,10 @@ def plan(spec: Dict) -> Dict:
             n = sc.get('n', 20)
             if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= LIMITS['scenarios']:
                 raise SpecError(f'n is 1 to {LIMITS["scenarios"]}')
+            for k, usual in (('min_separation_m', 2.0), ('min_clearance_m', 0.35)):
+                v = sc.get(k, usual)   # an emptied field comes as null
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1000:
+                    raise SpecError(f'{k} is a number of metres, 0 to 1000')
             got = sample_pairs(w, n, sc.get('seed', seed), sc.get('min_separation_m', 2.0),
                                sc.get('min_clearance_m', 0.35), sc.get('zones'),
                                sc.get('stratify', 'none'), sc.get('require_reachable', True))
@@ -1035,9 +1060,14 @@ def results_csv(p: Dict, records: List[Dict]) -> str:
     return '\n'.join(rows) + '\n'
 
 
+def _own(spec: Dict) -> bool:
+    return any(a.get('name') == USER for a in spec['algorithms'])
+
+
 def manifest(p: Dict, records: List[Dict], files: Dict[str, bytes], host: Dict) -> Dict:
     """Return manifest.json: versions, hashes, checksums of the files, device and conditions."""
-    return {'schema': 'coco.experiment.manifest.v1', 'experiment': p['id'],
+    own = {'own_files': OWN_FILES} if _own(p['spec']) else {}
+    return {'schema': 'coco.experiment.manifest.v1', 'experiment': p['id'], **own,
             'spec_sha256': hashlib.sha256(canonical(p['spec'])).hexdigest(),
             'digest': digest(records), 'model': dict(MODEL), 'evidence': 'MODEL',
             'world': p['spec']['world'], 'world_sha256': p['world_sha256'],
@@ -1168,6 +1198,23 @@ def _init_worker(specs, codes=None):
             exp_user.register(src)
 
 
+def not_as_exported(d: Path, rows: int) -> List[str]:
+    """Return what in the export ``d`` is not as its manifest says: files, number of runs."""
+    if not (d / 'manifest.json').exists():
+        return ['manifest.json is missing: nothing says what the files were']
+    m = json.loads((d / 'manifest.json').read_text())
+    out = []
+    for name, was in sorted(m['files'].items()):
+        f = d / name
+        if not (f.resolve().is_relative_to(d.resolve()) and f.is_file()):
+            out.append(f'{name} is missing')
+        elif hashlib.sha256(f.read_bytes()).hexdigest() != was['sha256']:
+            out.append(f'{name} was changed: its checksum is not the one in manifest.json')
+    if rows != m['n_runs']:
+        out.append(f'runs.jsonl holds {rows} of the {m["n_runs"]} runs')
+    return out
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     """``python -m coco_lab.experiments run|verify|summarise ...``."""
     import argparse
@@ -1183,7 +1230,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     r.add_argument('--out', required=True)
     r.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     r.add_argument('--worlds', help="the worlds/ directory (default: the repository's)")
-    v = sub.add_parser('verify', help="re-run an export's runs and compare chains and counts")
+    v = sub.add_parser('verify', help="check an export's files against its manifest, re-run its "
+                       'runs and compare outcomes, chains and counts')
     v.add_argument('dir')
     v.add_argument('--sample', type=float, default=1.0, help='fraction of runs (default all)')
     v.add_argument('--algorithm', help="only this algorithm id's runs (R6.A7: one entry)")
@@ -1235,6 +1283,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     for ln in (d / 'runs.jsonl').read_text().splitlines():
         rec = json.loads(ln)
         want[rec['index']] = rec
+    changed = not_as_exported(d, len(want))   # v8.0.1: chains and counts were all it looked at
+    for words in changed:
+        print(words)
     idx = sorted(want)
     if getattr(a, 'algorithm', None):   # R6.A7: one entry's runs only
         idx = [i for i in idx if want[i]['algorithm'] == a.algorithm]
@@ -1258,10 +1309,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub_plan = dict(p, runs=[p['runs'][i] for i in idx])
     got = _pool_run(sub_plan, a.workers, codes)
     bad = [g['index'] for g in got
-           if g['chain'] != want[g['index']]['chain'] or counts(g) != counts(want[g['index']])]
+           if counts(g) != counts(want[g['index']])
+           or any(g[k] != want[g['index']].get(k) for k in ('chain', 'status', 'success'))]
     print(f'verified {len(got)} run(s): {len(got) - len(bad)} match, {len(bad)} differ'
           + (f' {bad[:10]}' if bad else ''))
-    return 1 if bad else 0
+    m = d / 'manifest.json'
+    if bad and _own(spec) and not (m.exists() and json.loads(m.read_text()).get('own_files')):
+        print(FROM_BEFORE)
+    return 1 if bad or changed else 0
 
 
 if __name__ == '__main__':

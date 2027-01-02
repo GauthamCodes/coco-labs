@@ -3,6 +3,7 @@
 """R2.6: the leaderboard's verifier and trusted writer (tools/r2/), without running a suite."""
 import importlib.util
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -191,3 +192,99 @@ def test_every_committed_entry_names_its_host():
     # R3.9: entries made from the baselines once lacked 'host' and the Leaderboard page crashed on it
     for f in sorted((REPO / 'leaderboard' / 'results').glob('*/*/result.json')):
         assert json.loads(f.read_text()).get('host', {}).get('cpu'), f
+
+
+def test_equal_paths_are_told_apart_by_the_rule_and_not_by_the_last_digit():
+    # v8.0.1: A*, D* Lite and Dijkstra find paths of the same length, summed up in another order. A difference of 1e-15 put Dijkstra (67,902 squares) above A* (12,105)
+    q = lambda v: {'median': v}  # noqa: E731
+    row = lambda name, ratio, squares: {'entry': {'family': 'planning', 'name': name}, 'public': {'score': {  # noqa: E731
+        'success_rate': 1.0, 'path_ratio': q(ratio), 'min_clearance_m': q(.25), 'expansions': q(squares)}}}
+    rows = [row('dijkstra', 1.0283711490359007, 67902), row('astar', 1.0283711490359009, 12105), row('dstar_lite', 1.0283711490358998, 10848), row('theta', 1.0283711, 99999)]
+    assert [r['entry']['name'] for r in sorted(rows, key=L.rank)] == ['theta', 'dstar_lite', 'astar', 'dijkstra']
+
+
+def test_the_boards_stand_in_the_order_that_the_page_explains(tmp_path):
+    # worked out here from the stored runs: found on the most routes, then the shorter path, more room, fewer squares, each to six digits
+    out = tmp_path / 'i.json'
+    L.index(out)
+    boards = json.loads(out.read_text())['boards']
+    for key, rows in boards.items():
+        if not key.endswith(':planning'):
+            continue
+        s = [r['public']['score'] for r in rows if r['entry']['reference'] is None]
+        told = [(-x['successes'], f"{x['path_ratio']['median']:.6f}", -round(x['min_clearance_m']['median'], 6), x['expansions']['median'] if x['expansions']['median'] is not None else math.inf) for x in s]
+        assert told == sorted(told), key
+
+
+def test_the_ros_2_numbers_are_those_of_the_editor(tmp_path):
+    # the same file, the same panel: only the routes that ROS 2's flat map has (docs/v8.0.1/data/ros2_ends.txt)
+    out = tmp_path / 'i.json'
+    L.index(out)
+    panel = json.loads((REPO / 'docs/v8.0.1/data/ros2_panel.json').read_text())['entries']
+    shown = [r for rows in json.loads(out.read_text())['boards'].values() for r in rows if 'stack' in r]
+    assert shown and all(r['stack'] == panel[r['entry']['code_sha256']] for r in shown)
+    assert any('on 14 depot-nav-100 scenarios' in r['stack']['label'] for r in shown)
+
+
+def _ranked(ratio, expansions, name):
+    return {'entry': {'name': name, 'family': 'planning'},
+            'public': {'score': {'success_rate': 1.0, 'path_ratio': {'median': ratio},
+                                 'min_clearance_m': {'median': 0.25}, 'expansions': {'median': expansions}}}}
+
+
+def test_equal_paths_tie_on_rounding_noise_and_fewer_squares_decide():
+    # v8.0.1 sweep (B1): the planners' medians differ by ~1e-15; the page's rule then puts fewer squares first
+    a = _ranked(1.0283711490359009, 12105, 'astar')
+    d = _ranked(1.0283711490358998, 67902, 'dijkstra')
+    assert abs(a['public']['score']['path_ratio']['median'] - d['public']['score']['path_ratio']['median']) < 2e-15
+    assert [r['entry']['name'] for r in sorted([d, a], key=L.rank)] == ['astar', 'dijkstra']
+    # a real difference in length still decides before the squares
+    assert [r['entry']['name'] for r in sorted([_ranked(1.02, 100, 'w'), _ranked(1.01, 9000, 's')], key=L.rank)] \
+        == ['s', 'w']
+
+
+def test_committed_planning_boards_follow_the_rule(tmp_path):
+    # v8.0.1 sweep (B1): A*, D* Lite and Dijkstra find paths of the same length; fewer squares checked come first
+    out = tmp_path / 'i.json'
+    L.index(out)
+    boards = json.loads(out.read_text())['boards']
+    for key, rows in boards.items():
+        if not key.endswith(':planning'):
+            continue
+        names = [r['entry']['name'] for r in rows if r['entry']['name'] in ('astar', 'dstar_lite', 'dijkstra')]
+        sq = {r['entry']['name']: r['public']['score']['expansions']['median'] for r in rows}
+        assert names == sorted(names, key=sq.get), (key, names)
+
+
+def test_contributing_says_what_the_workflows_do():
+    # v8.0.1 sweep (B8, B11): the secret held-out run of ADR 0014, and what the claim command needs
+    import re
+    text = (REPO / 'leaderboard' / 'CONTRIBUTING.md').read_text()
+    assert 'cannot do better' not in text
+    assert 'ADR 0014' in text and 'second held-out set' in text and 'drawn from a secret' in text
+    pinned = re.search(r'PyYAML==([\d.]+)', (REPO / 'tools/r2/verifier.Dockerfile').read_text()).group(1)
+    assert f'pip install PyYAML=={pinned}' in text and 'Python 3.12' in text
+    claim = text.index('leaderboard.py claim')
+    assert text.index('pip install PyYAML') < claim
+    w = (REPO / '.github/workflows/leaderboard-results.yml').read_text()
+    assert 'COCO_HELDOUT_SECRET' in w and f'PyYAML=={pinned}' in w
+
+
+def test_the_ros2_panel_is_the_one_without_the_raised_floor(tmp_path):
+    """Sweep B2: the Leaderboard's "same file as a ROS 2 node" reads the same v8.0.1 panel as the
+    Test your own method page (build_arena_assets.mjs), not the older one that counts the routes
+    on the Depot's raised floor."""
+    panel = json.loads((REPO / 'docs' / 'v8.0.1' / 'data' / 'ros2_panel.json').read_text())['entries']
+    out = tmp_path / 'index.json'
+    L.index(out)
+    idx = json.loads(out.read_text())
+    seen = 0
+    for rows in idx['boards'].values() if isinstance(idx.get('boards'), dict) else []:
+        for r in rows:
+            sha = r['entry'].get('code_sha256')
+            if 'stack' in r:
+                assert r['stack'] == panel[sha]
+                seen += 1
+    assert seen >= 1
+    assets = (REPO / 'lab_web' / 'tools' / 'build_arena_assets.mjs').read_text()
+    assert "'v8.0.1', 'data', 'ros2_panel.json'" in assets

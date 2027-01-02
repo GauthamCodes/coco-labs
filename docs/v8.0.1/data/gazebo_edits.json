@@ -1,0 +1,566 @@
+[
+ {
+  "name": "original",
+  "spawned": true,
+  "controllers": 4,
+  "pictures": 859,
+  "seconds": 13.7,
+  "still": {
+   "coco": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 0.0,
+    "z": -0.0
+   },
+   "m_link2": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 180.0,
+    "z": 0.1485
+   },
+   "m_link3": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 180.0,
+    "z": 0.1496
+   },
+   "grip1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.1457
+   },
+   "wheel1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.0585
+   }
+  },
+  "drove_m": 1.014,
+  "after": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "lift": [
+   {
+    "told": [
+     -1.2,
+     -0.5
+    ],
+    "at": [
+     -1.2,
+     -0.5
+    ],
+    "speed": [
+     -0.0,
+     -0.0
+    ]
+   },
+   {
+    "told": [
+     0.0,
+     0.0
+    ],
+    "at": [
+     0.0,
+     -0.0
+    ],
+    "speed": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "after_lift": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "complaints": [
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"camera\"]/gz_frame_id:/original.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in ",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"imu\"]/gz_frame_id:/original.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"lidar\"]/gz_frame_id:/original.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in S"
+  ]
+ },
+ {
+  "name": "wheels_85mm",
+  "spawned": true,
+  "controllers": 4,
+  "pictures": 864,
+  "seconds": 13.3,
+  "still": {
+   "coco": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 0.0,
+    "z": -0.0
+   },
+   "m_link2": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 180.0,
+    "z": 0.175
+   },
+   "m_link3": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 180.0,
+    "z": 0.1761
+   },
+   "grip1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.1722
+   },
+   "wheel1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.085
+   }
+  },
+  "drove_m": 1.503,
+  "after": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "lift": [
+   {
+    "told": [
+     -1.2,
+     -0.5
+    ],
+    "at": [
+     -1.2,
+     -0.5
+    ],
+    "speed": [
+     -0.0,
+     -0.0
+    ]
+   },
+   {
+    "told": [
+     0.0,
+     0.0
+    ],
+    "at": [
+     0.0,
+     -0.0
+    ],
+    "speed": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "after_lift": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "complaints": [
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"camera\"]/gz_frame_id:/wheels_85mm.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined ",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"imu\"]/gz_frame_id:/wheels_85mm.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in ",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"lidar\"]/gz_frame_id:/wheels_85mm.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined i"
+  ]
+ },
+ {
+  "name": "wheels_50mm",
+  "spawned": true,
+  "controllers": 4,
+  "pictures": 873,
+  "seconds": 14.8,
+  "still": {
+   "coco": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 0.0,
+    "z": -0.0
+   },
+   "m_link2": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 180.0,
+    "z": 0.14
+   },
+   "m_link3": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 180.0,
+    "z": 0.1411
+   },
+   "grip1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.1372
+   },
+   "wheel1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.05
+   }
+  },
+  "drove_m": 0.885,
+  "after": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "lift": [
+   {
+    "told": [
+     -1.2,
+     -0.5
+    ],
+    "at": [
+     -1.2,
+     -0.5
+    ],
+    "speed": [
+     -0.0,
+     -0.0
+    ]
+   },
+   {
+    "told": [
+     0.0,
+     0.0
+    ],
+    "at": [
+     0.0,
+     -0.0
+    ],
+    "speed": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "after_lift": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "complaints": [
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"camera\"]/gz_frame_id:/wheels_50mm.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined ",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"imu\"]/gz_frame_id:/wheels_50mm.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in ",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"lidar\"]/gz_frame_id:/wheels_50mm.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined i"
+  ]
+ },
+ {
+  "name": "arm_once",
+  "spawned": true,
+  "controllers": 4,
+  "pictures": 876,
+  "seconds": 14.9,
+  "still": {
+   "coco": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 0.0,
+    "z": -0.0
+   },
+   "m_link2": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 179.88,
+    "z": 0.1485
+   },
+   "m_link3": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 179.88,
+    "z": 0.1496
+   },
+   "grip1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.1456
+   },
+   "wheel1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.0585
+   }
+  },
+  "drove_m": 1.035,
+  "after": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "lift": [
+   {
+    "told": [
+     -1.2,
+     -0.5
+    ],
+    "at": [
+     -1.2,
+     -0.5
+    ],
+    "speed": [
+     -0.0,
+     -0.0
+    ]
+   },
+   {
+    "told": [
+     0.0,
+     0.0
+    ],
+    "at": [
+     0.0,
+     -0.0
+    ],
+    "speed": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "after_lift": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "complaints": [
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"camera\"]/gz_frame_id:/arm_once.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in ",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"imu\"]/gz_frame_id:/arm_once.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"lidar\"]/gz_frame_id:/arm_once.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in S"
+  ]
+ },
+ {
+  "name": "arm_twice",
+  "spawned": true,
+  "controllers": 4,
+  "pictures": 877,
+  "seconds": 14.9,
+  "still": {
+   "coco": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 0.0,
+    "z": -0.0
+   },
+   "m_link2": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 179.73,
+    "z": 0.1485
+   },
+   "m_link3": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 179.73,
+    "z": 0.1492
+   },
+   "grip1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.1451
+   },
+   "wheel1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.0585
+   }
+  },
+  "drove_m": 1.035,
+  "after": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "lift": [
+   {
+    "told": [
+     -1.2,
+     -0.5
+    ],
+    "at": [
+     -1.2,
+     -0.5
+    ],
+    "speed": [
+     -0.0,
+     -0.0
+    ]
+   },
+   {
+    "told": [
+     0.0,
+     0.0
+    ],
+    "at": [
+     0.0,
+     -0.0
+    ],
+    "speed": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "after_lift": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "complaints": [
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"camera\"]/gz_frame_id:/arm_twice.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"imu\"]/gz_frame_id:/arm_twice.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SD",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"lidar\"]/gz_frame_id:/arm_twice.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in "
+  ]
+ },
+ {
+  "name": "wheels_and_arm",
+  "spawned": true,
+  "controllers": 4,
+  "pictures": 878,
+  "seconds": 14.9,
+  "still": {
+   "coco": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 0.0,
+    "z": -0.0
+   },
+   "m_link2": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 179.88,
+    "z": 0.175
+   },
+   "m_link3": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 179.88,
+    "z": 0.1761
+   },
+   "grip1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.1721
+   },
+   "wheel1": {
+    "wandered_mm": 0.0,
+    "turned_deg": 0.0,
+    "largest_step_mm": 0.0,
+    "tilt_deg": 90.0,
+    "z": 0.085
+   }
+  },
+  "drove_m": 1.504,
+  "after": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "lift": [
+   {
+    "told": [
+     -1.2,
+     -0.5
+    ],
+    "at": [
+     -1.2,
+     -0.5
+    ],
+    "speed": [
+     -0.0,
+     -0.0
+    ]
+   },
+   {
+    "told": [
+     0.0,
+     0.0
+    ],
+    "at": [
+     0.0,
+     -0.0
+    ],
+    "speed": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "after_lift": {
+   "wandered_mm": 0.0,
+   "turned_deg": 0.0,
+   "largest_step_mm": 0.0,
+   "tilt_deg": 0.0,
+   "z": -0.0
+  },
+  "complaints": [
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"camera\"]/gz_frame_id:/wheels_and_arm.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defin",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"imu\"]/gz_frame_id:/wheels_and_arm.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not defined ",
+   "Warning [Utils.cc:132] [/sdf/model[@name=\"coco\"]/link[@name=\"base_footprint\"]/sensor[@name=\"lidar\"]/gz_frame_id:/wheels_and_arm.urdf:L0]: XML Element[gz_frame_id], child of element[sensor], not define"
+  ]
+ }
+]

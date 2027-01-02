@@ -76,10 +76,8 @@ lessons:
       label: SIMULATION RESULT
       text: >-
         COCO Lab ran the Studio's particle-filter starter as a ROS 2 node in Gazebo, in place of AMCL.
-        On 12 of 20 tracking routes its success agreed with the same file in the model — the
-        same agreement as AMCL against the model's MCL (three repeats; every route ended the same
-        way in all three). The five stack failures
-        were the same routes for both.
+        On all 15 tracking routes COCO reached its goal with it, as with AMCL (three repeats; every
+        route ended the same way in all three). The model's MCL came through on 11 of the 15.
       claims: [r3-loc-gap]
 claims:
   - {id: odometry-model, label: MEASURED, mission: where-it-is/odometry-model, text: ''}
@@ -103,8 +101,7 @@ claims:
     label: SIMULATION RESULT
     text: >-
       Three Gazebo repeats on loc-track-30 (STACK success = the majority; every route ended the
-      same way in all three): success agreed between model and stack on 12 of
-      20 routes for MCL vs AMCL, and 12 of 20 for the particle-filter starter vs the same file
-      as a ROS 2 node; the five STACK failures were the same routes for both and aborted 7-35 m
-      from the goal (INFERENCE: navigation aborts, not lost poses).
-    evidence: ['docs/v2/r3/R3_RESULTS.md', 'docs/v2/r3/data/r35/README.md']
+      same way in all three): with AMCL and with the particle-filter starter as a ROS 2 node, COCO
+      arrived on all 15 routes whose start and goal lie on Nav2's flat map; the model's MCL on 11 of
+      them. The five others begin or end on the Depot's raised floor, which that map does not have.
+    evidence: ['docs/v8.0.1/data/ros2_ends.txt', 'docs/v2/r3/R3_RESULTS.md', 'docs/v2/r3/data/r35/README.md']

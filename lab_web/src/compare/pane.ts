@@ -67,7 +67,7 @@ export class PlanPane {
       const s = store.state[i];
       if (s === NONE) continue;
       if (s === FRONTIER) put(i, NEXT, 1);
-      else if (!others) put(i, heatRgb(store.cost(i, most)), .84);
+      else if (!others) { const cost = store.cost(i, most); if (Number.isNaN(cost)) put(i, DARK.checked, .4); else put(i, heatRgb(cost), .84); }
       else if (others.some((o) => o.state[i] >= CLOSED)) put(i, DARK.checked, .4);
       else put(i, KNOWN, .85);
     }

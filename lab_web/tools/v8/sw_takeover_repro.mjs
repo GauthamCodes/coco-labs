@@ -98,7 +98,7 @@ try {
   const cachesOf = () => p.evaluate(() => caches.keys());
   writeFileSync(join(root, PROBE), '"B"');
   const b = buildServiceWorker(root, template); report.versionB = b.version;
-  // V8 close reproduction: MODE=message posts 'static-version' to the page's controller every 25 ms for 8 s
+  // V8 close reproduction: MODE=message posts 'static-version' to the page's controller every 25 ms for 8 s (FOR: so many ms, 2026-12-29)
   // after update() (as the old check's snapshots did, denser); MODE=quiet sends nothing. Each records when (if)
   // B activated and whether A's worker was restarted after Chromium began stopping it.
   const mode = process.env.MODE ?? 'message';
@@ -106,9 +106,9 @@ try {
   await p.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
   report.mode = mode;
   if (mode === 'message') {
-    await p.evaluate(async () => { const end = performance.now() + 8000; while (performance.now() < end) { const w = navigator.serviceWorker.controller; if (w) { const c = new MessageChannel(); w.postMessage('static-version', [c.port2]); } await new Promise((r) => setTimeout(r, 25)); } });
+    await p.evaluate(async (ms) => { const end = performance.now() + ms; while (performance.now() < end) { const w = navigator.serviceWorker.controller; if (w) { const c = new MessageChannel(); w.postMessage('static-version', [c.port2]); } await new Promise((r) => setTimeout(r, 25)); } }, Number(process.env.FOR ?? 8000));
   } else await p.waitForTimeout(8000);
-  await p.waitForTimeout(4000);
+  await p.waitForTimeout(12000 - Math.min(8000, mode === 'message' ? Number(process.env.FOR ?? 8000) : 8000));
   report.loopEndMs = Date.now() - t0;
   const v1 = swLog.flatMap((x) => x.versions.map((v) => ({ t: x.t, ...v })));
   report.bActivatedAtMs = v1.find((v) => v.id !== '0' && v.status === 'activated')?.t ?? null;

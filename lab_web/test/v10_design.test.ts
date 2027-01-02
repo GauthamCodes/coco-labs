@@ -121,7 +121,7 @@ describe('V10 design: the typefaces', () => {
 
   it('every licence text the site carries is linked from the licences page', () => {
     const page = renderToStaticMarkup(createElement(Licences));
-    expect([...page.matchAll(/licenses\/([\w-]+\.txt)"/g)].map((m) => m[1]).sort()).toEqual(readdirSync(join(LAB_WEB, 'public/licenses')).sort());
+    expect([...new Set([...page.matchAll(/licenses\/([\w-]+\.txt)"/g)].map((m) => m[1]))].sort()).toEqual(readdirSync(join(LAB_WEB, 'public/licenses')).sort());
   });
 });
 
@@ -147,7 +147,13 @@ describe('V10 design: no page has a font, size, colour or corner of its own', ()
   /** The other simulators' own looks: RViz's default colours, in the Studio. */
   const THEIRS: Record<string, RegExp> = { 'src/studio/StudioView.tsx': /const RVIZ\b[\s\S]*?\};|const RVIZ_GRID.*/g };
 
-  it.each(files('.css'))('%s', (file) => { expect(strangers(read(file), DATA[file])).toEqual([]); });
+  /** Gautham, 2026-12-29: Drive's controls have the G1 game look again, with rounded glass panels over the world. Only there */
+  const ROUND = ['src/drive/drive.css'];
+  it.each(files('.css'))('%s', (file) => { expect(strangers(ROUND.includes(file) ? read(file).replaceAll('var(--round)', 'var(--corner)') : read(file), DATA[file])).toEqual([]); });
+  it('only Drive rounds its corners', () => {
+    expect(files('.css').filter((f) => f !== 'src/design/design.css' && !ROUND.includes(f) && read(f).includes('--round'))).toEqual([]);
+    expect(files('.tsx').filter((f) => read(f).includes('--round'))).toEqual([]);
+  });
 
   it('and no component carries a colour of its own', () => {
     const left = files('.tsx').flatMap((file) => [...read(file).replace(THEIRS[file] ?? /$^/, '').matchAll(/.*(?:#[\da-f]{6}\b|\brgba?\(\d).*/gi)].map((m) => `${file}: ${m[0].trim().slice(0, 120)}`));

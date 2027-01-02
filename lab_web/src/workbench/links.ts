@@ -10,7 +10,7 @@
  */
 import { deflateSync } from 'three/addons/libs/fflate.module.js';
 import { boundedJson } from '../links/bounds.mjs';
-import type { ExperimentSpec } from './spec';
+import { misshapen, type ExperimentSpec } from './spec';
 
 /** Longest `?exp=` link before the compressed fragment is used. */
 export const SHORT_LINK = 1800;
@@ -42,8 +42,6 @@ export function readExperimentLink(search: string, hash: string): OpenedLink | n
   if (q.has('exp')) spec = boundedJson(q.get('exp')!, false);
   else if (h.has('expz')) spec = boundedJson(h.get('expz')!, true);
   else return null;
-  if (!spec || typeof spec !== 'object' || (spec as { schema?: unknown }).schema !== 'coco.experiment.v1') {
-    throw new Error('Link does not carry a coco.experiment.v1 spec');
-  }
+  const slip = misshapen(spec); if (slip) throw new Error(`Link does not carry a coco.experiment.v1 spec: ${slip}`);
   return { spec: spec as ExperimentSpec, digest };
 }

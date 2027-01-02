@@ -87,9 +87,11 @@ describe('park', () => {
   const { m, occ } = room(120, 120);
   const setup = setupActivity('park', m, occ, [3, 3, 0]);
   const b = setup.bay!;
+  /** COCO comes from the start (v8.0.1: begun in the bay, it would first have to drive away from it) */
+  const coming = () => stepActivity(startActivity(setup), S(-0.1, [3, 3, 0], 0.3), null, null);
 
   it('needs position AND heading within tolerance, held still for a second', () => {
-    let s = startActivity(setup);
+    let s = coming();
     s = stepActivity(s, S(0, [b.x, b.y, b.heading + Math.PI / 2]), null, null);   // right place, wrong heading
     expect(s.status).toMatch(/heading 90° off/);
     for (let t = 0.1; t < 3; t += 0.1) s = stepActivity(s, S(t, [b.x, b.y, b.heading + Math.PI / 2]), null, null);
@@ -104,7 +106,7 @@ describe('park', () => {
   });
 
   it('just outside the tolerance never finishes', () => {
-    let s = startActivity(setup);
+    let s = coming();
     for (let t = 0; t < 5; t += 0.1) s = stepActivity(s, S(t, [b.x + PARK_TOL_M + 0.01, b.y, b.heading]), null, null);
     expect(s.done).toBe(false);
   });
@@ -117,12 +119,14 @@ describe('waypoints', () => {
   it('counts rings only in order, and reports the straight-line lower bound', () => {
     const p = setup.points!;
     let s = startActivity(setup);
-    s = stepActivity(s, S(0, [p[1][0], p[1][1], 0]), null, null);   // ring 2 first: not counted
+    s = stepActivity(s, S(0, [3, 3, 0]), null, null);
+    s = stepActivity(s, S(0.5, [p[1][0], p[1][1], 0]), null, null);   // ring 2 first: not counted
     expect(s.next).toBe(0);
     let t = 1;
     for (const q of p) { s = stepActivity(s, S(t, [q[0] + 0.2, q[1], 0]), null, null); t += 5; }
     expect(s.done).toBe(true);
-    let straight = 0; for (let i = 1; i < p.length; i++) straight += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    // from where COCO started, as driven_m counts (v8.0.1 C4: the first leg was left out)
+    let straight = Math.hypot(p[0][0] - 3, p[0][1] - 3); for (let i = 1; i < p.length; i++) straight += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     expect(s.result!.straight_line_m).toBeCloseTo(straight, 1);
     expect(s.result!.rings).toBe(p.length);
   });

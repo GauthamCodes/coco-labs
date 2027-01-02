@@ -5,9 +5,9 @@
  * real ROS 2 page. Evidence class: LIVE. It needs a COCO stack on this computer, in the Depot, that has just started
  * (docker run ... --level depot, or docker/coco-ros2/entrypoint.sh), so that COCO stands where it starts.
  *
- *   COCO_CODE=... G1_GPU=intel node tools/v9/live_shots.mjs SITE OUT_DIR upright|side|drive|connected
+ *   COCO_CODE=... G1_GPU=intel node tools/v9/live_shots.mjs SITE OUT_DIR side|drive|connected
  *
- *   upright, side   a phone, held one way or the other: let go of STOP and drive with a finger, STOP with a second one
+ *   side            a phone on its side (since v8.0.1 the only way it is driven): let go of STOP and drive with a finger, STOP with a second one
  *   drive           by hand, then with Nav2 to several places, one of them down an aisle (aisle_1.png to aisle_4.png, to look at); STOP while Nav2 drives, by
  *                   key and with Pause open; taking over by hand; a cart in Gazebo; back to the model
  *   connected       the moment after connecting (drive.png); from the second connection on, STOP is on at that moment
@@ -23,7 +23,7 @@ import { nothingPhone1 } from '../phone/nothing-phone-1.mjs';
 import { connectOwn, message, openConnection, waitForLabel } from './live_page.mjs';
 
 const [SITE, OUT, PART] = process.argv.slice(2);
-if (!process.env.COCO_CODE || !['upright', 'side', 'drive', 'connected'].includes(PART)) { console.error('COCO_CODE=... node tools/v9/live_shots.mjs SITE OUT_DIR upright|side|drive|connected'); process.exit(2); }
+if (!process.env.COCO_CODE || !['side', 'drive', 'connected'].includes(PART)) { console.error('COCO_CODE=... node tools/v9/live_shots.mjs SITE OUT_DIR side|drive|connected'); process.exit(2); }
 mkdirSync(OUT, { recursive: true });
 const rec = { schema: 'coco_lab.v9_live_shots', part: PART, evidence_class: 'LIVE (COCO\'s ROS 2 stack in Gazebo on this computer)', site: SITE, started: new Date().toISOString(), steps: [] };
 const log = (name, value) => { rec.steps.push({ name, ...value }); console.log(name, JSON.stringify(value)); };
@@ -113,15 +113,15 @@ const arrives = async (p) => {
   log('Nav2', { to: given.map((v) => +v.toFixed(2)), status: await goal(p), seconds: ms === null ? null : +(ms / 1000).toFixed(1), from_the_goal_m: apart(given, real), belief_off_m: apart(pose, real), says: await message(p) });
 };
 
-async function byFinger(b, side) {
-  const p = await open(b, nothingPhone1(side)), cdp = await p.context().newCDPSession(p), way = side ? 'on its side' : 'upright';
+async function byFinger(b) {
+  const p = await open(b, nothingPhone1(true)), cdp = await p.context().newCDPSession(p), way = 'on its side';
   const touch = (type, ...at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at });
   const middle = async (id, n) => { const r = await p.getByTestId(id).boundingBox(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), id: n }; };
   if (await latched(p)) { await touch('touchStart', await middle('hud-release', 0)); await p.waitForTimeout(900); await touch('touchEnd'); await p.waitForTimeout(600); }
   log(`${way}: let go with a finger`, { stop_on: await latched(p) });
   const zone = await middle('joystick-zone', 1), pushed = { ...zone, y: zone.y - 46 }, a = await truth(p);
   await touch('touchStart', zone); await touch('touchMove', pushed); await p.waitForTimeout(2200);
-  await p.screenshot({ path: join(OUT, `phone_${side ? 'landscape' : 'portrait'}.png`) });
+  await p.screenshot({ path: join(OUT, 'phone_landscape.png') });
   log(`${way}: pushed the stick for 2.2 s`, { drove_m: apart(a, await truth(p)) });
   const stop = await middle('hud-stop', 2);
   await stops(p, `${way}: STOP with a second finger, the stick still pushed`, () => touch('touchStart', pushed, stop));
@@ -169,7 +169,7 @@ async function byHandAndNav2(b) {
 function finish(code) { writeFileSync(join(OUT, `live_${PART}.json`), JSON.stringify(rec, null, 1) + '\n'); process.exit(code); }
 const b = await chromium.launch(launchOptions());
 try {
-  if (PART === 'upright' || PART === 'side') await byFinger(b, PART === 'side');
+  if (PART === 'side') await byFinger(b);
   else if (PART === 'drive') await byHandAndNav2(b);
   else { const p = await open(b, { viewport: { width: 1120, height: 700 }, deviceScaleFactor: 2 }); await p.mouse.move(560, 8); await p.waitForTimeout(400); await p.screenshot({ path: join(OUT, 'drive.png') }); }
 } catch (e) { log('failed', { text: String(e.message ?? e).slice(0, 400) }); await b.close(); finish(1); }

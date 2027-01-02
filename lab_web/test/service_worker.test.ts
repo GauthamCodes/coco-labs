@@ -19,7 +19,7 @@ const alone=new Map<string,Promise<unknown>>(),any=new Map<string,Promise<unknow
 const locks={request:(name:string,{mode}:{mode:string},work:()=>Promise<unknown>)=>{const mine=settled(mode==='shared'?alone.get(name):any.get(name)).then(work);any.set(name,Promise.all([settled(any.get(name)),settled(mine)]));if(mode!=='shared')alone.set(name,mine);return mine}};
 /** The real worker of the site in `root`, after a first visit. Its network can be cut. */
 async function visited(root:string,stores=new Map<string,Map<string,Response>>(),{upTo='activate',lag=async()=>{},full=()=>false,script=readFileSync(join(root,'sw.js'),'utf8')}:{/** how far it has come: a worker that is there already does neither */upTo?:'nothing'|'install'|'activate';lag?:()=>Promise<void>;/** the disk is full: nothing more can be stored */full?:()=>boolean;script?:string}={}){
- const on:Record<string,(event:object)=>void>={},asked:string[]=[];let online=true;
+ const on:Record<string,(event:object)=>void>={},asked:string[]=[],skips={n:0};let online=true;
  const key=(r:string|URL|Request)=>new URL(r instanceof Request?r.url:r,SITE).href;
  const caches={keys:async()=>[...stores.keys()],has:async(name:string)=>stores.has(name),match:async(k:string,o?:{cacheName:string})=>{for(const [name,saved] of stores){const r=(!o||o.cacheName===name)&&saved.get(key(k));if(r)return r.clone()}return undefined},delete:async(name:string)=>stores.delete(name),open:async(name:string)=>{
   const saved=stores.get(name)??new Map<string,Response>();stores.set(name,saved);
@@ -27,11 +27,11 @@ async function visited(root:string,stores=new Map<string,Map<string,Response>>()
  // every step of a real browser's store takes its own time
  for(const [name,f] of Object.entries(caches))(caches as Record<string,unknown>)[name]=async(...args:unknown[])=>{await lag();return(f as(...a:unknown[])=>unknown)(...args)};
  const net=async(url:string|URL|Request)=>{if(!online)throw TypeError('no connection');const path=key(url).slice(SITE.length),file=join(root,path);asked.push(path);return existsSync(file)?new Response(readFileSync(file)):new Response(null,{status:404})};
- const self={navigator:{locks},registration:{installing:null as object|null},location:{href:SITE+'sw.js'},addEventListener:(type:string,f:(event:object)=>void)=>{on[type]=f},clients:{matchAll:async()=>[],claim:async()=>{}},skipWaiting:async()=>{}};
+ const self={navigator:{locks},registration:{installing:null as object|null,waiting:null as object|null},location:{href:SITE+'sw.js'},addEventListener:(type:string,f:(event:object)=>void)=>{on[type]=f},clients:{matchAll:async()=>[],claim:async()=>{}},skipWaiting:async()=>{skips.n+=1;}};
  new Function('self','caches','fetch',script)(self,caches,net);
  const send=(type:string,event={})=>new Promise<Response>((done,failed)=>{const answer=(p:Promise<Response>)=>void p.then(done,failed);on[type]({...event,waitUntil:answer,respondWith:answer})});
  if(upTo!=='nothing'){self.registration.installing={};await send('install');self.registration.installing=null}if(upTo==='activate')await send('activate');
- return{asked,stores,send,cut:()=>{online=false},ask:(path:string,range?:string)=>send('fetch',{clientId:'page',request:new Request(SITE+path,{headers:range?{range}:{}})})};
+ return{asked,stores,send,self,skips,cut:()=>{online=false},ask:(path:string,range?:string)=>send('fetch',{clientId:'page',request:new Request(SITE+path,{headers:range?{range}:{}})})};
 }
 it('Home, Drive and Learn keep their pictures and their light without a connection, and a recording is sent in the parts a browser asks for',async()=>{
  // V10: every first picture, what lights a hall, the two searches over the floor, and the chapters' pictures; as AVIF, which every browser that keeps a copy shows
@@ -105,4 +105,12 @@ it('V10: with a full disk a page still gets what the network answers; only an in
  // an update that finds no room is no update: the copy that is there stays the one in use
  write('assets/app-a.js','app two');buildServiceWorker(root,TEMPLATE);
  expect(await visited(root,page.stores,{full:()=>true}).then(()=>'installed',e=>e.name)).toBe('QuotaExceededError');
+});
+it('a new version asks a second time to take over when the old worker was woken in the moment it was ended, and only then',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'coco-takeover-test-'));writeFileSync(join(root,'index.html'),'<html><head></head></html>');buildServiceWorker(root,TEMPLATE);
+ const stuck=await visited(root,new Map(),{upTo:'nothing'}),usual=await visited(root,new Map(),{upTo:'nothing'});
+ for(const w of [stuck,usual]){w.self.registration.installing={};await w.send('install');w.self.registration.installing=null;expect(w.skips.n).toBe(1)}
+ stuck.self.registration.waiting={};   // (installed, and still waiting)
+ await new Promise(r=>setTimeout(r,1700));
+ expect([stuck.skips.n,usual.skips.n]).toEqual([2,1]);
 });

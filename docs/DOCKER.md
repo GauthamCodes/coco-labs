@@ -14,7 +14,7 @@ docker run --rm -p 8765:8765 -p 8766:8766 ghcr.io/gauthamcodes/coco-ros2 --level
 ```
 
 1. Wait for **READY** in its log (about 35-40 s on a laptop); the log also prints a **CONTROL CODE**.
-2. On the website: **Drive COCO**, then **Pause → Drive real ROS 2 → Run it on my own computer**, and enter the control code. Your browser will ask
+2. On the website: **Drive COCO**, press **Browser model** at the top right, then **Drive real ROS 2 → Run it on my own computer**, and enter the control code. Your browser will ask
    whether this website may reach devices on your local network (Chromium) or hold the connection on a prompt
    (Firefox): choose **Allow**, or the page cannot connect.
 3. Drive with the stick or WASD, or press **Set goal**, choose a place and press **Go** (Nav2 drives), and **STOP**

@@ -6,7 +6,7 @@
  * - Displays: RViz's display tree for SIM view, with each display's options (saved in prefs);
  * - ROS 2 graph (model of COCO's stack): nodes and topics, live rates and last message times; tap a topic to echo it;
  * - Topic echo: the chosen topic's latest message, as `ros2 topic echo` prints it;
- * - Plot: v, ω, distance to the goal and the nearest LiDAR return over sim time.
+ * - Plot: v and ω as COCO moved (/odom's twist), distance to the goal and the nearest LiDAR return over sim time.
  */
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -111,6 +111,14 @@ export function GraphPanel({ graph, stats, onEcho }: { graph: RosGraph; stats: T
   </div>;
 }
 
+/**
+ * v8.0.1 fourth look P1: the model's frames keep the speed the wheels reached, not the command, so /cmd_vel and
+ * /cmd_vel_nav here read as /odom's twist does (blocked by a wall with the stick pushed, 0).
+ */
+export const WHEELS_NOTE = 'The browser model keeps the speed its wheels reached, after its acceleration limit and 0 when something stops COCO, not the command itself: so this reads as /odom\'s twist does. What the stick asks is /cmd_vel_teleop.';
+/** In LIVE the page's frames hold the twist of the real /odom (ros/live_read.ts), so that is what stands under these two topics. */
+export const WHEELS_NOTE_LIVE = 'This is the speed COCO moves at, from /odom, and not the command itself.';
+
 export function EchoPanel(p: PanelsProps) {
   const f = p.frame, info = p.info;
   const grid = useMemo(() => (p.map && p.occupancy ? occupancyGrid(p.map, p.occupancy, 0) : null), [p.map, p.occupancy]);
@@ -139,6 +147,7 @@ export function EchoPanel(p: PanelsProps) {
   return <div className="g2-echo" data-testid="g2-echo">
     <label>Topic <select value={p.echo} onChange={(e) => p.onEcho(e.target.value)} data-testid="g2-echo-topic">{topics.map((t) => <option key={t}>{t}</option>)}</select> <small>{type}</small></label>
     <pre data-testid="g2-echo-yaml">{msg ? toYaml(msg) + '\n---' : `${p.echo}: no message yet (the model has not produced one)`}</pre>
+    {msg !== null && (p.echo === '/cmd_vel' || p.echo === '/cmd_vel_nav') && <p className="g2-learn" data-testid="g2-echo-wheels">{p.live ? WHEELS_NOTE_LIVE : WHEELS_NOTE}</p>}
   </div>;
 }
 
@@ -166,8 +175,23 @@ function drawPlot(g: CanvasRenderingContext2D, rows: { name: string; unit: strin
   g.fillStyle = ink; g.textAlign = 'right'; g.fillText(`the last ${PLOT_S} s`, W, H - 3);
 }
 
+/**
+ * The Plot's rows. v and ω are the speed COCO moved at, /odom's twist: what the wheels reached after the model's
+ * acceleration limit, 0 when a wall stops it (coco_lab.arena finish_step); the page's frames keep no command (v8.0.1
+ * fourth look P1). The distance is to each frame's own goal, so arriving or a new goal never redraws the past (P2).
+ */
+export function plotRows(info: RosInfo | null): { name: string; unit: string; value: (x: Frame) => number | null }[] {
+  const nearest = (x: Frame) => { let m = Infinity; const lo = info?.scan.range_min ?? 0, hi = info?.scan.range_max ?? Infinity; for (const r of x.ranges) if (r >= lo && r <= hi && r < m) m = r; return Number.isFinite(m) ? m : null; };
+  return [
+    { name: 'v (/odom twist)', unit: 'm/s', value: (x) => x.v },
+    { name: 'ω (/odom twist)', unit: 'rad/s', value: (x) => x.w },
+    { name: 'distance to goal', unit: 'm', value: (x) => (x.goal ? Math.hypot(x.goal[0] - x.pose[0], x.goal[1] - x.pose[1]) : null) },
+    { name: 'nearest return (/scan)', unit: 'm', value: nearest },
+  ];
+}
+
 /** Every line in the canvas's own text colour and font: each has its own row and name. */
-export function PlotPanel({ recorder, frame, goal, info }: { recorder: Recorder; frame: Frame | null; goal: [number, number] | null; info: RosInfo | null }) {
+export function PlotPanel({ recorder, frame, info }: { recorder: Recorder; frame: Frame | null; info: RosInfo | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
@@ -179,15 +203,8 @@ export function PlotPanel({ recorder, frame, goal, info }: { recorder: Recorder;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     g.font = own.font;
-    const nearest = (x: Frame) => { let m = Infinity; const lo = info?.scan.range_min ?? 0, hi = info?.scan.range_max ?? Infinity; for (const r of x.ranges) if (r >= lo && r <= hi && r < m) m = r; return Number.isFinite(m) ? m : null; };
-    const rows: { name: string; unit: string; value: (x: Frame) => number | null }[] = [
-      { name: 'v (/cmd_vel)', unit: 'm/s', value: (x) => x.v },
-      { name: 'ω (/cmd_vel)', unit: 'rad/s', value: (x) => x.w },
-      { name: 'distance to goal', unit: 'm', value: (x) => (goal ? Math.hypot(goal[0] - x.pose[0], goal[1] - x.pose[1]) : null) },
-      { name: 'nearest return (/scan)', unit: 'm', value: nearest },
-    ];
     const shown = recorder.frames.filter((x) => frame.t - x.t <= PLOT_S);
-    drawPlot(g, rows.map((s) => ({ name: s.name, unit: s.unit, points: shown.map((x) => [x.t, s.value(x)] as [number, number | null]) })), frame.t, W, H, parseFloat(own.fontSize), own.color);
-  }, [frame, recorder, goal, info]);
-  return <canvas ref={ref} className="g2-plot" data-testid="g2-plot" aria-label="Plot: v, ω, distance to goal and nearest LiDAR return over sim time (model)" />;
+    drawPlot(g, plotRows(info).map((s) => ({ name: s.name, unit: s.unit, points: shown.map((x) => [x.t, s.value(x)] as [number, number | null]) })), frame.t, W, H, parseFloat(own.fontSize), own.color);
+  }, [frame, recorder, info]);
+  return <canvas ref={ref} className="g2-plot" data-testid="g2-plot" aria-label="Plot: the speed v and turn rate ω COCO moved at (/odom), distance to goal and nearest LiDAR return over sim time (model)" />;
 }

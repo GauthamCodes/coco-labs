@@ -67,7 +67,8 @@ export function MissionPanel({ session, tick }: { session: ArenaSession; tick: n
   const ids = (head?.region_ids as string[] | undefined) ?? [];
   const params = (head?.params ?? {}) as Record<string, unknown>;
   const err = session.families.series('loc_error', tick).at(-1)?.value;
-  const sig = session.families.series('loc_sigma', tick).at(-1)?.value;
+  // (how far off it reckons with is a filter's word: with none running, nobody says it)
+  const sig = session.chosenAt('localise.filter', tick)?.value === 'off' ? undefined : session.families.series('loc_sigma', tick).at(-1)?.value;
   if (!tr) return <p className="in-mission" data-testid="mission-panel">COCO has no job yet.</p>;
   const last = (k: string) => (tr.columns[k] as string[]).at(-1) ?? '';
   return (

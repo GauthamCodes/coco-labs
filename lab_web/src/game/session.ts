@@ -33,6 +33,15 @@
  * later. Now the tick after an amendment is sent as soon as the one in flight arrives (it carries
  * any input the worker still holds), and an input with nothing in flight is sent at once, not at
  * the next 10 ms pump. Pacing only, as above.
+ *
+ * v8.0.1: the time that an input gains is given back. Until then the schedule began anew with every tick an input
+ * started, so whoever kept moving the stick made the whole world run faster: up to four times on a quick computer,
+ * while the speed on the screen stayed the same. Now the session counts how far the game is ahead of the clock. An
+ * input still starts its tick at once, as long as that is no more than MAX_AHEAD_MS; beyond it joins the next tick
+ * of the schedule. Ticks in which nobody asks for anything come GIVE_BACK_MS later than they would, until the time
+ * is even again: too little to see. STOP waits for nothing. Pacing only, as above.
+ * And a computer that is too slow for ten steps a second waits for nothing when it is late. It waited for its next timer
+ * after each step, unless somebody steered: 3.7 and 6.6 steps a second on GitHub's machine.
  */
 
 import { SPECS } from './files';
@@ -84,6 +93,8 @@ export interface FirstStep { x: number; y: number; theta: number; ticks: number 
 const STEP_MS = 100;
 /** the lead never exceeds this (ms): a step slower than it is simply shown late */
 const MAX_LEAD_MS = 80;
+/** how far the game may be ahead of the clock because inputs brought their ticks forward (ms), and how much of that a quiet tick gives back */
+const MAX_AHEAD_MS = 200, GIVE_BACK_MS = 10;
 
 export class GameSession {
   readonly client: ArenaClient;
@@ -99,6 +110,12 @@ export class GameSession {
   private immediate = false;
   /** G2.9: an input was amended into the tick in flight: send the next tick as soon as it arrives */
   private kick = false;
+  /** how much sooner than the clock says ticks have come that an input started, and that has not been given back (ms) */
+  private ahead = 0;
+  /** a STOP is waiting: it goes at once, however far ahead the game is */
+  private urgent = false;
+  /** nobody asked for anything in the tick in flight */
+  private quiet = false;
   /** the last send-to-arrival times (ms), for the lead */
   private latencies: number[] = [];
   /** a tick that arrived before it was due, and its timer */
@@ -153,7 +170,7 @@ export class GameSession {
     }
     this.paused = false;
     this.last = performance.now();
-    this.due = this.last;
+    this.due = this.last; this.ahead = 0;
     // a timer, not the frame loop: the model's pace must not depend on the drawing's frame rate
     clearInterval(this.timer);
     this.timer = window.setInterval(() => this.pump(), 10);
@@ -168,17 +185,20 @@ export class GameSession {
     this.last = now;
     if (this.paused || (this.waits && this.ticks > 0 && !this.queue.length)) return;
     if (this.inFlight || this.held && !this.queue.length) return;
-    if (this.queue.length || this.kick) {
+    // (with a tick held back until it is due, the one an input starts comes a whole step before its time)
+    const sooner = this.due + (this.held ? STEP_MS : 0) - now;
+    if ((this.queue.length || this.kick) && (this.urgent || this.ahead + sooner <= MAX_AHEAD_MS)) {
       this.flush();
-      this.sendStep(now, true);
-    } else if (now >= this.due - this.lead()) {
+      if (!this.inFlight) this.sendStep(now, true);
+    } else if (!this.held && now >= this.due - this.lead()) {
       this.sendStep(now, false);
     }
   }
 
   private sendStep(now: number, immediate: boolean) {
     this.inFlight = true;
-    this.kick = false;
+    this.quiet = !this.kick && !this.queue.length;
+    this.kick = this.urgent = false;
     this.immediate = immediate;
     this.sentAt = now;
     this.client.step(this.queue.splice(0), this.unseen || 1);
@@ -221,8 +241,13 @@ export class GameSession {
     this.lastTick = t;
     this.ticks += 1;
     // the next tick is due 0.1 s after this one was; after an input's tick, or when the model
-    // fell behind (slow motion), 0.1 s after now
-    this.due = this.immediate || now > this.due + STEP_MS ? now + STEP_MS : this.due + STEP_MS;
+    // fell behind (slow motion), 0.1 s after now. What an input's tick gained counts, and a quiet one gives some of it back
+    const behind = !this.immediate && now > this.due + STEP_MS, anew = this.immediate || behind;
+    if (anew) this.ahead = Math.max(0, this.ahead + this.due - now);
+    const back = this.quiet ? Math.min(this.ahead, GIVE_BACK_MS) : 0;
+    this.ahead -= back;
+    // (a computer whose every step takes longer asks for the next one at once, as after an input: see above)
+    this.due = (anew ? now : this.due) + (behind && this.lead() >= MAX_LEAD_MS ? MAX_LEAD_MS : STEP_MS) + back;
     this.immediate = false;
     this.ev.onTick(t, ranges);
     this.presentHook?.(t, now);
@@ -232,22 +257,27 @@ export class GameSession {
   stepAge() { return this.inFlight ? performance.now() - this.sentAt : 0; }
 
   pause() { this.paused = true; }
-  resume() { this.paused = false; this.last = performance.now(); this.due = this.last; }
+  resume() { this.paused = false; this.last = performance.now(); this.due = this.last; this.ahead = 0; }
 
   /** Send inputs now (they join the tick in flight, or start the next one). */
   send(rows: Omit<InputRow, 'tick'>[]) {
     if (!rows.length) return;
     if (rows.some((r) => r.kind !== 'stop')) this.waits = false;   // (STOP is no start)
     if (this.unseen > 0) { this.early.push(...rows); return; }
-    if (this.inFlight) { this.client.amend(rows); this.kick = true; }
-    else { this.queue.push(...rows); this.pump(); }
+    if (rows.some((r) => r.kind === 'stop')) this.urgent = true;
+    if (this.inFlight) { this.client.amend(rows); this.kick = true; return; }
+    // of the places a stick has been in since the last tick, the last one counts
+    if (rows.length === 1 && rows[0].kind === 'teleop' && this.queue[this.queue.length - 1]?.kind === 'teleop') this.queue.pop();
+    this.queue.push(...rows); this.pump();
   }
 
   /** The person drives: (forward, turn) in [-1, 1], scaled to the robot's real teleop limits. */
   drive(forward: number, turn: number) {
     if (this.latched || !this.world) return;
     const f = Math.max(-1, Math.min(1, forward)), t = Math.max(-1, Math.min(1, turn));
-    if (Math.abs(f - this.sent[0]) < 0.02 && Math.abs(t - this.sent[1]) < 0.02) return;
+    // letting go always counts: a stick that springs back passes places so near the middle that (0, 0) differs by less than 0.02 from the last one sent, and COCO crept on
+    const rest = !f && !t && !!(this.sent[0] || this.sent[1]);
+    if (!rest && Math.abs(f - this.sent[0]) < 0.02 && Math.abs(t - this.sent[1]) < 0.02) return;
     this.sent = [f, t];
     const lim = this.world.limits as unknown as { teleop_linear: number; teleop_angular: number };
     this.send([{ kind: 'teleop', linear: f * lim.teleop_linear, angular: t * lim.teleop_angular } as Omit<InputRow, 'tick'>]);

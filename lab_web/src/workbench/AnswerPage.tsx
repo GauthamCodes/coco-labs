@@ -12,9 +12,9 @@ import { Scroll } from '../design/Scroll';
 import { useNarrow } from '../design/useMedia';
 import { Lost } from '../design/Lost';
 import { REPO_BLOB_URL } from '../../site.config';
-import { chance, luck, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
+import { chance, leftOut, luck, NUMBERS, WORDS, type Counted, type Numbers } from './answers';
 import { compareHrefFor } from './compare_link';
-import { downloadExport, saveBytes } from './exports';
+import { saveBytes } from './exports';
 import { drawn, Mark, PairChart, type Pair } from './PairChart';
 import type { PlanInfo, RunRecord } from './pool';
 import type { questionFor } from './questions';
@@ -24,7 +24,7 @@ import { addressFor } from '../publicPages';
 import type { Summary } from './Results';
 import { PICTURED, TwoPictures } from './TwoPictures';
 import { runCount, SUCCESS_MEANS, worldId, type Family } from './spec';
-import { hostInfo, onPhone, sameRun, useExperiment } from './useExperiment';
+import { onPhone, sameRun, useExperiment } from './useExperiment';
 import './pages.css';
 
 const Results = lazy(() => import('./Results').then((m) => ({ default: m.Results })));
@@ -131,8 +131,9 @@ function Again({ q, x, stored, order, chosen, checked, onChecked }: {
         {long ? !(complete && (whole || checked.has(chosen))) && <button type="button" className="cl-btn" onClick={() => start(two)} disabled={!stored} data-testid="rs-again-start">Run {one} {chosen + 1} again here</button>
           : !(complete && whole) && <button type="button" className={started ? 'cl-btn cl-btn--line' : 'cl-btn'} onClick={() => start(order)} disabled={!stored} data-testid="rs-again-start">{started ? 'Start over' : 'Run it again here'}</button>}
         {long && !(complete && whole) && <button type="button" className="tl-plain" onClick={() => start(order)} disabled={!stored} data-testid="rs-again-all">Run all {all}</button>}
-        {x.records.length > 0 && <button type="button" className={long ? 'tl-plain' : 'cl-btn cl-btn--line'} onClick={() => void downloadExport(x.getPool(), q.spec, x.records, hostInfo(x.getPool().size), false)}>Download your runs</button>}
+        {x.records.length > 0 && <button type="button" className={long ? 'tl-plain' : 'cl-btn cl-btn--line'} onClick={() => void x.save(q.spec)} disabled={!!x.saving && !x.saving.wrong}>Download your runs</button>}
       </div>}
+    {x.saving?.wrong && <p role="alert" className="tl-wrong">{x.saving.says}</p>}
     {!started && <p>{long ? <>Your browser does this {one} twice, once {w.one === 'round' ? 'each way' : 'with each method'}, and checks that both come out exactly as ours did. {took(q.id, one)}All {all} runs take much longer.</>
       : <>Your browser repeats all {all} runs and checks that each comes out exactly as ours did. {took(q.id)}</>}</p>}
     {x.summary && whole && <p className="rs-note">Digest <code data-testid="wb-digest">{x.summary.digest.slice(0, 16)}…</code>{complete ? ', the same as the stored runs’' : ''}</p>}
@@ -172,27 +173,27 @@ function Sure({ q, d, names, stored }: { q: Question; d: Numbers; names: [string
 
 function InRos2({ q }: { q: Question }) {
   const w = WORDS[q.id], pairs = w.ros2, suite = q.spec.scenarios.kind === 'suite' ? q.spec.scenarios.id : '';
-  const [found, setFound] = useState<{ rows: (Counted & { name: string })[]; of: (key: string) => Counted } | null>(null);
+  const [found, setFound] = useState<{ rows: (Counted & { name: string })[]; left: number } | null>(null);
   useEffect(() => {
     if (!pairs) return;
     let on = true;
-    void fetch(`${BASE}generated/r3/gap.json`).then((r) => (r.ok ? r.json() : null)).then((gap) => {
-      const sets = [suite, w.ros2Too].map((id) => id && gap?.[q.spec.family]?.[id] as Record<string, GapPair> | undefined).filter((x) => !!x);
+    void fetch(`${BASE}generated/r3/same_ends.json`).then((r) => (r.ok ? r.json() : null)).then((gap) => {
+      const ids = [suite, w.ros2Too].filter((id) => id && gap?.[q.spec.family]?.[id]), sets = ids.map((id) => gap[q.spec.family][id!] as Record<string, GapPair>);
       const add = (key: string, of: (p: GapPair) => number) => sets.reduce((t, set) => t + (set[key] ? of(set[key]) : 0), 0);
       const of = (key: string): Counted => ({ n: add(key, (p) => p.n), both: add(key, (p) => p.confusion.both), model_only: add(key, (p) => p.confusion.model_only), stack_only: add(key, (p) => p.confusion.stack_only) });
-      if (on && sets.length) setFound({ rows: pairs.filter(([key]) => sets[0][key]).map(([key, name]) => ({ name, ...of(key) })), of });
+      if (on && sets.length) setFound({ rows: pairs.filter(([key]) => sets[0][key]).map(([key, name]) => ({ name, ...of(key) })), left: ids.reduce((n, id) => n + gap.left_out[q.spec.family][id!].length, 0) });
     }).catch(() => {});
     return () => { on = false; };
   }, [q, w, pairs, suite]);
   if (!found?.rows.length) return null;
-  const { rows, of } = found, one = w.one ?? 'route';
+  const { rows, left } = found, one = w.one ?? 'route', says = [w.agrees(rows), leftOut(left, one)].filter(Boolean).join(' ');
   return <section className="rs-part" aria-labelledby="rs-ros2">
     <h2 id="rs-ros2">The same {one}s in ROS 2</h2>
-    <p>{keep(`${rows[0].n === NUMBERS[q.id].n ? 'All ' : ''}${rows[0].n} of these ${one}s were also recorded in ROS 2, with the Gazebo simulator and Nav2, the navigation software that many real robots use. ${w.notThere ? `${w.notThere} What can be compared is how often` : 'How often'} ${q.spec.family === 'planning' ? 'each search found a path' : 'COCO arrived'}:`)}</p>
+    <p>{keep(`${rows[0].n === NUMBERS[q.id].n ? 'All ' : ''}${rows[0].n} of these ${one}s can be compared with ROS 2, recorded with the Gazebo simulator and Nav2, the navigation software that many real robots use. ${w.notThere ? `${w.notThere} What can be compared is how often` : 'How often'} ${q.spec.family === 'planning' ? 'each search found a path' : 'COCO arrived'}. ROS 2 did each one three times, and it counts when at least two of the three did:`)}</p>
     <Scroll label="The browser model against ROS 2"><table className="rs-table">
       <thead><tr><td /><th scope="col">Browser model</th><th scope="col">ROS 2 in Gazebo</th></tr></thead>
       <tbody>{rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th><td>{r.both + r.model_only} of {r.n}</td><td>{r.both + r.stack_only} of {r.n}</td></tr>)}</tbody></table></Scroll>
-    <p>{keep(w.agrees(rows, of))}</p>
+    {says && <p>{keep(says)}</p>}
     <p><a href={`${BASE}?view=workbench&tab=gap#gap-${suite}-${q.spec.family}`}>See every comparison with ROS 2</a></p>
   </section>;
 }

@@ -20,8 +20,8 @@ const CAMERAS: [CamMode, string][] = [['chase', 'Behind'], ['tactical', 'Above']
 
 export interface PauseProps {
   live: boolean;
-  /** LIVE without the control code: someone else, or nobody, drives */
-  watching: boolean; keys: boolean; cam: CamMode; senses: boolean; waiting: boolean;
+  /** what goes on in Gazebo while this page is open */
+  note: string | null; keys: boolean; cam: CamMode; senses: boolean; waiting: boolean;
   /** a round with things to carry */
   round: boolean;
   onPage(p: Page): void; onClose(): void; onAgain(): void; onCamera(m: CamMode): void; onSenses(): void;
@@ -32,7 +32,7 @@ export interface PauseProps {
 export function PauseSheet(p: PauseProps) {
   const k = (key: string) => (p.keys ? key : undefined);
   return <Sheet title="Paused" main testId="g1-pause-menu" onClose={p.onClose}>
-    {p.live && <p className="dr-state" role="note">COCO keeps going in Gazebo while this page is open. {p.watching ? 'You are watching, so STOP does not work for you.' : 'Press STOP to stop it.'}</p>}
+    {p.note && <p className="dr-state" role="note">{p.note}</p>}
     <ul className="dr-list" data-pause="">
       {(p.live || p.waiting) && <Row name={p.live ? 'The connection to ROS 2' : 'Real ROS 2 is starting'} says={p.live ? 'Disconnect, or add a robot' : 'See how far it is'} data-testid="r5-menu-live" onClick={() => p.onPage(p.waiting ? 'waiting' : 'connect')} />}
       <Row name="Challenges" says="Fetch a rod, dodge the forklifts, race COCO" data-testid="v6-challenges-button" onClick={() => p.onPage('challenges')} />
@@ -68,17 +68,21 @@ export function SettingsSheet({ tier, onTier, planner, onPlanner, onSound, onBac
   </Sheet>;
 }
 
-export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): void; onClose(): void }) {
+/** `objects`: the world has things COCO can pick up (the Proving Ground has none) */
+export function HelpSheet({ keys, objects = true, onBack, onClose }: { keys: boolean; objects?: boolean; onBack(): void; onClose(): void }) {
   const line = 'The path COCO has found. It plans on a grid of squares, so the line has corners even where the floor is empty.';
   const senses = 'The coloured lines are its laser, the dots what it hits: red is a metre away or less, blue five metres or more. Pause has a switch for it.';
   const rows: [string, string][] = keys ? [
     ['Drive', 'W, A, S and D, or the arrow keys.'],
     ['Stop', 'Space. Press R, or hold the same button for a moment, to drive again.'],
-    ['Go somewhere', 'Click the floor, or press M for the map. Then press G, and COCO plans a path and drives there.'],
+    ['Go somewhere', 'Click the floor, or press M and choose a place on the map: with a click, or with the arrow keys and Enter. Then press G, and COCO plans a path and drives there.'],
     ['The orange line', line],
     ['What COCO sees', `${senses} V turns it on and off, too.`],
     ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, G grabs it.'],
-    ['Look around', 'Drag to turn the camera, scroll to come closer.'],
+    ['Look around', 'Drag to turn the camera, scroll to come closer. View, or C, looks from behind COCO, from above, or freely.'],
+    ['The numbers', 'Beside the map is COCO’s speed, on a dial that is full at its top speed, and under it who drives. Yaw is which way COCO faces: 0° is along the map, to the right, and it grows as COCO turns left. The arrow shows where the goal is, seen from COCO: up is straight ahead.'],
+    ['ROS 2', 'What COCO’s programs send each other while it drives, in the format of ROS 2. P opens it, too.'],
+    ['With a gamepad', 'The left stick drives, or the right trigger forward and the left one back. A presses the button, B is STOP (hold it to drive again), X lets COCO drive itself, Y changes the camera, Start pauses, and closes the map.'],
   ] : [
     ['Drive', 'Put your left thumb down anywhere on the left half and drag.'],
     ['Stop', 'Press STOP. Hold it for a moment to drive again.'],
@@ -86,10 +90,11 @@ export function HelpSheet({ keys, onBack, onClose }: { keys: boolean; onBack(): 
     ['The orange line', line],
     ['What COCO sees', senses],
     ['Pick something up', 'Drive up to a coloured rod. When COCO can reach it, the button says Grab.'],
-    ['Look around', 'Drag on the right half to turn the camera. Pinch to come closer.'],
+    ['Look around', 'Drag on the right half to turn the camera. Pinch to come closer. View looks from behind COCO, from above, or freely.'],
+    ['ROS 2', 'What COCO’s programs send each other while it drives, in the format of ROS 2.'],
   ];
   return <Sheet title="How to drive" main testId="dr-help-sheet" onBack={onBack} onClose={onClose}>
-    <dl className="dr-help">{rows.map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
+    <dl className="dr-help">{rows.filter(([what]) => objects || what !== 'Pick something up').map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
     <p><a href={`${BASE}?view=help`}>More questions and answers</a></p>
   </Sheet>;
 }

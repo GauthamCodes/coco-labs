@@ -32,7 +32,9 @@ export function caption(lens: LensId, store: FamilyStore, tick: number): string 
   if (lens === 'localise') {
     const u = at('coco.localise.particles.update.v1');
     const inj = num(u, 'injected');
-    if (inj && inj > 0) return `Nothing fits as well as it did, so COCO adds ${inj} random guesses in case it is lost.`;
+    // fixed injection (coco_lab.localise) keeps no averages: both stay 0, and it adds guesses whatever the fit
+    if (inj && inj > 0) return num(u, 'w_slow') === 0 && num(u, 'w_fast') === 0 ? `It adds ${inj} random guesses, as it always does.`
+      : `Nothing fits as well as it did, so COCO adds ${inj} random guesses in case it is lost.`;
     const e = at('coco.localise.ekf.update.v1');
     const gated = num(e, 'beams_gated');
     if (gated && gated > 0) return `It ignores ${gated} laser beams that do not agree with where it thinks it is.`;

@@ -10,15 +10,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BROKEN_LINK } from '../design/Lost';
 import { reducedMotion } from '../prefs';
 import { Builder } from './Builder';
-import { compareHrefFor } from './compare_link';
-import { downloadExport } from './exports';
+import { linkDiffers, verifyWords } from './form_rules';
+import { compareHrefFor, replayable } from './compare_link';
 import { experimentLink, readExperimentLink } from './links';
 import { ownSpec, QUESTIONS } from './questions';
 import { Results } from './Results';
 import { setName } from './sets';
-import { defaultSpec, heavy, MEASURED, META, planningPreset, runCount, worldId, type ExperimentSpec, type PlanningPreset } from './spec';
+import { defaultSpec, empty, heavy, MEASURED, META, planningPreset, runCount, worldId, type ExperimentSpec, type PlanningPreset } from './spec';
 import { timeLeft } from './pool';
-import { hostInfo, onPhone, sameRun, useExperiment } from './useExperiment';
+import { onPhone, refusal, sameRun, useExperiment } from './useExperiment';
 
 const SITE = () => new URL(import.meta.env.BASE_URL, window.location.href).href;
 type Check = { kind: 'link'; ok: boolean; digest: string; expected: string } | { kind: 'verify'; checked: number; bad: number[] };
@@ -50,6 +50,7 @@ export function Experiments() {
 
   const run = async (s: ExperimentSpec = spec) => {
     setCheck(null); setCopied(null);
+    const missing = empty(s); if (missing) { x.clear(); x.setError(missing); return; }
     const sum = await x.run(s, { onPlan: reveal });
     if (sum?.complete && opened.link?.digest && JSON.stringify(opened.link.spec) === JSON.stringify(s)) {
       setCheck({ kind: 'link', ok: sum.digest === opened.link.digest, digest: sum.digest, expected: opened.link.digest });
@@ -65,7 +66,7 @@ export function Experiments() {
       const again = await x.getPool().run(x.ran, worldId(spec), pick.map((r) => r.index)).done;
       const want = new Map(pick.map((r) => [r.index, r]));
       setCheck({ kind: 'verify', checked: again.length, bad: again.filter((r) => !sameRun(r, want.get(r.index)!)).map((r) => r.index) });
-    } catch (e) { x.setError(String((e as Error).message)); }
+    } catch (e) { x.setError(refusal(String((e as Error).message))); }
     x.setBusy('');
   };
   const link = () => experimentLink(spec, SITE(), summary?.complete && x.ran === JSON.stringify(spec) ? summary.digest : undefined);
@@ -74,11 +75,11 @@ export function Experiments() {
     // the link is always shown too: a browser may refuse the clipboard, and it is worth seeing
     try { await navigator.clipboard.writeText(l); setCopied({ link: l, ok: true }); } catch { setCopied({ link: l, ok: false }); }
   };
-  const change = (next: ExperimentSpec, now = '') => { if (running) return; setSpec(next); setFrom(now); x.clear(); setCopied(null); setCheck(null); };
-  const save = (traces: boolean) => void downloadExport(x.getPool(), spec, records, hostInfo(x.getPool().size), traces);
+  const writing = !!x.saving && !x.saving.wrong;
+  const change = (next: ExperimentSpec, now = '') => { if (running || writing) return; setSpec(next); setFrom(now); x.clear(); setCopied(null); setCheck(null); };
 
-  const n = runCount(spec), points = (spec.sweep?.params ?? []).reduce((all, q) => all * Math.max(1, q.values.length), 1), methods = spec.algorithms.length;
-  const load = heavy(spec, onPhone()), done = summary && !running;
+  const all = runCount(spec), n = Number.isInteger(all) && all > 0 ? all : 0, points = (spec.sweep?.params ?? []).reduce((all, q) => all * Math.max(1, q.values.length), 1), methods = spec.algorithms.length;
+  const load = heavy(spec, onPhone());
   const seconds = PRESETS.includes(from as PlanningPreset) ? Math.ceil(SECONDS_200() * n / 200) : null;
   const left = p && (p.paused ? 'paused' : timeLeft(p.etaMs));
 
@@ -86,7 +87,7 @@ export function Experiments() {
     {opened.link && <p role="note" className="tl-note">This experiment came with the link. Your browser is running it again{opened.link.digest ? ' and will say whether every number is the same' : ''}.</p>}
     {check?.kind === 'link' && <p className={check.ok ? 'tl-note' : 'tl-wrong'} role="status" data-testid="wb-link-check">{check.ok
       ? `Reproduced exactly: every outcome, hash chain and count is the same as in the link (digest ${check.digest.slice(0, 16)}…).`
-      : `DIFFERS from the link: the digest is ${check.digest.slice(0, 16)}… here and ${check.expected.slice(0, 16)}… in the link. Please report this.`}</p>}
+      : `DIFFERS from the link: the digest is ${check.digest.slice(0, 16)}… here and ${check.expected.slice(0, 16)}… in the link. ${linkDiffers(spec)}`}</p>}
     <Builder spec={spec} onSpec={(next) => change(next)} onRun={() => void run()}
       start={<label className="cl-field">Start from<select value={from} onChange={(e) => {
         const id = e.target.value, q = QUESTIONS.find((z) => z.id === id);
@@ -97,7 +98,7 @@ export function Experiments() {
         <optgroup label="A question from the list">{QUESTIONS.map((q) => <option key={q.id} value={q.id}>{q.question}</option>)}</optgroup>
       </select></label>}
       run={<>
-        <p className="tl-count"><b>{p ? p.done : Number.isFinite(n) ? n : 0}</b> {p ? `of ${p.total} done` : n === 1 ? 'run' : 'runs'}</p>
+        <p className="tl-count"><b>{p ? p.done : n}</b> {p ? `of ${p.total} done` : n === 1 ? 'run' : 'runs'}</p>
         {p ? <>
           <div className="rs-bar" role="progressbar" aria-label="Runs finished" aria-valuemin={0} aria-valuemax={p.total} aria-valuenow={p.done}><span style={{ width: `${100 * p.done / Math.max(1, p.total)}%` }} /></div>
           <p className="tl-run-says" role="status">{left}</p>
@@ -105,28 +106,28 @@ export function Experiments() {
             <button type="button" className="cl-btn cl-btn--line" onClick={() => void x.stop(spec)}>Stop here</button></div>
         </> : <>
           <p className="tl-run-says">{some(methods, 'method')} on {some(n / methods / points, 'route')}{points > 1 && `, ${points} settings`}.{seconds !== null && ` About ${seconds} seconds in our test.`}{load.warn && ` ${load.reason}`}</p>
-          <button type="submit" className="cl-btn" disabled={running}>{running ? 'Starting…' : done ? 'Run it again' : 'Run the experiment'}</button>
+          <button type="submit" className="cl-btn" disabled={running || writing}>{x.busy.startsWith('Starting') ? 'Starting…' : summary ? 'Run it again' : 'Run the experiment'}</button>
         </>}
         {x.busy && <p role="status" className="tl-run-says">{x.busy}</p>}
         {x.error && <p role="alert" className="tl-wrong">{x.error}</p>}
       </>} />
     <div ref={below} className="tl-below" />
     {plan && <>
-      <Results spec={spec} plan={plan} records={records} summary={summary} compareHref={(r) => compareHrefFor(spec, r)} diagnose={x.diagnose} />
+      <Results spec={spec} plan={plan} records={records} summary={summary} compareHref={replayable(spec.family) ? (r) => compareHrefFor(spec, r) : undefined} diagnose={x.diagnose} />
       {summary && <section className="tl-take" aria-label="Keep or check these results">
         <h3>Keep it, or check it</h3>
         <p>Run the same experiment anywhere and you get the same numbers. The link carries it, and says whether they match.</p>
         <div className="rs-buttons">
           <button type="button" className="cl-btn cl-btn--line" onClick={() => void copy()}>Copy link</button>
           <button type="button" className="cl-btn cl-btn--line" onClick={() => void verify()} disabled={running} data-testid="wb-verify">Run a random 10% again</button>
-          <button type="button" className="cl-btn cl-btn--line" onClick={() => save(false)} disabled={running}>Download the results</button>
-          {spec.family !== 'planning' && <button type="button" className="cl-btn cl-btn--line" onClick={() => save(true)} disabled={running}>Export with traces</button>}
+          <button type="button" className="cl-btn cl-btn--line" onClick={() => void x.save(spec)} disabled={running || writing}>Download the results</button>
+          {/* a fleet's runs have no one robot's steps to record (arena_glue's trace op reads one Arena): QA 2026-12-29 */}
+          {spec.family !== 'planning' && spec.family !== 'multirobot' && <button type="button" className="cl-btn cl-btn--line" onClick={() => void x.save(spec, true)} disabled={running || writing}>Export with traces</button>}
         </div>
+        {x.saving && <p role={x.saving.wrong ? 'alert' : 'status'} className={x.saving.wrong ? 'tl-wrong' : ''} data-testid="wb-saving">{x.saving.says}</p>}
         {copied && <label className="cl-field tl-linked">{copied.ok ? 'Copied. This is the link:' : 'Copy this link:'}
           <input readOnly value={copied.link} data-testid="wb-link" onFocus={(e) => e.currentTarget.select()} /></label>}
-        {check?.kind === 'verify' && <p className={check.bad.length ? 'tl-wrong' : ''} role="status" data-testid="wb-verify-result">{check.bad.length
-          ? `${check.bad.length} of ${check.checked} came out different (runs ${check.bad.join(', ')}). Please report this.`
-          : `${check.checked} run${check.checked === 1 ? '' : 's'} chosen at random came out the same: every hash chain and count matches.`}</p>}
+        {check?.kind === 'verify' && <p className={check.bad.length ? 'tl-wrong' : ''} role="status" data-testid="wb-verify-result">{verifyWords(check.checked, check.bad)}</p>}
         <p className="rs-digest" data-testid="wb-digest">Digest {summary.digest.slice(0, 16)}… · {x.getPool().size} worker{x.getPool().size === 1 ? '' : 's'}</p>
       </section>}
     </>}

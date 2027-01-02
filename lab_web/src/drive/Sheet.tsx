@@ -4,7 +4,8 @@
  * V9: every page behind Pause. It is pale because the model is standing still while it is open. It never reaches the
  * edge STOP is on, and it is not modal: STOP stays in reach of a finger, a key and a screen reader.
  */
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
+import { useFocusBack } from './focus';
 
 export function Sheet({ title, onClose, onBack, main = false, testId, children }: {
   title: string; onClose(): void; onBack?(): void;
@@ -13,11 +14,7 @@ export function Sheet({ title, onClose, onBack, main = false, testId, children }
 }) {
   const box = useRef<HTMLElement>(null);
   const id = useId();
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    box.current?.focus({ preventScroll: true });
-    return () => { if (before?.isConnected) before.focus({ preventScroll: true }); };
-  }, []);
+  useFocusBack(box);
   return <section ref={box} className="dr-sheet" role="dialog" aria-labelledby={id} tabIndex={-1} data-testid={testId}>
     <header>
       <h2 id={id}>{title}</h2>

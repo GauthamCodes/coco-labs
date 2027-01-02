@@ -85,7 +85,7 @@
       "name": "CodeMirror 6",
       "kind": "code editor",
       "role": "Algorithm Studio editor (R2)",
-      "version": "@codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/lang-xml@6.1.0, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, @lezer/xml@1.0.7, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8",
+      "version": "@codemirror/autocomplete@6.20.4, @codemirror/commands@6.11.1, @codemirror/lang-python@6.2.1, @codemirror/lang-xml@6.1.0, @codemirror/language@6.13.1, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/streamparser@6.0.0, @codemirror/view@6.43.15, @lezer/common@1.5.5, @lezer/highlight@1.2.5, @lezer/lr@1.4.12, @lezer/python@1.1.19, @lezer/xml@1.0.7, @marijn/find-cluster-break@1.0.4, crelt@1.0.7, style-mod@4.1.4, w3c-keyname@2.2.8",
       "licence": "MIT",
       "source": "https://codemirror.net",
       "packages": [
@@ -174,6 +174,12 @@
           "npm_integrity": "sha512-hsbTCF0KaRBCdr51nZckW0LWyuv5tD9gvW1wHYHfesCsp7OCR7Y48Vs+tAKW8E2fKU+LcCBoI9eziZkLwOH72w=="
         },
         {
+          "package": "@marijn/find-cluster-break",
+          "version": "1.0.4",
+          "licence": "MIT",
+          "npm_integrity": "sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ=="
+        },
+        {
           "package": "crelt",
           "version": "1.0.7",
           "licence": "MIT",
@@ -193,11 +199,11 @@
         }
       ],
       "checksum_method": "sha256 of sorted shipped JavaScript paths (from lab_web) and bytes, NUL-separated, package by package",
-      "checksum_label": "complete distributed CodeMirror 6 JavaScript (17 packages)",
-      "sha256": "5f7fd4d1af5f29ea2903290bd542ba74a62d48ef45140271c5a1594bbc00e762",
-      "source_files": 47,
+      "checksum_label": "complete distributed CodeMirror 6 JavaScript (18 packages)",
+      "sha256": "959401f81d7b8a5cd3a972e5eb1d82b3219ee71c0278ec4d4bca39610198d9d4",
+      "source_files": 52,
       "licence_path": "lab_web/public/licenses/codemirror.txt",
-      "licence_sha256": "de1eaa6d31da726f8a0105b47a2a0203c8ca89a601d2cc88387ae79f7a996f91"
+      "licence_sha256": "872cfce0a52b39e295073777194d217aa5796b183580a29c5a9376bf819dad2d"
     },
     {
       "name": "urdf-loader",
@@ -214,6 +220,87 @@
       "source_files": 5,
       "licence_path": "lab_web/public/licenses/urdf-loader.txt",
       "licence_sha256": "05182b705e0d40f8a0ee7033488ea676c0d8c680656fd80a05dbda6f9cc37301"
+    },
+    {
+      "name": "Libraries",
+      "kind": "libraries",
+      "role": "pages, 3D, recordings and descriptions of experiments",
+      "version": "react@19.3.0, react-dom@19.3.0, scheduler@0.28.0, three@0.186.0, @mcap/core@2.2.2, @foxglove/crc@0.0.3, heap-js@2.7.1, fzstd@0.1.1, yaml@2.8.1, @bufbuild/protobuf@2.15.0, tslib@2.8.1",
+      "licence": "MIT, ISC, BSD-3-Clause, Apache-2.0, 0BSD",
+      "source": "lab_web/package-lock.json",
+      "packages": [
+        {
+          "package": "react",
+          "version": "19.3.0",
+          "licence": "MIT",
+          "npm_integrity": "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog=="
+        },
+        {
+          "package": "react-dom",
+          "version": "19.3.0",
+          "licence": "MIT",
+          "npm_integrity": "sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q=="
+        },
+        {
+          "package": "scheduler",
+          "version": "0.28.0",
+          "licence": "MIT",
+          "npm_integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="
+        },
+        {
+          "package": "three",
+          "version": "0.186.0",
+          "licence": "MIT",
+          "npm_integrity": "sha512-cr/fIM2ddMSVbYVgkfD4jLJv7Fh/8ZTjvo+7gQeSVGUZHxpx9FDwoL5iC7hUz/LiRA8wMbqfnb90xKfm1/HHkQ=="
+        },
+        {
+          "package": "@mcap/core",
+          "version": "2.2.2",
+          "licence": "MIT",
+          "npm_integrity": "sha512-W4NFiyqQlJsNjw8JxAAQ872u0xLWJy0GFC3YFm8bTLbNs+HdDWe8DwBqznr0MGYpWtw+AX8XzHWB5Y9rLEGJJg=="
+        },
+        {
+          "package": "@foxglove/crc",
+          "version": "0.0.3",
+          "licence": "MIT",
+          "npm_integrity": "sha512-DjIZsnL3CyP/yQ/vUYA9cjrD0a/8YXejI5ZmsaOiT16cLfZcTwaCxIN01/ys4jsy+dZCQ/9DnWFn7AEFbiMDaA=="
+        },
+        {
+          "package": "heap-js",
+          "version": "2.7.1",
+          "licence": "BSD-3-Clause",
+          "npm_integrity": "sha512-EQfezRg0NCZGNlhlDR3Evrw1FVL2G3LhU7EgPoxufQKruNBSYA8MiRPHeWbU+36o+Fhel0wMwM+sLEiBAlNLJA=="
+        },
+        {
+          "package": "fzstd",
+          "version": "0.1.1",
+          "licence": "MIT",
+          "npm_integrity": "sha512-dkuVSOKKwh3eas5VkJy1AW1vFpet8TA/fGmVA5krThl8YcOVE/8ZIoEA1+U1vEn5ckxxhLirSdY837azmbaNHA=="
+        },
+        {
+          "package": "yaml",
+          "version": "2.8.1",
+          "licence": "ISC",
+          "npm_integrity": "sha512-lcYcMxX2PO9XMGvAJkJ3OsNMw+/7FKes7/hgerGUYWIoWu5j/+YQqcZr5JnPZWzOsEBgMbSbiSTn/dv/69Mkpw=="
+        },
+        {
+          "package": "@bufbuild/protobuf",
+          "version": "2.15.0",
+          "licence": "Apache-2.0 AND BSD-3-Clause",
+          "npm_integrity": "sha512-DAheWUkVr/SJTWCc+lg9dhY0eN4SaWlf4+bG1KzHeXbnqt0AfB/NX0Z+VunGlM1ki1B4zVvye27MpKh/svySUA=="
+        },
+        {
+          "package": "tslib",
+          "version": "2.8.1",
+          "licence": "0BSD",
+          "npm_integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="
+        }
+      ],
+      "checksum_method": "sha256 of package@version and npm integrity, NUL-separated, package by package",
+      "checksum_label": "11 packages, by their npm checksums",
+      "sha256": "e55ac29cd29481580613698f2f968549ddd74aae3654fd560668e60757178d21",
+      "licence_path": "lab_web/public/licenses/libraries.txt",
+      "licence_sha256": "bcbe399e86daccb9229d6d10e291d5c5de4d6503ec96b7605b915e16abceb5e5"
     },
     {
       "name": "COCO Lab app icon",

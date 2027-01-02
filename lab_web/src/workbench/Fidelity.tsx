@@ -5,7 +5,7 @@
  * unless set; setting one changes the experiment's spec (its id and every run's chain), and the results name
  * them (coco_lab.experiments.fidelity_config validates; the Arena applies them: docs/v2/r6/R6_STATUS.md).
  */
-import type { ExperimentSpec, Fidelity } from './spec';
+import { KNOB_NAMES, type ExperimentSpec, type Fidelity } from './spec';
 import { NumberIn } from './Typed';
 
 export const ODOM_PRESETS: { id: string; label: string }[] = [
@@ -22,21 +22,27 @@ const UNITS: Partial<Record<keyof Fidelity, string>> = {
   range_sigma: ' m', cmd_latency: ' ticks', linear_accel: ' m/s²', angular_accel: ' rad/s²',
 };
 
-/** Set one knob (undefined clears it); no knob left = no `fidelity` at all (the spec as it was). */
+/**
+ * Set one knob (undefined clears it); no knob left = no `fidelity` at all (the spec as it was). A number that cannot be read yet
+ * stays NaN, as everywhere else in the form: the planner refuses it, and the field keeps ".", so ".5" can be typed (QA 2026-12-29).
+ */
 export function setKnob(spec: ExperimentSpec, k: keyof Fidelity, v: number | string | undefined): ExperimentSpec {
   const f: Fidelity = { ...(spec.fidelity ?? {}) };
-  if (v === undefined || v === '' || (typeof v === 'number' && !Number.isFinite(v))) delete f[k];
+  if (v === undefined || v === '') delete f[k];
   else (f as Record<string, number | string>)[k] = v;
   const next = { ...spec };
   if (Object.keys(f).length) next.fidelity = f; else delete next.fidelity;
   return next;
 }
 
+/** A preset's name in words, without its measurements (QA 2026-12-29: results said "odometry stack_uncalibrated"). */
+const odomName = (id: string) => ODOM_PRESETS.find((p) => p.id === id)?.label.replace(/ \(.*$/, '') ?? id;
+
 /** The knobs in words, sorted by key ('' when none): shown on every result. */
 export function fidelityText(f: Fidelity | undefined | null): string {
   if (!f) return '';
   return (Object.keys(f) as (keyof Fidelity)[]).sort()
-    .map((k) => `${LABELS[k] ?? k} ${f[k]}${UNITS[k] ?? ''}`).join(' · ');
+    .map((k) => `${LABELS[k] ?? k} ${k === 'odom_preset' ? odomName(String(f[k])) : f[k]}${UNITS[k] ?? ''}`).join(' · ');
 }
 
 export function FidelityEditor({ spec, onSpec }: { spec: ExperimentSpec; onSpec: (s: ExperimentSpec) => void }) {
@@ -49,15 +55,15 @@ export function FidelityEditor({ spec, onSpec }: { spec: ExperimentSpec; onSpec:
     <div className="tl-in">
       <p className="rs-note">Real sensors drop readings and real wheels answer late. Everything here is off until you set it.</p>
       <div className="tl-fields">
-        {field('lidar_dropout', 'Laser beams that get lost', 'the share with no echo, 0 to 0.99')}
-        {field('range_sigma', 'Noise on each laser reading (m)', 'standard deviation, 0 to 1')}
-        {field('cmd_latency', 'Wheels answer late by (steps of 0.1 s)', '0 to 50')}
+        {field('lidar_dropout', KNOB_NAMES.lidar_dropout, 'the share with no echo, 0 to 0.99')}
+        {field('range_sigma', `${KNOB_NAMES.range_sigma} (m)`, 'standard deviation, 0 to 1')}
+        {field('cmd_latency', `${KNOB_NAMES.cmd_latency} (steps of 0.1 s)`, '0 to 50')}
         <label className="cl-field">Wheel odometry<select data-testid="fid-odom_preset" value={f.odom_preset ?? ''} onChange={(e) => onSpec(setKnob(spec, 'odom_preset', e.target.value || undefined))}>
           <option value="">exact</option>
           {ODOM_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select></label>
-        {field('linear_accel', 'Speeds up by at most (m/s²)', 'empty is the robot’s own limit', 'its own')}
-        {field('angular_accel', 'Turns faster by at most (rad/s²)', 'empty is the robot’s own limit', 'its own')}
+        {field('linear_accel', `${KNOB_NAMES.linear_accel} (m/s²)`, 'empty is the robot’s own limit', 'its own')}
+        {field('angular_accel', `${KNOB_NAMES.angular_accel} (rad/s²)`, 'empty is the robot’s own limit', 'its own')}
       </div>
     </div>
   </details>;

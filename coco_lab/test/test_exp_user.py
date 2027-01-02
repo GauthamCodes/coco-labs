@@ -14,6 +14,7 @@
 
 """R2.1: algorithm files in experiments (coco_lab.exp_user; ADR 0013, ADR 0012)."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -179,3 +180,37 @@ def test_cli_algorithm(tmp_path):
     assert [r['algorithm'] for r in runs] == ['astar'] * 3 + ['my_astar'] * 3
     assert (out / 'algorithms' / 'my_astar.py').read_text() == ASTAR
     assert E.main(['verify', str(out), '--workers', '1']) == 0
+
+
+
+def test_an_export_from_before_says_why_an_own_file_comes_out_differently(tmp_path, capsys):
+    """v8.0.1 runs own files as Python does; what was exported before does not carry its number."""
+    def exported(spec, name):
+        p, d = E.plan(spec), tmp_path / name
+        for f, data in E.export(p, E.run_all(p), {'runner': 'test'}).items():
+            (d / f).parent.mkdir(parents=True, exist_ok=True)
+            (d / f).write_bytes(data)
+        return d, json.loads((d / 'manifest.json').read_text())
+
+    def verify(d):
+        code = E.main(['verify', str(d), '--workers', '1', '--worlds', str(WORLDS)])
+        return code, capsys.readouterr().out
+    few = {'kind': 'sampled', 'n': 2, 'seed': 7}
+    d, m = exported(dict(spec_for(ASTAR), scenarios=few), 'own')
+    assert m['own_files'] == E.OWN_FILES == 2
+    code, said = verify(d)
+    assert code == 0 and '2 match, 0 differ' in said and 'v8.0.0' not in said
+    # as an older version made it: another chain, and no number
+    f = d / 'runs.jsonl'
+    f.write_text(f.read_text().replace('"chain":"', '"chain":"0', 1))
+    m['files']['runs.jsonl']['sha256'] = hashlib.sha256(f.read_bytes()).hexdigest()
+    (d / 'manifest.json').write_text(json.dumps(m))
+    code, said = verify(d)
+    assert code == 1 and '1 differ' in said and 'v8.0.0' not in said   # it has the number: a fault
+    del m['own_files']
+    (d / 'manifest.json').write_text(json.dumps(m))
+    code, said = verify(d)
+    assert code == 1 and '1 differ' in said and 'git checkout v8.0.0' in said
+    # COCO Lab's own planners did not change, and their exports say nothing of it
+    spec = dict(spec_for(ASTAR), scenarios=few, algorithms=[{'name': 'astar'}])
+    assert 'own_files' not in exported(spec, 'built-in')[1]

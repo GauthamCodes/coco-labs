@@ -75,6 +75,9 @@ class Table {
   }
 }
 
+/** Why not, in words; `strip`: whether the picture shows the strip on the floor (it does not where a browser has no 3D). */
+export const why = (reason: string, strip = true): string => (reason === 'outside_window' && !strip
+  ? `COCO stands in the wrong place. The middle of the object has to be in a strip of the floor that is ${wide} millimetres wide.` : WHY[reason]);
 const WHY: Record<string, string> = {
   too_wide: 'It is too wide. The widest thing these fingers have ever held is 32 millimetres across.',
   out_of_reach: 'The arm can’t get its fingers there. It bends only at the shoulder and the elbow.',
@@ -97,7 +100,8 @@ function Watch() {
     size.observe(canvas.current!);
     return () => { size.disconnect(); t.stage.dispose(); table.current = null; setReady(false); };
   }, [seen]);
-  useEffect(() => { if (ready && data) { setGoing(false); setHeld(false); table.current?.set(data, colour, height / 100); } }, [ready, data, colour]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the flat picture too: a new choice is not yet held
+  useEffect(() => { if (data) { setGoing(false); setHeld(false); if (ready) table.current?.set(data, colour, height / 100); } }, [ready, data, colour]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!going || !data) return;
     const last = data.frames.length - 1;
@@ -107,9 +111,9 @@ function Watch() {
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [going]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const can = Boolean(fresh && data && !data.reasons.length), says = !data ? '' : data.reasons.length ? data.reasons.map((r) => WHY[r]).join(' ') : held ? 'Got it. The fingers have centred it, and the magnet holds it.' : 'It is narrow enough, it is made of steel, and it stands in the right place.';
+  const can = Boolean(fresh && data && !data.reasons.length), says = !data ? '' : data.reasons.length ? data.reasons.map((r) => why(r, !flat)).join(' ') : held ? 'Got it. The fingers have centred it, and the magnet holds it.' : 'It is narrow enough, it is made of steel, and it stands in the right place.';
   return <Band id="watch" lead="This is COCO’s own arm. Choose something, move it about, and see whether COCO can pick it up." foot={<>
-    <Told before={`The black strip on the floor is ${wide} millimetres wide. The middle of the object has to be in it.`}>COCO has to park to within a few millimetres.</Told>
+    <Told before={flat ? `The middle of the object has to be in a strip of the floor that is ${wide} millimetres wide.` : `The black strip on the floor is ${wide} millimetres wide. The middle of the object has to be in it.`}>COCO has to park to within a few millimetres.</Told>
     <div>
       <p>COCO doesn’t just try. It checks four things first: is the object narrow enough, will the magnet hold it, can the arm reach it, and is it in the right place? If one answer is no, the arm doesn’t move.</p>
       <p className="lesson-source">The arm moves as COCO’s model works it out, with the same limits as in Gazebo. The model leaves out weight and friction.</p>
@@ -125,8 +129,8 @@ function Watch() {
           <Dial name="Nearer or farther" value={offset} min={-20} max={20} step={1} shown={`${offset > 0 ? '+' : ''}${offset} mm`} ends={['nearer', 'farther']} onChange={setOffset} testid="offset" />
           <Dial name="Put it higher" value={height} min={0} max={30} step={1} shown={`${height} cm`} onChange={setHeight} testid="height" />
         </div>
-        <div className="lesson-now"><p role="status" data-testid="grasp-says">{trouble ? <>{trouble} <button type="button" className="miss-again" onClick={again}>Try again</button></> : says}</p></div>
-        <button type="button" className="cl-btn" data-testid="grasp-go" aria-disabled={!can || going || flat ? true : undefined} onClick={() => { if (can && !going && !flat) { setHeld(false); setGoing(true); } }}>{going ? 'Picking it up' : held ? 'Pick it up again' : 'Pick it up'}</button>
+        <div className="lesson-now"><p role="status" data-testid="grasp-says">{trouble ? <>{trouble} <button type="button" className="miss-again" onClick={again}>Try again</button></> : says}</p>{flat && <p>Your browser could not draw the arm here, so the picture stands still and always shows a steel can. What it says here is right all the same.</p>}</div>
+        <button type="button" className="cl-btn" data-testid="grasp-go" aria-disabled={!can || going ? true : undefined} onClick={() => { if (!can || going) return; if (flat) { setHeld(true); finish(info.id); if (!told) end(); } else { setHeld(false); setGoing(true); } }}>{going ? 'Picking it up' : held ? 'Pick it up again' : 'Pick it up'}</button>
       </div>
     </div>
   </Band>;

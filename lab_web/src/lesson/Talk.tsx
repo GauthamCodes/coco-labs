@@ -61,6 +61,8 @@ export const STATIONS: readonly Station[] = [
 ];
 
 const HERE: View = { x: -5.6, y: 5.95, w: 6, h: 3.4 }, FAINT = faint(DARK.path, 0.6);
+/** The two sides of COCO at the Switch, in its own numbers (y > 0 is its left), and how fast their wheels turn: in a left turn the right ones are faster. */
+export const SIDES = [-1, 1].map((side) => ({ y: side * 0.3, speed: LAST.v - side * LAST.w * 0.137 * 1.1 }));
 /** The squares of the costmap, given in the frame that the wheels count in. */
 function squares(s: Sight, grid: Uint8Array) {
   const { width, resolution: r, origin: [x0, y0] } = costmap, [ox, oy, a] = ONE.odom, at = (x: number, y: number) => seen([ox, oy, a], [x, y]);
@@ -86,8 +88,8 @@ function draw(s: Sight, id: string, grid: Uint8Array | null | undefined) {
     s.dot(seen(MAP, [ONE.ahead.x, ONE.ahead.y]), 7, s.colours.path);
   }
   if (id === 'monitor') { const n = 60, ring = Array.from({ length: n + 1 }, (_, i) => seen(MAP, [TALK.circle * Math.cos((2 * Math.PI * i) / n), TALK.circle * Math.sin((2 * Math.PI * i) / n)])); s.line(ring, [[2.5, s.colours.ink]]); }
-  if (id === 'switch') for (const side of [-1, 1]) {   // as long as the wheels on that side turn fast
-    const fast = LAST.v + side * LAST.w * 0.137 * 1.1, from: XY = [0.05, side * 0.3], to: XY = [0.05 + 2.4 * fast, side * 0.3], at = (p: XY) => seen(MAP, p);
+  if (id === 'switch') for (const { y, speed } of SIDES) {   // as long as the wheels on that side turn fast
+    const from: XY = [0.05, y], to: XY = [0.05 + 2.4 * speed, y], at = (p: XY) => seen(MAP, p);
     s.line([at(from), at(to)], [[4, s.colours.path]]); s.line([at([to[0] - 0.09, to[1] + 0.07]), at(to), at([to[0] - 0.09, to[1] - 0.07])], [[4, s.colours.path]]);
   }
   s.robot(MAP, { least: 24 });
@@ -123,7 +125,7 @@ function Watch() {
 type Frame = 'base_link' | 'odom' | 'map';
 const POSES: Record<Frame, Pose> = { base_link: [0, 0, 0], odom: WHEELS, map: MAP };
 const FRAMES: Record<Frame, { name: string; says: string }> = {
-  base_link: { name: 'COCO', says: 'This is how the laser measures: from COCO, forwards and to the left. One metre ahead is always 1, 0. But that is a different place every moment.' },
+  base_link: { name: 'COCO', says: 'This is how COCO counts: from its own middle, forwards and to the left. One metre ahead is always 1, 0. But that is a different place every moment. (The laser sits 13 centimetres from there. That is already taken into account.)' },
   odom: { name: 'Where it was switched on', says: `This is how the wheels count. That goes smoothly, but it drifts: after ${TALK.driven} seconds they were ${TALK.off} metres off, and COCO seemed to have driven through a wall.` },
   map: { name: 'The map', says: 'Here the path is drawn. AMCL shifts and turns the whole count of the wheels, until the dots fit the walls again, or very nearly.' },
 };
@@ -165,9 +167,9 @@ export default function Talk({ at }: { at?: string | null }) {
       <Parts>
         <Part id="why">
           <p>The laser says: there is something, 40 centimetres away. But from where? From COCO. The path, on the other hand, is drawn on the map. Before a program can use both, someone has to translate.</p>
-          <p>Each way of counting has a name in ROS 2: a frame. A robot usually has <Shown by="rep105">three of them</Shown>.</p>
+          <p>Each way of counting has a name in ROS 2: a frame. Every part of a robot has one, and <Shown by="rep105">three of them</Shown> say where the robot is.</p>
           <Frames />
-          <p>Why not only the map? Because AMCL’s corrections jump, and a controller that jumps is no good. So the wheels say how to get <Shown file="gazebo_models/urdf/coco_controllers.yaml">from <code>odom</code> to <code>base_link</code></Shown>, many times a second and without a jump, and AMCL says <Shown by="amcl-defaults">how to get from <code>map</code> to <code>odom</code></Shown>. A library called TF puts the two together.</p>
+          <p>Why not only the map? Because AMCL’s corrections jump, and a controller that jumps is no good. So the wheels say how to get <Shown file="gazebo_models/urdf/coco_controllers.yaml">from <code>odom</code> to <code>base_link</code></Shown>, many times a second and without a jump (COCO’s own file calls it <code>base_footprint</code>, the point on the floor under it), and AMCL says <Shown by="amcl-defaults">how to get from <code>map</code> to <code>odom</code></Shown>. A library called TF puts the two together.</p>
         </Part>
         <Part id="again">
           <OneMore ask={{ counts: true, title: 'Someone writes a new planner. It has to know what each square of the floor costs. Which message does it listen to?', answer: 1, order: [0, 3, 1, 2], options: [

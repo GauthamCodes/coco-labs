@@ -68,7 +68,7 @@ there, tracks by speed, trails by time.
 
 - The header, the title and the text start on **one left edge** (`--pad`), except the one column of a chapter, which stands in the middle.
 - Structure comes from lines, space and alignment. No cards, no rounded boxes, no glow, no gradients as decoration, no
-  small capitals above headings, no arrows behind links, nothing that slides in while one scrolls. Corners have 2 px at most.
+  small capitals above headings, no arrows behind links, nothing that slides in while one scrolls. Corners have 2 px at most; Drive's controls alone are round (see Drive).
 - One obvious next action per screen, and it is the only one that is filled.
 - The header has Drive, Learn, Build, Research and Real ROS 2; the footer About, Help and GitHub. Everything else is on
   "Everything on this site", which Help leads to.
@@ -95,9 +95,17 @@ every screen where COCO drives and only there, explained behind a tap; MODEL, ST
 
 ## Drive
 
-- The world is the screen. On a phone it is driven sideways. Over it stand the map with its scale and the speed, the label with Pause, the
-  stick, STOP and **one button** that offers what COCO can do here and now (Set goal, Go, Grab, Drop, Point to it). On a computer the keys stand beside them.
+- The world is the screen. On a phone it is driven sideways. Over it stand the map with its scale and COCO's instruments (its
+  speed on a dial, who drives, yaw (with a keyboard) and how far the goal is and which way), the label with ROS 2 and Pause, the stick, STOP, View and Map, and
+  **one main button** that offers what COCO can do here and now (Set goal, Go, Grab, Drop, Point to it). On a computer the keys stand beside them, and light up while they are held.
 - Whatever stands over the world leaves COCO and the way ahead of it free.
+- **Owner decision, 2026-12-29 (Gautham):** Drive has the game look of G1 again (v4 to v7.1.0, `docs/v2/g1/ART_DIRECTION.md`), in
+  this design's colours and type: glass panels over the world with rounded corners (`--round`, Drive alone), the speed as a
+  dial beside the map, a pill at the top with the world's name while no line is there, round buttons under the right thumb
+  (the main one, View and Map) below STOP, a ROS 2 button beside Pause, and Pause as a game's menu in the middle of the
+  screen, the world dimmed behind it. A phone is held sideways to drive; held upright, the page asks to turn it. Nothing
+  glows and there is no gradient: a press darkens. `test/v10_design.test.ts` and `tools/v9/one_design.mjs` allow
+  `--round` inside Drive only.
 - Everything that is driven uses this one screen. A challenge adds **one line at the top**: in bold what to do, then how it stands,
   then End. When it is over, the same line says how it went, what there was to learn, and which chapter says more.
 - What is waiting to be reached has a pin, in the world and on the map. A second COCO is violet and see-through, and the line says

@@ -64,16 +64,35 @@ export function mapToCanvas(m: FleetMap, w: number, h: number) {
 export interface Round { id: string; robots: { start: [number, number, number]; goal: [number, number] }[]; features?: { mode?: string } }
 export const ROUND_KINDS: [string, string][] = [['aisle', 'Meeting in one aisle'], ['swap', 'Going to where another one starts'], ['random', 'Each on a route of its own']];
 
-/** What a run's outcome means, in words (the record's status, never re-judged). */
-export const OUTCOME: Record<string, string> = { succeeded: 'All arrived', deadlock: 'Stuck', stalled: 'Stuck', budget: 'No plan in time', no_solution: 'No plan' };
+/** What a run's outcome means, in words (the record's status, never re-judged; every status of coco_lab.experiments.STATUSES['multirobot']). */
+export const OUTCOME: Record<string, string> = {
+  succeeded: 'All arrived', deadlock: 'Stuck', stalled: 'Stuck', timeout: 'Out of time', budget: 'No plan in time', no_solution: 'No plan',
+  unreachable: 'No way to a goal', blocked: 'No room to start or stop', error: 'The run went wrong',
+};
 export function outcomeText(status: string, metrics: Record<string, number | null>): string {
   if (status === 'succeeded') return `All arrived, the last one after ${fmt(metrics.makespan_s)} s.`;
   if (status === 'deadlock') return `${metrics.deadlocked_robots} COCOs are stuck. Each waits for another, so nobody moves.`;
   if (status === 'stalled') return `${metrics.deadlocked_robots} COCOs are stuck. Nobody got any further for 60 seconds.`;
   if (status === 'budget') return 'The planner gave up: there were too many ways to try.';
   if (status === 'no_solution') return 'The planner found no plan.';
+  if (status === 'timeout') return 'Not everybody arrived before the run’s time was up.';
+  if (status === 'unreachable') return 'A goal cannot be reached from its COCO’s start on the roadmap, so there is no plan.';
+  if (status === 'blocked') return 'A start or a goal is on no free square of the roadmap, so there is no plan.';
+  if (status === 'error') return 'Something went wrong in the run itself, so it has no result.';
   return status;
 }
+
+/** The titles of the two sides; the same planner twice is told apart, (1) and (2) (v8.0.1). */
+export function sideTitles(algos: readonly FleetAlgorithm[]): string[] {
+  const same = algos.length === 2 && algos[0] === algos[1];
+  return algos.map((a, k) => (same ? `${FLEET_LABEL[a]} (${k + 1})` : FLEET_LABEL[a]));
+}
+
+/**
+ * The time of frame `turn` of a replay (between frames, of where the robots are drawn): the worker keeps the poses after the
+ * odd ticks, 1, 3, 5 …, so frame k is (2k + 1) · 0.1 s into the drive with frame_dt 0.2 (arena_glue fleet_replay).
+ */
+export const frameTime = (turn: number, dt: number) => (turn + .5) * dt;
 
 export function fmt(v: number | null | undefined, digits = 1): string {
   return v === null || v === undefined ? '-' : Number.isInteger(v) ? String(v) : v.toFixed(digits);

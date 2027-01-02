@@ -29,12 +29,12 @@ export const ACTIVITY_INFO: Record<ActivityId, { title: string; concept: string;
   park: {
     title: 'Park precisely', concept: 'Pose and tolerance',
     goal: 'Stop inside the bay, facing the arrow.',
-    learn: 'A robot’s pose is where it is and which way it faces. COCO’s real software calls a goal reached only when both are close enough: here 15 cm and 15°.',
+    learn: 'A robot’s pose is where it is and which way it faces. COCO’s real software calls a goal reached only when both are close enough: within 25 cm and 14°. This challenge asks for 15 cm and 15°.',
   },
   waypoints: {
     title: 'Follow the waypoints', concept: 'Waypoint following',
     goal: 'Drive through the rings in order.',
-    learn: 'A route is often given as waypoints. Nav2’s FollowWaypoints sends them one at a time. Each counts once the robot is close enough, here 30 cm.',
+    learn: 'A route is often given as waypoints. Nav2’s FollowWaypoints sends them one at a time. Each counts once the robot is close enough, in this challenge 30 cm.',
   },
   map: {
     title: 'Map the world', concept: 'Mapping from a laser scan',
@@ -44,7 +44,7 @@ export const ACTIVITY_INFO: Record<ActivityId, { title: string; concept: string;
   safety: {
     title: 'Watch the safety zones', concept: 'Collision monitor',
     goal: 'Drive slowly towards a wall and see which zone it enters.',
-    learn: 'COCO’s ROS 2 software runs Nav2’s collision monitor. When the laser finds something inside one of these zones, it slows COCO down or stops it. The zones have the sizes COCO uses.',
+    learn: 'COCO’s ROS 2 software runs Nav2’s collision monitor. When the laser finds something inside one of these zones, it slows COCO down or stops it. The zones have the sizes COCO uses. A fourth rule is not drawn, because it reaches farther the faster COCO goes: it slows COCO when it would touch something within 2 seconds.',
   },
   find: {
     title: 'Find the marker', concept: 'Exploring',
@@ -106,6 +106,16 @@ export function roomNear(m: GridMap, occ: ArrayLike<number>, x: number, y: numbe
   return best;
 }
 
+/**
+ * What is said when roomNear() moved a goal `moved` metres. Up to about half a metre it is right beside the place chosen;
+ * further, it may be behind a wall or in the next lane (roomNear looks 2 m round in a straight line), so the distance is said (v8.0.1 D5).
+ */
+export function movedWords(moved: number): string {
+  if (moved <= 0.15) return 'Goal set. Press Go.';
+  if (moved <= 0.5) return 'COCO has no room just there, so the goal is right beside it. Press Go.';
+  return `COCO has no room there. The nearest place that has is ${moved.toFixed(1)} metres away. Press Go.`;
+}
+
 /** The cells the robot's centre can reach from (x, y) with `radius` clearance (breadth first, 4-connected). */
 export function reachable(m: GridMap, occ: ArrayLike<number>, x: number, y: number, radius: number): Uint8Array {
   const ok = new Uint8Array(m.width * m.height);
@@ -139,14 +149,21 @@ export function reachable(m: GridMap, occ: ArrayLike<number>, x: number, y: numb
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const hyp = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** COCO is moving: what starts a race's clock, and Park's */
+const moves = (x: Sample) => Math.abs(x.v) > 1e-3 || Math.abs(x.w) > 1e-3;
+/** COCO's centre is inside the bay's rectangle (its length along the heading to face), whichever way it faces */
+export function inBay(b: { x: number; y: number; heading: number; length: number; width: number }, pose: readonly number[]): boolean {
+  const dx = pose[0] - b.x, dy = pose[1] - b.y;
+  return Math.abs(dx * Math.cos(b.heading) + dy * Math.sin(b.heading)) <= b.length / 2 && Math.abs(-dx * Math.sin(b.heading) + dy * Math.cos(b.heading)) <= b.width / 2;
+}
 
 // ---------------------------------------------------------------------------------------------------
 // placing targets
 
 export interface ActivitySetup {
   id: ActivityId;
-  /** park: the bay's centre and the heading to face */
-  bay?: { x: number; y: number; heading: number; length: number; width: number };
+  /** park: the bay's centre and the heading to face; `away`: how far the start is from it (m) */
+  bay?: { x: number; y: number; heading: number; length: number; width: number; away: number };
   /** waypoints: in order */
   points?: [number, number][];
   /** map: the cells to see (index r * width + c), and the room's radius about the start */
@@ -206,7 +223,7 @@ export function setupActivity(id: ActivityId, m: GridMap, occ: ArrayLike<number>
     // the bay faces across the line from the start: the driver has to turn, not just roll forward
     const [x, y] = c[0];
     const heading = wrap(Math.atan2(y - start[1], x - start[0]) + Math.PI / 2);
-    return { id, bay: { x, y, heading, length: 0.7, width: 0.55 } };
+    return { id, bay: { x, y, heading, length: 0.7, width: 0.55, away: +hyp([x, y], [start[0], start[1]]).toFixed(1) } };
   }
   if (id === 'waypoints') {
     const c = candidates(m, occ, start, [1.5, 2.0, 2.5, 3.0, 3.5], reach);
@@ -254,6 +271,8 @@ export function setupActivity(id: ActivityId, m: GridMap, occ: ArrayLike<number>
  * gazebo_models/config/nav2_params.yaml, collision_monitor: PolygonStop (circle r 0.25, stop),
  * PolygonSlow (square +-0.4, slowdown_ratio 0.3), PolygonLimit (square +-0.55, linear 0.4 m/s, angular
  * 0.5 rad/s); min_points 4 each; observation source: the scan. Polygons are in base_footprint.
+ * There is a fourth, FootprintApproach (time_before_collision 2 s): no zone but a limit that grows with
+ * the speed, 1.2 m ahead at 0.5 m/s. So a zone is told as what it does by itself, never as COCO's speed.
  */
 export const COLLISION_ZONES = {
   source: 'gazebo_models/config/nav2_params.yaml (collision_monitor)',
@@ -316,8 +335,12 @@ export interface ActivityState {
   result?: Record<string, number | string>;
   driven_m: number;
   last?: Sample;
+  /** where COCO was at the first tick: driven_m counts from here */
+  origin?: [number, number];
   // park
   heldSince?: number | null;
+  /** park: COCO stood in the bay when the challenge began ("Do it again" right after parking), or nearer to it than the start is, and is not yet as far away as that */
+  beganInBay?: boolean;
   // waypoints
   next?: number;
   // map, find
@@ -393,7 +416,7 @@ function look(s: ActivityState, x: Sample, ranges: ArrayLike<number>, lidar: Lid
 export function pointTo(s: ActivityState, xy: [number, number]): ActivityState {
   if (s.id !== 'lost' || s.done || !s.last) return s;
   const off = hyp(xy, [s.last.pose[0], s.last.pose[1]]);
-  return { ...s, guess: xy, done: true, progress: 1, status: 'Pointed', result: { off_m: +off.toFixed(1), time_s: +(s.last.t - (s.t0 ?? s.last.t)).toFixed(1), driven_m: +s.driven_m.toFixed(2) } };
+  return { ...s, guess: xy, done: true, progress: 1, status: 'Pointed', result: { off_m: +off.toFixed(2), time_s: +(s.last.t - (s.t0 ?? s.last.t)).toFixed(1), driven_m: +s.driven_m.toFixed(2) } };
 }
 
 /** race: where the planner's COCO is now. It starts when the driver does, and waits at the ring. */
@@ -408,7 +431,10 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
   if (s.done) return s;
   if (s.setup.from && !s.last && hyp([x.pose[0], x.pose[1]], [s.setup.from[0], s.setup.from[1]]) > 0.35) return s;   // COCO has not been put there yet
   const n: ActivityState = { ...s };
-  if (n.t0 === null) n.t0 = x.t;
+  // a race's clock counts the step that first moved COCO, as coco_lab/race.py does: it starts at the tick before (v8.0.1 C1);
+  // so does Park's, which also waits for COCO to move (v8.0.1 ninth look R2)
+  if (n.t0 === null) n.t0 = s.id === 'race' || s.id === 'park' ? (s.last?.t ?? x.t - 0.1) : x.t;
+  if (!n.origin) n.origin = [x.pose[0], x.pose[1]];
   if (n.last) n.driven_m += hyp([x.pose[0], x.pose[1]], [n.last.pose[0], n.last.pose[1]]);
   n.last = x;
   const elapsed = x.t - n.t0;
@@ -418,12 +444,21 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     const b = s.setup.bay;
     const d = hyp([x.pose[0], x.pose[1]], [b.x, b.y]);
     const e = Math.abs(wrap(x.pose[2] - b.heading));
+    // The bay is placed from the world's start, not from where COCO is: "Do it again" right after parking began with COCO
+    // already there and was scored "Parked in 1 s", and kept as the best. Now the clock starts when COCO moves; and when it
+    // began in the bay, or nearer to it than the start is, once it is as far away as that, so that only a drive like the first one
+    // counts (v8.0.1, R2; 30 December: begun half a metre outside, 2.2 s became the best). `away` is rounded, hence the 10 cm.
+    if (!s.last) n.beganInBay = d < b.away - 0.1;
+    const waiting = n.beganInBay ? d < b.away : s.t0 === null && !moves(x);
+    if (waiting) { n.t0 = null; n.driven_m = 0; } else n.beganInBay = false;
     const still = Math.abs(x.v) < 0.02 && Math.abs(x.w) < 0.05;
     const inside = d <= PARK_TOL_M && e <= PARK_TOL_RAD;
-    n.heldSince = inside && still ? (s.heldSince ?? x.t) : null;
+    n.heldSince = inside && still && !waiting ? (s.heldSince ?? x.t) : null;
     const held = n.heldSince !== null ? x.t - n.heldSince : 0;
     n.progress = Math.max(0, Math.min(1, inside ? 0.8 + 0.2 * Math.min(1, held / PARK_HOLD_S) : 0.8 * Math.max(0, 1 - d / 3)));
     n.status = inside ? (still ? 'In the bay. Stay still.' : 'In the bay, now stop.') : `${(d * 100).toFixed(0)} cm from the bay, heading ${(e * 180 / Math.PI).toFixed(0)}° off`;
+    if (n.beganInBay) n.status = inBay(b, x.pose) ? `COCO is in the bay already. Drive ${b.away} metres away, then park again: the clock starts there.`
+      : `COCO is too close to the bay. Drive ${b.away} metres away, then park: the clock starts there.`;
     if (held >= PARK_HOLD_S) finish({ position_error_cm: +(d * 100).toFixed(1), heading_error_deg: +(e * 180 / Math.PI).toFixed(1) }, 'Parked');
     return n;
   }
@@ -435,15 +470,16 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     n.progress = k / pts.length;
     n.status = k < pts.length ? `Ring ${k + 1} of ${pts.length}, ${hyp([x.pose[0], x.pose[1]], pts[k]).toFixed(1)} m away` : 'All rings';
     if (k >= pts.length) {
-      // the shortest possible route through the rings: straight lines (a lower bound; walls make it longer)
-      let straight = 0, from: [number, number] | null = null;
-      for (const p of pts) { if (from) straight += hyp(from, p); from = p; }
+      // straight lines through the middles of the rings, from where COCO started, as driven_m counts (v8.0.1 C4). No lower
+      // bound: a ring counts from WAYPOINT_RADIUS_M away, so one can drive a little less, and the sentence says so
+      let straight = 0, from: [number, number] = n.origin!;
+      for (const p of pts) { straight += hyp(from, p); from = p; }
       finish({ rings: pts.length, straight_line_m: +straight.toFixed(2) }, 'Route complete');
     }
     return n;
   }
   if ((s.id === 'map' || s.id === 'find') && s.setup.roomMask && s.seen && m && ranges && lidar) {
-    const { seen, count } = look(s, x, ranges, lidar, m), total = s.setup.room!.cells, pct = Math.round((100 * count) / total);
+    const { seen, count } = look(s, x, ranges, lidar, m), total = s.setup.room!.cells, pct = Math.floor((100 * count) / total);   // (not up to the target before it is met: v8.0.1 C5)
     n.seen = seen; n.seenCount = count;
     if (s.id === 'find') {
       const [mx, my] = s.setup.marker!, [c, r] = toCell(m, mx, my), d = hyp([x.pose[0], x.pose[1]], [mx, my]);
@@ -460,8 +496,8 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
   }
   if (s.id === 'lost') { n.status = s.driven_m < 0.5 ? 'Look around, or drive a little' : 'Do you know where it is? Point to it on the map.'; return n; }
   if (s.id === 'race' && s.setup.race) {
-    const { goal, finish_m, reference: { ghost } } = s.setup.race, d = hyp([x.pose[0], x.pose[1]], goal), moves = Math.abs(x.v) > 1e-3 || Math.abs(x.w) > 1e-3;
-    if (s.t0 === null && !moves) { n.t0 = null; n.driven_m = 0; n.status = 'The clock starts when you move'; return n; }
+    const { goal, finish_m, reference: { ghost } } = s.setup.race, d = hyp([x.pose[0], x.pose[1]], goal);
+    if (s.t0 === null && !moves(x)) { n.t0 = null; n.driven_m = 0; n.status = 'The clock starts when you move'; return n; }
     n.contacts = (s.contacts ?? 0) + (x.blocked && !s.last?.blocked ? 1 : 0);
     n.progress = Math.max(0, Math.min(1, 1 - d / hyp([s.setup.from![0], s.setup.from![1]], goal)));
     n.status = `${elapsed.toFixed(1)} s, ${d.toFixed(1)} m to the ring`;
@@ -478,10 +514,10 @@ export function stepActivity(s: ActivityState, x: Sample, ranges: ArrayLike<numb
     n.zonesSeen = (['limit', 'slow', 'stop'] as Zone[]).filter((z) => seen.has(z));
     n.progress = n.zonesSeen.length / 3;
     const eff = zoneEffect(zone, x.v, x.w);
-    n.status = zone === 'clear' ? 'Nothing is close, COCO may go at full speed'
+    n.status = zone === 'clear' ? 'Nothing is in a zone'
       : zone === 'stop' ? 'STOP zone: in ROS 2 the monitor would stop COCO here'
-      : zone === 'slow' ? `SLOW zone: in ROS 2 the monitor would slow COCO from ${Math.abs(x.v).toFixed(2)} to ${Math.abs(eff.v).toFixed(2)} m/s`
-      : `LIMIT zone: in ROS 2 the monitor would allow at most ${COLLISION_ZONES.limit.linear} m/s, COCO goes ${Math.abs(x.v).toFixed(2)}`;
+      : zone === 'slow' ? `SLOW zone: by itself it would slow COCO from ${Math.abs(x.v).toFixed(2)} to ${Math.abs(eff.v).toFixed(2)} m/s`
+      : `LIMIT zone: by itself it would allow at most ${COLLISION_ZONES.limit.linear} m/s, COCO goes ${Math.abs(x.v).toFixed(2)}`;
     if (n.zonesSeen.length === 3) finish({ zones: 3, top_speed_mps: +(n.vmax).toFixed(2), contacts: n.contacts }, 'All three zones seen');
     return n;
   }

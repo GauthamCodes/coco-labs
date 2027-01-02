@@ -1,6 +1,6 @@
 # COCO Lab — overview
 
-The current release is **v8.0.0**: [what changed](../CHANGELOG.md), [what the site is](../README.md), [guides](guide/README.md). This page is a record of the earlier ones.
+The current release is **v8.0.1**: [what changed](../CHANGELOG.md), [what the site is](../README.md), [guides](guide/README.md). This page is a record of the earlier ones.
 
 ## v4.0.0, December 2026
 

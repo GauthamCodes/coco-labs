@@ -735,7 +735,7 @@ def level_check_op(arg_json):
 
 def level_package_op(arg_json):
     """
-    R5.4 "Download as ROS 2 package": a World Spec and goals as a ROS 2 package (coco_lab.level_package,
+    R5.4 "Download it for ROS 2": a World Spec and goals as a ROS 2 package (coco_lab.level_package,
     the function the CLI runs), with COCO's templates the page fetched (generated/levels/templates.json).
     Needs no running game (the world editor calls it too). Returns {path: base64}.
     """
@@ -883,7 +883,10 @@ def _fleet_op(op, p, arg_json):
                            'world_to_map': list(w.spec['world_to_map']),
                            'lidar_mount': list(w.spec['robot']['lidar'].get('mount', [0.0, 0.0, 0.0]))})
     if op == 'fleet_replay':
-        d = p['runs'][int(a['index'])]
+        index = a.get('index')
+        if type(index) is not int or not 0 <= index < len(p['runs']):
+            raise ValueError('Invalid run index')
+        d = p['runs'][index]
         frames, plan = [], {}
 
         def on_tick(f, ticks):

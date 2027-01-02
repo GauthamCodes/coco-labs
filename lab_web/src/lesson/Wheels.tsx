@@ -21,8 +21,8 @@ type Drive = Scenes['wheels']['out'];
 /** What the wheels do in cm/s on the floor, as the model wants it: rad/s, for wheels of 58.5 mm radius. */
 export const spin = (cm: number) => cm / 5.85;
 const SECONDS = 6, STEPS = 60;
-/** How far its wheels' middles are from COCO's own, in metres. */
-const SIDE = 0.1525;
+/** How far each side's track is from COCO's middle, in metres: half of the model's wheel separation, so that a track is as long as its side has rolled (tools/test_lesson_model.py). */
+export const SIDE = 0.137;
 const VIEW: View = { x: -2.1, y: -0.75, w: 4.2, h: 3 };
 
 const at = (line: Pose[], t: number): Pose => {
@@ -52,7 +52,12 @@ export function told(left: number, right: number): string {
   if (left === right) return left > 0 ? 'Both sides run at one speed, so COCO drives straight ahead.' : 'Both sides run backwards at one speed, so COCO backs up in a straight line.';
   const way = left > right ? 'right' : 'left';
   if (left === -right) return `One side runs forwards, the other backwards, equally fast. COCO turns on the spot, to the ${way}.`;
-  return `The ${left > right ? 'left' : 'right'} wheels run faster and go further, so COCO turns ${way}.`;
+  // one side forwards, the other backwards: COCO goes round between them
+  if (left * right < 0) return `The ${left > 0 ? 'left' : 'right'} wheels run forwards and the others backwards, so COCO turns ${way}.`;
+  const far = Math.abs(left) > Math.abs(right) ? 'left' : 'right';
+  // backwards the front turns towards the side that goes further: the back swings away from it
+  if (left + right < 0) return `COCO backs up, and its ${far} wheels go further. So its back swings to the ${far === 'left' ? 'right' : 'left'}, and its front turns ${way}.`;
+  return `The ${far} wheels run faster and go further, so COCO turns ${way}.`;
 }
 
 function Watch() {
@@ -62,7 +67,7 @@ function Watch() {
   const play = useReplay(data ? STEPS : 0, 3, { what: data, onEnd: end, then: 'end' });
   const turned = data ? Math.round((data.turn * SECONDS * 180) / Math.PI) : 0;
   return <Band id="watch" runs="MODEL" lead="COCO drives for six seconds at the speeds you set. You see it from above." foot={<>
-    <Told before="Two tracks appear while COCO drives, one for each side.">COCO turns towards its slower side.</Told>
+    <Told before="Two tracks appear while COCO drives, one for each side.">Driving forwards, COCO turns towards its slower side.</Told>
     <p>The blue outline is where COCO thinks it is, going by its wheels. They are its only clue so far, and they are never exactly right.</p>
   </>}>
     <div className="lesson-live" ref={near} data-model="" data-ready={fresh ? '' : undefined}>

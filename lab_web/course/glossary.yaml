@@ -45,7 +45,7 @@ terms:
   - {term: "MoveIt", module: 10, chapter: grasping, text: "The ROS 2 software that plans how an arm moves. What Nav2 is for wheels, MoveIt is for arms."}
   - {term: "MPPI", module: 4, text: "A controller that makes up a great many random moves, scores each one, and drives an average in which the good ones count for more."}
   - {term: "Nav2", module: 10, text: "The ROS 2 software that brings a robot from one place to another: it plans the path, follows it, and watches for obstacles."}
-  - {term: "Node", module: 10, text: "One running program in ROS 2."}
+  - {term: "Node", module: 10, text: "A participant in ROS 2, with a name of its own, that sends and receives messages. Often it is a program by itself, but one program can hold several."}
   - {term: "Occupancy grid", module: 6, text: "A map made of small squares. Each one is a wall, free, or not known yet."}
   - {term: "Odometry", module: 5, chapter: two-wheels, text: "Where a robot thinks it is from counting how far its wheels have turned. It never jumps, but it slowly goes wrong."}
   - {term: "Particle filter", module: 5, text: "Many guesses about where the robot is. Those that fit the laser are copied, the others die out."}

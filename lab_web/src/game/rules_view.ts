@@ -68,8 +68,18 @@ const inside = (z: GameZone, x: number, y: number) =>
 const STAGES = ['approach', 'align', 'reach', 'release'];
 
 /**
+ * How far ahead of COCO's centre a release puts the object down (m): the middle of the grasp window,
+ * coco_lab/coco_lab/grasp.py WINDOW = (0.151, 0.1565), as grasp_assist.py's release does. A test keeps it equal.
+ * A delivery counts where the object lands (coco_lab.games FetchRush.observe), so DROP asks about that point (v8.0.1 ninth look, R3).
+ */
+export const PUT_DOWN_AHEAD = (0.151 + 0.1565) / 2;
+/** Where the object would be put down from `pose`. */
+export const putDownPoint = (pose: readonly number[]): [number, number] =>
+  [pose[0] + PUT_DOWN_AHEAD * Math.cos(pose[2]), pose[1] + PUT_DOWN_AHEAD * Math.sin(pose[2])];
+
+/**
  * The primary button for this moment (G1 §1.2): GRAB when Grasp Assist has a
- * valid target, DROP when holding at a drop zone, GO when a goal is set and
+ * valid target, DROP when what is held would be put down in a drop zone, GO when a goal is set and
  * autonomy is off; otherwise greyed with the reason, from Grasp Assist's own
  * refusal codes.
  */
@@ -84,9 +94,9 @@ export function primaryAction(o: { game: GameKind; tick: GameTick | null; cands:
   }
   const order = cargoOrder(o.tick);
   if (a?.carried) {
-    const pose = o.tick!.pose;
+    const [px, py] = putDownPoint(o.tick!.pose);
     const drops = o.zones.filter((z) => z.role === 'drop' && (!hasCargoOrder(o.game) || z.id === order?.[1]));
-    const at = drops.find((z) => inside(z, pose[0], pose[1]));
+    const at = drops.find((z) => inside(z, px, py));
     if (at) return { kind: 'drop', label: 'DROP', enabled: true, target: at.id };
     const want = drops[0];
     return { kind: 'drop', label: 'DROP', enabled: false, why: want ? `Go to ${(want.label ?? want.id).toUpperCase()}` : 'Not at a drop zone' };

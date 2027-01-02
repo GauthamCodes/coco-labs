@@ -10,6 +10,7 @@
  * handing out runs (those in flight finish); cancel stops at once, terminating busy
  * workers, and keeps every record already received. Nothing here computes a result.
  */
+import { pyReason } from '../arena/py_error';
 import { claimWarmWorker } from '../arena/worker_pool';
 import { pinnedBase } from '../offline/updates';
 import type { Diagnosis } from './FailureReason';
@@ -52,6 +53,20 @@ export function etaMs(durations: number[], remaining: number, workers: number): 
   return (median * remaining) / Math.max(1, workers);
 }
 
+/**
+ * The order to run an experiment's runs in: route by route, every method in turn (QA 2026-12-29). coco_lab.experiments.plan numbers a
+ * run (point × methods + method) × routes + route, so in its own order every A* run came before any Dijkstra run: the time left was
+ * worked out from the quick ones only, and a stopped experiment had one method and not the other. Any count that does not
+ * multiply out keeps the planner's order.
+ */
+export function fairOrder(points: number, methods: number, routes: number): number[] {
+  const all = points * methods * routes;
+  if (![points, methods, routes].every((n) => Number.isInteger(n) && n > 0)) return [...Array(Math.max(0, Math.ceil(all))).keys()];
+  const out: number[] = [];
+  for (let p = 0; p < points; p++) for (let r = 0; r < routes; r++) for (let m = 0; m < methods; m++) out.push((p * methods + m) * routes + r);
+  return out;
+}
+
 /** That estimate in words. */
 export const timeLeft = (ms: number | null) => (ms === null ? '' : ms < 1000 ? 'nearly there' : ms < 100_000 ? `about ${Math.round(ms / 1000)} s left` : `about ${Math.round(ms / 60_000)} minutes left`);
 
@@ -59,7 +74,9 @@ export const timeLeft = (ms: number | null) => (ms === null ? '' : ms < 1000 ? '
 export const QUIET_MS = 60_000;
 const NOT_LOADED = 'COCO’s model did not load. Check your connection, then start again.';
 
-interface Slot { worker: Worker; busy: boolean; ready: Promise<void>; waiting: Map<number, (m: Extract<FromWorker, { type: 'experiment_done' }>) => void> }
+/** One run driven again, tick by tick. */
+interface Trace { index: number; chain: string; status: string; ticks: (number | boolean | string)[][]; record: unknown }
+interface Slot { worker: Worker; busy: boolean; ready: Promise<void>; waiting: Map<number, (m: Extract<FromWorker, { type: 'experiment_done' }>) => void>; /** give up waiting for it to start */ fail(e: Error): void }
 
 export class ExperimentPool {
   private slots: Slot[] = [];
@@ -85,7 +102,7 @@ export class ExperimentPool {
         else if (m.type === 'experiment_done') { waiting.get(m.id)?.(m); waiting.delete(m.id); }
       });
     });
-    const slot: Slot = { worker, busy: false, ready, waiting };
+    const slot: Slot = { worker, busy: false, ready, waiting, fail: (e) => failed(e) };
     // a worker that did not start, or that broke, never answers again: the next request gets a new one
     ready.catch(() => { worker.terminate(); this.slots = this.slots.filter((s) => s !== slot); });
     worker.addEventListener('error', (e) => {
@@ -112,7 +129,8 @@ export class ExperimentPool {
     const reply = new Promise<Extract<FromWorker, { type: 'experiment_done' }>>((resolve) => slot.waiting.set(id, resolve));
     slot.worker.postMessage({ type: 'experiment', id, op, spec, world, arg } satisfies ExperimentRequest);
     const m = await reply;
-    if (m.error !== undefined || m.result === undefined) throw new Error(m.error ?? 'no answer');
+    // a refusal from Python comes as its whole traceback: the visitor reads its last line, the reason (the frames go to the console)
+    if (m.error !== undefined || m.result === undefined) { const why = pyReason(m.error ?? 'no answer'); if (why !== m.error && m.error) console.warn(m.error); throw new Error(why); }
     return { result: m.result, ms: m.ms ?? 0 };
   }
 
@@ -135,9 +153,16 @@ export class ExperimentPool {
     return JSON.parse((await this.ask(this.ensure(1)[0], 'diagnosis', spec, world, args)).result);
   }
 
-  /** R1.6: re-run the given runs capturing every tick (and a full task's game record), each checked against its chain. */
-  async traces(spec: string, world: string, indices: number[]): Promise<{ index: number; chain: string; status: string; ticks: (number | boolean | string)[][]; record: unknown }[]> {
-    return JSON.parse((await this.ask(this.ensure(1)[0], 'trace', spec, world, JSON.stringify(indices))).result);
+  /** R1.6: re-run the given runs, one at a time on every worker, capturing every tick (and a full task's game record), each checked against its chain. */
+  async traces(spec: string, world: string, indices: number[], onDone?: (n: number) => void): Promise<Trace[]> {
+    const queue = [...indices], got: Trace[] = [];
+    await Promise.all(this.ensure(Math.min(this.size, Math.max(1, indices.length))).map(async (slot) => {
+      for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
+        try { got.push(...JSON.parse((await this.ask(slot, 'trace', spec, world, JSON.stringify([i]))).result) as Trace[]); } catch (e) { queue.length = 0; throw e; }
+        onDone?.(got.length);
+      }
+    }));
+    return got.sort((a, b) => a.index - b.index);
   }
 
   /** R6.B3: the Fleet view's ops (one worker, so Free Drive's session stays on it). */
@@ -193,8 +218,9 @@ export class ExperimentPool {
       resume: () => { paused = false; wakeAll(); progress(); },
       cancel: () => {
         cancelled = true; paused = false; wakeAll();
-        // busy workers stop now; their runs are dropped, every received record kept
-        this.slots = this.slots.filter((s) => { if (s.busy) { s.worker.terminate(); for (const [id, d] of s.waiting) d({ type: 'experiment_done', id, error: 'cancelled' }); } return !s.busy; });
+        // busy workers stop now; their runs are dropped, every received record kept. One that is still starting has nobody to answer:
+        // whoever waits for it is told, too (v8.0.1: "Stop here" did nothing for a minute, until the worker counted as lost)
+        this.slots = this.slots.filter((s) => { if (s.busy) { s.worker.terminate(); s.fail(new Error('cancelled')); for (const [id, d] of s.waiting) d({ type: 'experiment_done', id, error: 'cancelled' }); } return !s.busy; });
       },
     };
   }

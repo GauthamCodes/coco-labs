@@ -21,6 +21,8 @@ export interface DrawContext {
   world: World;
   /** Whether a layer is switched on. */
   on: (id: string) => boolean;
+  /** A recording from Gazebo (evidence STACK), as InspectPage's key reads it; otherwise the model (v8.0.1). */
+  stack?: boolean;
 }
 
 export type Drawer = (c: DrawContext) => void;

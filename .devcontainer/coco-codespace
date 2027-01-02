@@ -25,7 +25,7 @@ t0=$(date +%s)
 CODE_FILE="$LOGS/first_code"
 until [ -s "$LOGS/first_code" ] || [ -s "$LOGS/control_code" ]; do
   if [ $(( $(date +%s) - t0 )) -gt 1200 ]; then
-    say "Not ready after 20 minutes. The stack's logs are in $LOGS (stack.log, sim.log, nav.log, gateway.log)."
+    say "Not ready after 20 minutes. The stack's logs are in $LOGS (sim.log, nav.log, gateway.log)."
     exit 1
   fi
   printf '.'; sleep 5

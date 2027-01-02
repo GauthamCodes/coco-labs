@@ -14,6 +14,7 @@ import { REPO_BLOB_URL } from '../../site.config';
 import { compose, ExternalRead, fromPose, inverse, TOPIC_TYPES, topicNames, type Planar } from '../ros/external_read';
 import { compareModel, OdomLeg } from '../ros/external_comparison';
 import { FoxgloveClient, normaliseUrl } from '../ros/foxglove';
+import { SAFARI } from './labels';
 import { draw, gridImage, toCanvas } from './mapdraw';
 import type { Side } from './model_vs_live';
 import type { MapFrame } from './protocol';
@@ -123,7 +124,7 @@ export function OwnRobot() {
           setConfirm(false);
           setConnected(false);
           setActive(false);
-          setStatus(`It did not connect. ${f.detail} Is the bridge running, on this port? And has your browser been allowed to reach this computer?`);
+          setStatus(`It did not connect. ${f.detail} Is the bridge running, on this port? And has your browser been allowed to reach this computer? ${SAFARI}`);
         },
         onStatus: (level, message) => { if (level >= 2) setDriveError(message); },
       }, undefined, true);
@@ -134,7 +135,7 @@ export function OwnRobot() {
       setStatus('Waiting for the bridge …');
       connectionTimer.current = window.setTimeout(() => {
         disconnect();
-        setStatus('The bridge did not answer within ten seconds. Is it running, on this port? And has your browser been allowed to reach this computer?');
+        setStatus(`The bridge did not answer within ten seconds. Is it running, on this port? And has your browser been allowed to reach this computer? ${SAFARI}`);
       }, 10000);
     } catch (e) { setStatus(e instanceof Error ? e.message : String(e)); }
   };
@@ -225,7 +226,7 @@ export function OwnRobot() {
           {active ? <button type="button" className="cl-btn cl-btn--line" onClick={disconnect}>Give up</button> : <button type="submit" className="cl-btn" data-testid="ext-connect">Connect</button>}
         </form>
         <p className="lv-says" role="status" data-testid="ext-status">{status}</p>
-        <p className="tl-quiet">Your browser may ask whether this site may reach your computer: allow it. At first the page only listens. <a href={`${REPO_BLOB_URL}docs/v4/ROS2.md`} target="_blank" rel="noreferrer">More about the bridge</a></p>
+        <p className="tl-quiet">Your browser may ask whether this site may reach your computer: allow it. {SAFARI} At first the page only listens. <a href={`${REPO_BLOB_URL}docs/v4/ROS2.md`} target="_blank" rel="noreferrer">More about the bridge</a></p>
       </div></li>
     </ol>}
     {connected && <>

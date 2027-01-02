@@ -32,8 +32,11 @@ export function stickVector(dx: number, dy: number, travel: number = JOY.travel,
   return { knob, forward: c((-knob[1] / travel) * k) + 0, turn: c((-knob[0] / travel) * k) + 0 };
 }
 
-/** `keys`: the keys that do the same, on the ring */
-export function Stick({ onChange, enabled, hint, keys = false }: { onChange: (forward: number, turn: number) => void; enabled: boolean; hint?: string; keys?: boolean }) {
+/**
+ * `keys`: the keys that do the same, on the ring; `pressed`: those that are down now (W, A, S, D), lit.
+ * `onEngage`: the thumb has just left the dead zone, so COCO starts to move (2026-12-28: a tick under the thumb, where vibration is on).
+ */
+export function Stick({ onChange, enabled, hint, keys = false, pressed = [], onEngage }: { onChange: (forward: number, turn: number) => void; enabled: boolean; hint?: string; keys?: boolean; pressed?: readonly string[]; onEngage?(): void }) {
   const zone = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<{ id: number; bx: number; by: number; kx: number; ky: number } | null>(null);
   const s = useRef(state);
@@ -65,6 +68,8 @@ export function Stick({ onChange, enabled, hint, keys = false }: { onChange: (fo
     if (!st || e.pointerId !== st.id) return;
     const r = zone.current!.getBoundingClientRect();
     const v = stickVector(e.clientX - r.left - st.bx, e.clientY - r.top - st.by, travel.current);   // the base stays put; the knob stops at the ring
+    const was = st.kx !== st.bx || st.ky !== st.by ? stickVector(st.kx - st.bx, st.ky - st.by, travel.current) : null;
+    if ((v.forward || v.turn) && !(was && (was.forward || was.turn))) onEngage?.();
     setState({ ...st, kx: st.bx + v.knob[0], ky: st.by + v.knob[1] });
     onChange(v.forward, v.turn);
   };
@@ -77,7 +82,15 @@ export function Stick({ onChange, enabled, hint, keys = false }: { onChange: (fo
     onLostPointerCapture={up}
     role="application" aria-label="Drive: drag the stick (on a touch screen, anywhere on the left half; with a keyboard, WASD or the arrows)">
     {state
-      ? <div className="dr-joy is-active" style={{ left: state.bx, top: state.by }}><i style={{ transform: `translate(${state.kx - state.bx}px, ${state.ky - state.by}px)` }} /></div>
-      : <div className="dr-joy is-ghost">{hint && <span className="dr-joy-hint">{hint}</span>}{keys && ['W', 'A', 'S', 'D'].map((k) => <kbd key={k} aria-hidden="true">{k}</kbd>)}<i /></div>}
+      ? (() => {
+        const dx = state.kx - state.bx, dy = state.ky - state.by, d = Math.hypot(dx, dy), on = d / travel.current > JOY.dead;
+        return <div className="dr-joy is-active" data-on={on || undefined} style={{ left: state.bx, top: state.by }}>
+          <b className="dr-throw" aria-hidden="true" style={{ width: d, transform: `rotate(${Math.atan2(dy, dx)}rad)` }} />
+          <i style={{ transform: `translate(${dx}px, ${dy}px)` }} />
+        </div>;
+      })()
+      : <div className="dr-joy is-ghost" data-held={pressed.length ? true : undefined}>{hint && <span className="dr-joy-hint">{hint}</span>}
+        {keys && ['W', 'A', 'S', 'D'].map((k) => <kbd key={k} aria-hidden="true" data-down={pressed.includes(k) || undefined}>{k}</kbd>)}
+        <i style={pressed.length ? { transform: `translate(${13 * ((pressed.includes('D') ? 1 : 0) - (pressed.includes('A') ? 1 : 0))}px, ${13 * ((pressed.includes('S') ? 1 : 0) - (pressed.includes('W') ? 1 : 0))}px)` } : undefined} /></div>}
   </div>;
 }

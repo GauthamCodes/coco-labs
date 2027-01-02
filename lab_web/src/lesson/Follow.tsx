@@ -94,7 +94,7 @@ function Moves() {
   const byPrice = data ? data.free.map((_, i) => i).sort((a, b) => data.costs[b] - data.costs[a]) : [];
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
     <figure>
-      {trouble ? <Trouble says={trouble} again={again} shape="1.46" /> : <Scene view={NEAR} says={`COCO from above, and ${all} short curves that it could drive next. ${data?.touching.length ?? 0} of them would touch something.`} draw={(s: Sight) => {
+      {trouble ? <Trouble says={trouble} again={again} shape="1.46" /> : <Scene view={NEAR} says={`COCO from above, and ${all} short curves that it could drive next. ${data?.touching.length ?? 0} of them come too close to something.`} draw={(s: Sight) => {
         s.walls([[2.5, 0.5, 0.5, 2], ...(crate === 'crate' ? [[2, 3, 0.5, 0.5] as const] : [])]);
         if (!data) return;
         s.line(data.path, [[3, DARK.path]]);
@@ -104,13 +104,13 @@ function Moves() {
         for (const i of byPrice) s.line(data.free[i], [[1.4, heat((most - data.costs[i]) / Math.max(1e-9, most - least))]]);
         s.line(data.chosen, PATH_OVER);
       }} />}
-      <figcaption>One decision of COCO’s model. Grey moves would touch something. The white one is the one COCO takes, and orange is its path.</figcaption>
+      <figcaption>One decision of COCO’s model. Grey moves come too close to something: less than about 30&nbsp;cm from COCO’s middle. The white one is the one COCO takes, and orange is its path.</figcaption>
       <Key says="What a free move costs, in points" from={Math.round(most).toLocaleString('en-US')} to={Math.round(least).toLocaleString('en-US')} />
     </figure>
     <div className="lesson-dial">
       <Pick name="What stands on the path?" value={crate} onPick={setCrate} testid="crate" of={[{ id: 'free', name: 'Nothing' }, { id: 'crate', name: 'A crate' }]} />
       <dl className="lesson-figures lesson-tally fit">
-        <dt>Moves tried</dt><dd>{data && all}</dd><dt>Would touch something</dt><dd>{data?.touching.length}</dd><dt>Still possible</dt><dd>{data?.free.length}</dd>
+        <dt>Moves tried</dt><dd>{data && all}</dd><dt>Too close to something</dt><dd>{data?.touching.length}</dd><dt>Still possible</dt><dd>{data?.free.length}</dd>
       </dl>
       <div className="lesson-says"><p role="status">{!data ? '' : crate === 'crate' ? 'The best of what is left goes past the crate, although the path goes through it.' : 'The best one stays close to the path and gets on with it.'}</p></div>
     </div>
@@ -152,16 +152,18 @@ function Round() {
 
 /** The exercise's limits, in seconds and centimetres, which some settings of the sliders meet (test/v9_chapters.test.ts). */
 export const LINE = { seconds: 2, over: 2 } as const;
+/** What to change next: one thing, and one that can still be changed. Whoever does as it says gets to the line, from every setting (test/v9_chapters.test.ts). `end`: where the weight is after six seconds, in metres; the line is at 1. */
+export function advice({ kp, ki, kd }: { kp: number; ki: number; kd: number }, { over, settled, end }: { over: number; settled: number | null; end: number }): string {
+  if (settled !== null && settled <= LINE.seconds && over <= LINE.over) return 'It stops on the line, and quickly.';
+  if (over > LINE.over) return ki > 0 ? 'It shoots past the line: what it has added up is still pushing. Add up less.' : kd < 5 ? 'It shoots past the line and swings back. Brake more.' : 'It still shoots past the line. Push less.';
+  if (settled === null && end > 1 && ki > 0) return 'After six seconds it is past the line: what it has added up is still pushing. Add up less.';
+  const slow = settled === null ? 'It never quite gets there in six seconds.' : 'It is still too slow.';
+  return kp < 8 ? `${slow} Push harder.` : `${slow} Brake less.`;
+}
 function Line() {
   const [near, seen] = useSeen<HTMLDivElement>('300px 0px'), [set, setSet] = useState(() => { const s = setupOf('control'); return s?.mode === 'pid' ? { kp: s.kp, ki: s.ki, kd: s.kd } : { kp: 3, ki: 0, kd: 0 }; });
   const { data, fresh, trouble, again } = useModel('push', seen ? set : null);
   const over = data ? Math.round(100 * data.over) : 0, done = data && data.settled !== null && data.settled <= LINE.seconds && over <= LINE.over;
-  const advice = () => {
-    if (!data) return '';
-    if (done) return 'It stops on the line, and quickly.';
-    if (over > LINE.over) return set.kd < 5 ? 'It shoots past the line and swings back. Brake more.' : 'It still shoots past the line. Push less.';
-    return data.settled === null ? 'It never quite gets there in six seconds. Push harder.' : 'It is still too slow. Push harder, or brake less.';
-  };
   const X = 0.42;   // the picture's width for a second
   return <div className="lesson-bench" ref={near} data-model="" data-ready={fresh ? '' : undefined}>
     <figure>
@@ -180,7 +182,7 @@ function Line() {
       <dl className="lesson-figures lesson-tally fit">
         <dt>Too far</dt><dd>{data && `${over} cm`}</dd><dt>Comes to rest</dt><dd>{data && (data.settled === null ? 'not in 6 s' : `after ${data.settled.toFixed(1)} s`)}</dd>
       </dl>
-      <div className="lesson-says"><p role="status" data-testid="line-says">{done && <b>Done.</b>}{advice()}</p></div>
+      <div className="lesson-says"><p role="status" data-testid="line-says">{done && <b>Done.</b>}{data ? advice(set, { over, settled: data.settled, end: data.line[data.line.length - 1][1] }) : ''}</p></div>
     </div>
   </div>;
 }
@@ -197,7 +199,7 @@ export default function Follow({ at }: { at?: string | null }) {
       <Watch />
       <Parts>
         <Part id="dwa">
-          <p>Another way is not to aim at all. Many times a second, COCO tries hundreds of moves in its head: a little faster, a little slower, more to the left, more to the right. It discards those that would touch something. The others get points for staying near the path, for keeping clear of obstacles and for making progress, and COCO drives the best one.</p>
+          <p>Another way is not to aim at all. Many times a second, COCO tries hundreds of moves in its head: a little faster, a little slower, more to the left, more to the right. It discards those that would touch something, or nearly. The others get points for staying near the path, for keeping clear of obstacles and for making progress, and COCO drives the best one.</p>
           <p>This is called the dynamic window approach, DWA. Unlike pure pursuit, it can leave the path to go round something that wasn’t there before.</p>
           <Moves />
           <OneMore ask={{ title: 'Which methods compare many moves before they choose one?', answer: 1, order: [2, 0, 3, 1], options: [
@@ -218,7 +220,7 @@ export default function Follow({ at }: { at?: string | null }) {
         </Part>
         <Part id="ros2">
           <p>In ROS 2, Nav2 has all three as plug-ins: Regulated Pure Pursuit, DWB and MPPI. Its pure pursuit aims <Shown by="rpp-lookahead">60&nbsp;centimetres</Shown> ahead unless you change it, and slows down in tight bends and near obstacles.</p>
-          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 70 drives, in the browser and in Gazebo. They <Shown by="r3-control-gap">ended the same way</Shown> in only 25 of 70 with pure pursuit, 37 with DWA and 39 with MPPI. For planning a path, our model is a good stand-in. For steering, trust Gazebo.</p>
+          <p>Ours in the browser are <Shown by="controllers">smaller copies</Shown>: fewer moves, a shorter look into the future. We gave both the same 54 drives, in the browser and in Gazebo. With pure pursuit COCO <Shown by="r3-control-gap">arrived</Shown> 21 times in the browser and 54 times in Gazebo. With DWA it arrived 33 times in the browser, and with Nav2’s DWB 52 times in Gazebo. With MPPI it was 38 and 50. In Gazebo each was driven three times, and it counts when COCO arrived at least twice. For planning a path, our model is a good stand-in. For steering, trust Gazebo.</p>
           <p>One difference you can switch on yourself: on a real robot no command arrives instantly. <a href={experimentHref('late')} data-testid="in-research">Let two controllers drive with every command half a second late</a>, in Research.</p>
         </Part>
         <End />

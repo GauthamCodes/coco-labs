@@ -1,0 +1,92 @@
+# coco_lab: each test file's wall time in a pytest run of its own (2026-12-29)
+#
+# Measured to split the Lab workflow's coco_lab parts, not as a benchmark. A cloud machine (4 cores, Python 3.12.3,
+# the pins of coco_lab/requirements-test.txt, coco_lab installed from a copy as in lab.yml), four files at a time:
+#   python -P -m pytest -q -p no:cacheprovider -m "not gz" <file>
+# Some files ran much slower here than on GitHub's runners: there rounds took 18 to 26 min and course 12 to 15 (runs
+# 52342046746, 52370774840), well under these sums, while rest took about what its files sum to. Use the numbers to
+# compare files within one part, not parts with each other.
+# test_diagnosis.py failed 11 tests here before coco_lab/test/conftest.py set COCO_WORLDS; its line is the run after
+# that fix, made while other files ran. 1517 tests ran in all, 2 deselected (gz).
+#
+# seconds  file
+    965.6  test/test_course.py
+    863.8  test/test_fetch_rush_r5.py
+    826.9  test/test_fetch_rush_r4.py
+    379.4  test/test_api_equivalence.py
+    339.3  test/test_experiments.py
+    250.0  test/test_fetch_colour.py
+    184.5  test/test_diagnosis.py
+    127.2  test/test_fetch_rush_r3.py
+    125.6  test/test_numerics_v3.py
+    124.7  test/test_r6_planners.py
+    117.8  test/test_worldspec_v3.py
+    107.1  test/test_games.py
+     95.2  test/test_mission_arena.py
+     58.0  test/test_properties.py
+     58.0  test/test_fetch_rush_rounds.py
+     55.4  test/test_grasp_assist.py
+     50.6  test/test_map_arena.py
+     41.5  test/test_localise.py
+     36.9  test/test_regionsearch.py
+     35.1  test/test_terrain_grasp.py
+     33.5  test/test_arena.py
+     31.5  test/test_r6_multirobot.py
+     30.2  test/test_exp_user.py
+     29.8  test/test_posegraph.py
+     29.4  test/test_move_arena.py
+     21.8  test/test_v3_shards.py
+     21.3  test/test_level_package.py
+     18.0  test/test_isro.py
+     14.9  test/test_state_v2_encoding.py
+     14.3  test/test_r6_fidelity.py
+     14.2  test/test_race.py
+     14.1  test/test_dstarlite.py
+     13.3  test/test_loc_arena.py
+     12.3  test/test_arena_prefetch.py
+      9.0  test/test_xml_shim.py
+      8.4  test/test_depot.py
+      7.6  test/test_compare_loop.py
+      7.4  test/test_golden_traces.py
+      6.7  test/test_replan.py
+      6.1  test/test_state_hash_v2.py
+      6.1  test/test_bench_v1.py
+      5.5  test/test_slambundle.py
+      5.2  test/test_fastslam.py
+      5.2  test/test_worldgen.py
+      4.6  test/test_heuristics.py
+      3.3  test/test_movemetrics.py
+      3.2  test/test_kalman.py
+      3.1  test/test_costmap_static_layers.py
+      2.8  test/test_occgrid.py
+      2.5  test/test_bundle.py
+      2.5  test/test_sketch.py
+      1.9  test/test_movebundle.py
+      1.9  test/test_mapeval.py
+      1.5  test/test_r6_active.py
+      1.4  test/test_locbundle.py
+      1.3  test/test_map_teaching.py
+      1.3  test/test_maps.py
+      1.2  test/test_ros_shapes.py
+      1.1  test/test_ekfslam.py
+      1.1  test/test_level_check.py
+      1.0  test/test_stdlib_only.py
+      0.9  test/test_api.py
+      0.8  test/test_no_ros.py
+      0.7  test/test_worldspec.py
+      0.7  test/test_teaching.py
+      0.7  test/test_bundle_recording.py
+      0.6  test/test_grid.py
+      0.6  test/test_search.py
+      0.6  test/test_dependencies.py
+      0.6  test/test_user_code.py
+      0.5  test/test_graph_interface.py
+      0.5  test/test_play.py
+      0.4  test/test_ros2_export.py
+      0.4  test/test_rng.py
+      0.4  test/test_exp_stats.py
+      0.4  test/test_searchbundle.py
+      0.4  test/test_compare_planning.py
+      0.4  test/test_trace.py
+      0.4  test/test_costmap.py
+      0.4  test/test_bound.py

@@ -31,7 +31,7 @@ describe('the world editor', () => {
   });
 
   it('rotates a rack and its aisle, moves pieces, turns the start', () => {
-    let l = addSolid(newLevel(), 'rack', [4, 4]);
+    let l = addSolid(newLevel(), 'rack', [4, 4])!;
     l = rotate(l, 'rack_1');
     expect(l.pieces[0]).toMatchObject({ size: [1.1, 3.0], aisles: ['-x'] });
     l = move(l, 'rack_1', 1.3, -0.6);
@@ -55,7 +55,7 @@ describe('the world editor', () => {
 
   it('writes a World Spec v3: outer walls on the bounds, then the pieces', () => {
     let l = addWall({ ...newLevel(), title: 'Two Rooms!' }, [6, 0], [6, 9])!;
-    l = addSolid(addDoor(l, [6, 4.5])!, 'rack', [3, 6]);
+    l = addSolid(addDoor(l, [6, 4.5])!, 'rack', [3, 6])!;
     const s = toSpec(l, depot) as { id: string; spec_version: string; bounds: unknown; kit: { id: string; kind: string }[]; robot: unknown };
     expect(s.spec_version).toBe('coco.world_spec.v3');
     expect(s.id).toBe('editor_two_rooms');
@@ -67,7 +67,7 @@ describe('the world editor', () => {
   });
 
   it('round-trips a level through its link, and refuses a broken one', async () => {
-    const l = addGoal(addSolid(newLevel(), 'bench', [5, 5]), [9, 7]);
+    const l = addGoal(addSolid(newLevel(), 'bench', [5, 5])!, [9, 7])!;
     const token = await encodeLevel({ spec: toSpec(l, depot), goals: l.goals, editor: l });
     expect(token).toMatch(/^v1\.[A-Za-z0-9_-]+$/);
     const back = await decodeLevel(token);
@@ -86,9 +86,11 @@ describe('the world editor', () => {
     expect(token.length).toBeLessThan(64 * 1024);
     await expect(decodeLevel(token)).rejects.toThrow(/too large/);
     await expect(decodeLevel(`v1.${'A'.repeat(200 * 1024)}`)).rejects.toThrow(/too large/);
-    const ok = addGoal(addSolid(newLevel(), 'rack', [5, 5]), [9, 7]);
+    const ok = addGoal(addSolid(newLevel(), 'rack', [5, 5])!, [9, 7])!;
     expect(asLevel(JSON.parse(JSON.stringify(ok)))).toEqual(ok);
-    for (const bad of [null, 'x', { ...ok, pieces: 'x' }, { ...ok, w: 1e9 }, { ...ok, title: '<img src=x onerror=alert(1)>'.repeat(10) },
+    // v8.0.1: a name too long for the field is cut, not the whole level refused (React shows it as text)
+    expect(asLevel({ ...ok, title: '<img src=x onerror=alert(1)>'.repeat(10) })?.title).toBe('<img src=x onerror=alert(1)>'.repeat(10).slice(0, 80));
+    for (const bad of [null, 'x', { ...ok, pieces: 'x' }, { ...ok, w: 1e9 }, { ...ok, title: 7 },
       { ...ok, pieces: [{ id: '<b>', kind: 'box', center: [1, 1], size: [1, 1], height: 1 }] },
       { ...ok, pieces: [{ id: 'box_1', kind: 'script', center: [1, 1] }] }, { ...ok, goals: [[1, Infinity]] }, { ...ok, start: { x: 1 } }]) {
       expect(asLevel(bad)).toBeNull();

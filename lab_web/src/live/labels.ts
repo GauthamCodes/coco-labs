@@ -9,6 +9,9 @@
 
 import type { Control, MissionSearch, Telemetry, Welcome } from './protocol';
 
+/** Chrome, Edge and Firefox ask before a website reaches the reader's own computer. Safari's engine blocks ws://localhost from an https page as mixed content, and asks nothing (tried in WebKit 27.2, 2026-12-29). */
+export const SAFARI = 'Safari never lets a website do that: for this, use Chrome, Edge or Firefox.';
+
 export function isLocal(url: string): boolean {
   try {
     const h = new URL(url).hostname;
@@ -137,6 +140,7 @@ export function localisationNote(t: Telemetry | null): string | null {
 export function endsIn(seconds: number | null | undefined): string {
   if (seconds == null) return '';
   const minutes = Math.floor(seconds / 60);
+  if (minutes < 1) return ' The session ends in less than a minute.';
   return minutes >= 120 ? ` The session ends in ${Math.floor(minutes / 60)} hours.` : ` The session ends in ${minutes === 1 ? '1 minute' : `${minutes} minutes`}.`;
 }
 

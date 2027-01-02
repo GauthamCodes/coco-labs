@@ -11,10 +11,11 @@
  * World: the Nav2 map the stack localised against (generated/casefiles/
  * world.grid.bin, written once beside the Case Files). Ticks: 0.1 s of
  * simulation time from the window's start to the last ground-truth sample;
- * the robot is drawn where the stack believed it was (AMCL) when it had a
- * belief, with ground truth beside it; LiDAR is the latest recorded scan at
- * each tick, drawn from where the stack believed COCO was when it was taken
- * (scanPose); a global path is shown from the tick it arrived.
+ * the belief (the outline) is where the stack believed COCO was at each tick
+ * once it had a belief, the last /amcl_pose carried along by COCO's own
+ * motion (scanPose), with ground truth beside it; LiDAR is the latest
+ * recorded scan at each tick, drawn from the same scanPose at the time it was
+ * taken; a global path is shown from the tick it arrived.
  */
 
 import { fromBinary } from '@bufbuild/protobuf';
@@ -83,7 +84,10 @@ export function parseCase(manifest: Manifest, messages: ReadMessage[], grid: Wor
   if (!tilt.length) pose3d = false;
   if (!gt.t.length) throw new Error('a Case File with no ground truth');
   const t0 = typeof spec.adapter?.t0 === 'number' ? Math.min(spec.adapter.t0, gt.t[0]) : gt.t[0];
-  const tickOf = (t: number) => Math.max(1, Math.floor((t - t0) / DT + 1e-9) + 1);
+  // 26 recordings hold one message from long before: AMCL's last, sent again when the recorder began 45 to 50 s later. Nothing else is known of that time, so the replay
+  // begins with the first true place; what came before is known at that step, and the steps keep their numbers, because links and the book name moments by them (v8.0.1)
+  const first = gt.t[0] - t0 > 1 ? Math.ceil((gt.t[0] - t0) / DT - 1e-9) + 1 : 1;
+  const tickOf = (t: number) => Math.max(first, Math.floor((t - t0) / DT + 1e-9) + 1);
 
   // the recorded scans, when the file holds them (a Case File's first part does not: D6)
   const { lidar, scans } = readScans(on(SCAN_CHANNEL));
@@ -114,9 +118,11 @@ export function parseCase(manifest: Manifest, messages: ReadMessage[], grid: Wor
   };
   const ticks: Tick[] = [];
   const tEnd = gt.t[gt.t.length - 1];
+  // the outline: the belief carried to each tick as the laser's is to each scan, so the two are drawn from one pose
+  const believed = carrier({ truth: gt, belief });
   let ig = 0; let ib = -1; let ip = -1; let iact = 0;
   const actorsNow = new Map<string, [number, number, number]>();
-  for (let k = 1; t0 + (k - 1) * DT <= tEnd + 1e-9; k += 1) {
+  for (let k = first; t0 + (k - 1) * DT <= tEnd + 1e-9; k += 1) {
     const t = t0 + (k - 1) * DT;
     while (ig + 1 < gt.t.length && gt.t[ig + 1] <= t) ig += 1;
     while (ib + 1 < belief.t.length && belief.t[ib + 1] <= t) ib += 1;
@@ -128,7 +134,7 @@ export function parseCase(manifest: Manifest, messages: ReadMessage[], grid: Wor
       iact += 1;
     }
     const truth = gt.p[ig];
-    const tk: Tick = { tick: k, t_world: t, pose: ib >= 0 ? belief.p[ib] : truth, truth, v: 0, w: 0, mode: 'goal', blocked: false,
+    const tk: Tick = { tick: k, t_world: t, pose: ib >= 0 ? believed(t) : truth, truth, v: 0, w: 0, mode: 'goal', blocked: false,
       arrived: false, hash: '', chain: '', plans: [], actors: actorsNow.size ? [...actorsNow.values()] : undefined };
     if (pose3d) tk.truth_tilt = tilt[ig]?.v;   // the same sample as `truth` (one row each)
     if (newPath) tk.path = paths[ip].xy;
@@ -237,7 +243,8 @@ export function readScans(messages: ReadMessage[]): { lidar: World['lidar']; sca
 }
 
 type Scans = { t: number; ranges: Float32Array }[];
-const last = (t: number[], at: number) => { let i = -1; while (i + 1 < t.length && t[i + 1] <= at) i += 1; return i; };
+/** The index of the last time at or before `at` (-1: none); `t` is sorted. */
+const last = (t: number[], at: number) => { let lo = 0, hi = t.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (t[mid] <= at) lo = mid + 1; else hi = mid; } return lo - 1; };
 const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /**
@@ -245,23 +252,42 @@ const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
  * belief only when it was corrected (/amcl_pose), so the last belief before the scan is carried along by what COCO itself moved since, as the
  * count of its wheels does in the stack. A step that no wheel can make is somebody carrying COCO off, which it does not notice.
  */
-export function scanPose(at: number, { truth, belief }: { truth: Series; belief: Series }): Pose {
+export function scanPose(at: number, poses: { truth: Series; belief: Series }): Pose {
+  return carrier(poses)(at);
+}
+/**
+ * scanPose for times that mostly go forward (every tick, every scan): the carried belief is kept between calls, so a long drive with a
+ * belief that is seldom corrected does not walk the same truth samples again for each tick. Each answer is exactly scanPose's: the same
+ * steps, in the same order (from the belief's time, over each truth sample before `at`, to `at`).
+ */
+function carrier({ truth, belief }: { truth: Series; belief: Series }): (at: number) => Pose {
   const between = (time: number): Pose => {
     const i = Math.max(0, last(truth.t, time)), a = truth.p[i], b = truth.p[i + 1];
     if (!b || !(time > truth.t[i]) || carriedOff(a, b)) return a;
     const f = (time - truth.t[i]) / (truth.t[i + 1] - truth.t[i]);
     return [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]), a[2] + f * turn(b[2] - a[2])];
   };
-  const k = last(belief.t, at);
-  if (k < 0) return between(at);
-  const steps = [between(belief.t[k]), ...truth.p.filter((_, i) => truth.t[i] > belief.t[k] && truth.t[i] < at), between(at)];
-  let [x, y, h] = belief.p[k];
-  steps.slice(1).forEach((to, i) => {
-    const from = steps[i], dx = to[0] - from[0], dy = to[1] - from[1], c = Math.cos(h - from[2]), n = Math.sin(h - from[2]);
+  const step = (p: { x: number; y: number; h: number }, from: Pose, to: Pose) => {
     if (carriedOff(from, to)) return;
-    x += c * dx - n * dy; y += n * dx + c * dy; h += turn(to[2] - from[2]);
-  });
-  return [x, y, h];
+    const dx = to[0] - from[0], dy = to[1] - from[1], c = Math.cos(p.h - from[2]), n = Math.sin(p.h - from[2]);
+    p.x += c * dx - n * dy; p.y += n * dx + c * dy; p.h += turn(to[2] - from[2]);
+  };
+  // the belief carried over every truth sample before the last time asked: from belief k, up to sample j (not yet taken), last at `from`
+  let k = -1, j = 0, upTo = -Infinity, from: Pose = [0, 0, 0];
+  const p = { x: 0, y: 0, h: 0 };
+  return (at: number) => {
+    const kk = last(belief.t, at);
+    if (kk < 0) return between(at);
+    if (kk !== k || at < upTo) {
+      k = kk; [p.x, p.y, p.h] = belief.p[k]; from = between(belief.t[k]);
+      j = last(truth.t, belief.t[k]) + 1;
+    }
+    upTo = at;
+    while (j < truth.t.length && truth.t[j] < at) { step(p, from, truth.p[j]); from = truth.p[j]; j += 1; }
+    const end = { ...p };
+    step(end, from, between(at));
+    return [end.x, end.y, end.h];
+  };
 }
 /** Between two samples, 0.1 s apart, COCO drives 3 cm and turns 0.1 rad at most (0.3 m/s, 1 rad/s). */
 const carriedOff = (a: Pose, b: Pose) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.2 || Math.abs(turn(b[2] - a[2])) > 0.6;
@@ -270,12 +296,13 @@ const carriedOff = (a: Pose, b: Pose) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 
 function placeScans(scans: Scans, t0: number, ticks: Tick[], poses: { truth: Series; belief: Series }): Map<number, Float32Array> {
   const ranges = new Map<number, Float32Array>();
   let is = -1, from: Pose | undefined;
+  const carried = carrier(poses);
   for (const tk of ticks) {
     const t = t0 + (tk.tick - 1) * DT;
     let newScan = false;
     while (is + 1 < scans.length && scans[is + 1].t <= t) { is += 1; newScan = true; }
     if (is < 0) continue;
-    if (newScan || !from) { ranges.set(tk.tick, scans[is].ranges); from = scanPose(scans[is].t, poses); }
+    if (newScan || !from) { ranges.set(tk.tick, scans[is].ranges); from = carried(scans[is].t); }
     tk.scan_pose = from;
   }
   return ranges;

@@ -186,8 +186,15 @@ export class PlanStore {
     this.advance(t);
   }
 
-  /** What it cost to get to a square that has been checked, as a part of `most` (0 to 1). */
-  cost(cell: number, most = this.most): number { const i = this.last[cell]; return i >= 0 && most > 0 && Number.isFinite(this.g[i]) ? Math.min(1, this.g[i] / most) : 0; }
+  /** What it cost to get to a square that has been checked, as a part of `most` (0 to 1). NaN: not known, for D* Lite counts from the goal and sends -1. */
+  cost(cell: number, most = this.most): number { const i = this.last[cell]; return i >= 0 && this.g[i] < 0 ? NaN : i >= 0 && most > 0 && Number.isFinite(this.g[i]) ? Math.min(1, this.g[i] / most) : 0; }
+
+  /** How far from a place the path ends that this search found, in metres; null when it found none. */
+  pathTo([x, y]: readonly [number, number], { resolution: res, origin: [ox, oy] }: { resolution: number; origin: readonly [number, number] }): number | null {
+    let near = Infinity;
+    for (let i = 0; i < this.received; i++) if (this.kind[i] === 4) near = Math.min(near, Math.hypot(ox + (this.col[i] + .5) * res - x, oy + (this.height - this.row[i] - .5) * res - y));
+    return near < Infinity ? near : null;
+  }
 
   info(row: number, col: number): CellInfo | null {
     if (row < 0 || col < 0 || row >= this.height || col >= this.width) return null;

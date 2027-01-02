@@ -1,0 +1,10 @@
+Path B of the README in a downloaded ROS 2 package ("On your own ROS 2 Jazzy install"), done as it says. 30 December 2026, docs/v8.0.1/checks/ros2_path_b.sh
+The packages came from the joined site: three from "Test your own method" ("Get it as a ROS 2 package"), the world from Drive (P, "Download this world", a goal near (29.9, 10.0)).
+COCO's packages were built with scripts/build_overlay.sh into an empty folder (12 packages), the four downloaded ones with colcon beside them. rosdep check --from-paths src --ignore-src: "All system dependencies have been satisfied".
+The level's bring-up put COCO at (23.0, 6.0), loaded the odometry calibration (wheel_separation_multiplier 1.323) and started Nav2 with the level's map (squares of 0.05 m). One fresh Gazebo each, one goal each, its forklifts and people moving.
+Nav2 counts a goal as reached within 0.25 m (xy_goal_tolerance). The last message about COCO's place (/amcl_pose) can be a little older than that moment.
+
+an A* of a visitor's own (planner)                         SUCCEEDED after 27.8 s of simulated time, 0.26 m from the goal by the last message about its place
+the starter Pure Pursuit (controller)                      SUCCEEDED after 33.1 s of simulated time, 0.22 m from the goal by the last message about its place
+the starter particle filter (localiser, in place of AMCL)  SUCCEEDED after 29.0 s of simulated time, 0.21 m from the goal by the last message about its place
+COCO's own Nav2, no package                                SUCCEEDED after 28.7 s of simulated time, 0.28 m from the goal by the last message about its place

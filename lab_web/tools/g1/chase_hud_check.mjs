@@ -3,7 +3,7 @@
 /**
  * G1.12: the chase camera never puts COCO under the HUD (Gautham, 2026-10-22).
  *
- * V9: Drive's own HUD (tools/v9/hud.mjs): the map, the label with Pause, the stick, the action button and STOP.
+ * V9: Drive's own HUD (tools/v9/hud.mjs): the map, the label with ROS 2 and Pause, the stick, the main button with View and Map, and STOP.
  *
  * The real game page (Drive in the Depot, chase camera), phone landscape (the
  * Nothing Phone (1) profile, emulated) and desktop (1280 x 720). COCO is moved to 20
@@ -110,7 +110,7 @@ for (const [name, ctxOpts] of [['phone-landscape', nothingPhone1(true)], ['deskt
     const centreY = r.box ? ((r.box.top + r.box.bottom) / 2 - r.canvas.top) / (r.canvas.bottom - r.canvas.top) : null;
     const ok = overlaps.length === 0 && clashes.length === 0 && cut.length === 0 && onCanvas && placed && r.cam === 'chase';
     if (!ok) report.passed = false;
-    rows.push({ k, hud_clashes: clashes, hud_cut_off: cut, want: [x, y, th], settle_ms: settleMs, placed, cam: r.cam, box: r.box && Object.fromEntries(Object.entries(r.box).map(([a, b]) => [a, Math.round(b)])), centre_y_fraction: centreY && Math.round(centreY * 1000) / 1000, on_canvas: onCanvas, overlaps, ok });
+    rows.push({ k, hud_clashes: clashes, hud_cut_off: cut, want: [x, y, th], settle_ms: settleMs, placed, cam: r.cam, box: r.box && Object.fromEntries(Object.entries(r.box).map(([a, b]) => [a, Math.round(b)])), centre_y_fraction: centreY && Math.round(centreY * 1000) / 1000, on_canvas: onCanvas, overlaps, ok, ...(clashes.length ? { boxes: Object.fromEntries(hud.map((h) => [h.name, [h.left, h.top, h.right, h.bottom].map(Math.round)])) } : {}) });
     if (shots) await page.screenshot({ path: join(shots, `${name}-${String(k + 1).padStart(2, '0')}.png`) });
   }
   // G2.2: what COCO senses (the SIM view, behind Pause): nothing overlaps its caption either, STOP stays visible,

@@ -186,7 +186,7 @@ groups:
       - label: SIMULATION RESULT
         text: >-
           With loop closure, Cartographer drew bent and turned maps on both tours, worth 17 to 19
-          points of 100. Without it, it drew them well: 88 to 92 points.
+          points of 100. Without it, it drew them well: 88 to 91 points.
         evidence: ['docs/RESULTS.md "COCO Lab Phase 4"']
       - label: SIMULATION RESULT
         text: >-
@@ -215,8 +215,9 @@ groups:
     explain:
       - label: SIMULATION RESULT
         text: >-
-          COCO was told only the colour. It looked in the four bays in the order with the lowest
-          expected cost, and crossed off each bay where it saw nothing.
+          COCO was told only the colour. In 12 of the 16 drives it looked in the four bays in the
+          order with the lowest expected cost. In C1 to C4 it was given an order to follow. It
+          crossed off each bay where it saw nothing.
         evidence: ['docs/RESULTS.md "The searching mission in Gazebo"']
       - label: SIMULATION RESULT
         text: >-
@@ -277,7 +278,7 @@ groups:
         text: >-
           Told that it was 3.4 metres from where it stood, COCO did not set off: with every
           controller Nav2 gave up at once with INVALID_PATH, 9 times out of 9. Run 15 was lost by
-          the same distance, but its log reads differently, so how exactly it failed stays open.
+          nearly the same distance, but its log reads differently, so how exactly it failed stays open.
         evidence: ['docs/RESULTS.md "The controller matrix"']
     unresolved:
       - text: >-
@@ -302,7 +303,7 @@ groups:
         text: >-
           In run 15 of an earlier test COCO picked up the rod and held it, and then could not be
           driven home. It believed that it was at (7.252, -2.962), but it stood at (8.747, 0.149),
-          3.4 metres away. It had come through a corridor that was blank on its map, with only the
+          3.5 metres away. It had come through a corridor that was blank on its map, with only the
           count of its wheels to go by.
         evidence: ['docs/RESULTS.md "The one failure: run 15, and it is a localisation failure"']
       - label: SIMULATION RESULT

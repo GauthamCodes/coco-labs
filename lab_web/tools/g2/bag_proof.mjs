@@ -26,9 +26,8 @@ await p.keyboard.down('KeyW'); await p.waitForTimeout(3000); await p.keyboard.up
 await p.keyboard.press('KeyF');   // COCO drives itself
 await p.waitForTimeout(Number(secs) * 1000);
 const tick = await p.evaluate(() => window.__cocoGame.tick.tick);
-await p.keyboard.press('Escape');
-await p.waitForSelector('[data-testid="g1-pause-menu"]');
-await p.click('[data-testid="g2-panels-button"]');
+await p.keyboard.press('KeyP');   // the ROS 2 data
+await p.waitForSelector('[data-testid="g2-panels"]');
 const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('[data-testid="g2-save-bag"]')]);
 await dl.saveAs(out);
 const status = await p.textContent('[data-testid="g2-save-bag-status"]');

@@ -19,8 +19,8 @@ import { LiveClient, type ConnState } from './client';
 import { DOCKER_COMMAND } from './container';
 import { isZero, keysVelocity, KEYS, stickVelocity, type Velocity } from './drive';
 import { loadFrameDecoder, type DecodedFrame } from './frame';
-import { openWhenReachable, type ProbeReport } from './gate';
-import { autonomousLabel, controlHolder, endsIn, fallbackWarning, idleLine, isLocal, localisationNote, overriding, refusalWords, role, searchLine, sourceWords } from './labels';
+import { openWhenReachable, RETRY_FIRST_MS, type ProbeReport } from './gate';
+import { autonomousLabel, controlHolder, endsIn, fallbackWarning, idleLine, isLocal, localisationNote, overriding, refusalWords, role, searchLine, sourceWords, SAFARI } from './labels';
 import { draw, gridImage, toCanvas, toMap, type View } from './mapdraw';
 import type { Intent, MapFrame, Telemetry, Welcome } from './protocol';
 import '../workbench/tools.css';
@@ -101,6 +101,7 @@ export function InsideRos2() {
   const client = useRef<LiveClient | null>(null);
   const camera = useRef<HTMLCanvasElement | null>(null);
   const uiMode = useRef<'teleop' | 'auto' | 'stop' | null>(null);
+  const afterDrop = useRef(false);   // the next check follows a dropped connection: it waits a moment first
 
   // QA 2026-12-11: the page says LIVE only while a stack is connected
   useEffect(() => { setLive(conn === 'open' ? (isLocal(url) ? 'LIVE' : 'REMOTE') : null); return () => setLive(null); }, [conn, url]);
@@ -112,6 +113,8 @@ export function InsideRos2() {
     if (!explicit) return undefined;
     let alive = true;
     let c: LiveClient | null = null;
+    const wait = afterDrop.current ? RETRY_FIRST_MS : 0;
+    afterDrop.current = false;
     const open = () => loadFrameDecoder(BASE).catch((e: Error) => setFrameErr(e.message)).finally(() => {
       if (!alive) return;
       c = new LiveClient(url, {
@@ -121,6 +124,9 @@ export function InsideRos2() {
         onMap: setMap,
         onSensor: (f) => { if (f.stream === 'camera') void paint(camera.current, f); },
         onError: (code, message) => setNote(refusalWords(code, message)),
+        // v8.0.1: the stack went away. Nothing answers until /healthz says so again: close this client (its
+        // reconnects would try the socket blindly, each a console error) and start the check over.
+        onDropped: () => { if (alive) { afterDrop.current = true; setAttempt((n) => n + 1); } },
       });
       client.current = c;
       window.__cocoLive = c;
@@ -128,7 +134,7 @@ export function InsideRos2() {
     });
     // The socket opens only after /healthz answered as coco.v1; until then
     // the page backs off (2 s doubling to 30 s) and opens no socket at all.
-    const cancel = openWhenReachable(url, (u, init) => fetch(u, init), () => { void open(); }, (r) => { if (alive) setReach(r); });
+    const cancel = openWhenReachable(url, (u, init) => fetch(u, init), () => { void open(); }, (r) => { if (alive) setReach(r); }, undefined, wait);
     const t = setInterval(() => setRate(client.current?.telemetryRate() ?? 0), 1000);
     return () => { alive = false; cancel(); clearInterval(t); c?.close(); client.current = null; };
   }, [url, explicit, attempt]);
@@ -337,7 +343,7 @@ function Connect({ url, onUrl, now, onConnect }: { url: string; onUrl: (v: strin
         <button type="submit" className="cl-btn" data-testid="live-connect">Connect</button>
       </form>
       <p className="lv-says" role="status" data-testid="live-conn" data-state={now.state}>{now.says}</p>
-      <p className="tl-quiet">Your browser may ask whether this site may reach your computer: allow it. If you started COCO’s programs with <code>ros2 launch coco_web platform.launch.py</code>, its address is <code>ws://localhost:8080/ws</code>.</p>
+      <p className="tl-quiet">Your browser may ask whether this site may reach your computer: allow it. {SAFARI} If you started COCO’s programs with <code>ros2 launch coco_web platform.launch.py</code>, its address is <code>ws://localhost:8080/ws</code>.</p>
     </div></li>
   </ol>;
 }

@@ -41,13 +41,14 @@ try {
   for (const { id, casefile, moment, ticks } of levels) {
     const bytes = new Uint8Array(readFileSync(join(WEB, 'casefiles', `${casefile}.mcap`)));
     const rec = await parseConverted(bytes, grid), { divergence } = findMoments(rec);
-    if (divergence.tick !== moment.tick || rec.ticks.length !== ticks) throw new Error(`${casefile}: another moment than the puzzle's`);
+    if (divergence.tick !== moment.tick || rec.ticks.at(-1).tick !== ticks) throw new Error(`${casefile}: another moment than the puzzle's`);
     const { lidar, scans } = readScans((await readRun(bytes)).messages.filter((m) => m.channel === SCAN_CHANNEL));
     if (divergence.source !== 'amcl') throw new Error(`${casefile}: its belief is not AMCL’s`);
     const { truth, belief } = rec.casePoses;
     const every = casefile.startsWith('lab5') ? 5 : 10, poses = [], seen = [], at = [];
     let s = -1;
-    rec.ticks.forEach((t, k) => {
+    rec.ticks.forEach((t) => {
+      const k = t.tick - 1;   // by its number: a recording may begin later than step 1
       while (s + 1 < scans.length && scans[s + 1].t <= rec.caseT0 + k * 0.1 + 1e-6) s++;
       if ((k % every && t.tick !== divergence.tick) || t.tick > divergence.tick + AFTER || s < 0) return;
       at.push([t.tick]);

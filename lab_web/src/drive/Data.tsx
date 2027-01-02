@@ -1,7 +1,7 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
 /**
- * V9: the ROS 2 data behind Pause: what each topic carries, the nodes, a plot and the log (G2.4). It shows a running
+ * V9: the ROS 2 data (the ROS 2 button, or P): what each topic carries, the nodes, a plot and the log (G2.4). It shows a running
  * thing, so it is dark, COCO keeps driving beside it, and it never reaches STOP. One sentence says whose data it is.
  */
 import { useState } from 'react';
@@ -23,7 +23,7 @@ export interface DataProps extends Omit<PanelsProps, 'tab' | 'onTab'> {
 }
 
 function SaveRun() {
-  const [says, setSays] = useState('A recording that ROS 2 tools can open');
+  const [says, setSays] = useState('A recording that ROS 2 tools can open. /cmd_vel in it is the speed COCO moved at');
   return <li><button type="button" data-testid="g2-save-bag" onClick={async () => {
     setSays('Saving');
     const r = await saveBag();
@@ -36,15 +36,15 @@ export function Data(p: DataProps) {
   return <aside className="dr-data" data-testid="g2-panels" aria-label="ROS 2 data">
     <header>
       <div role="tablist" aria-label="ROS 2 data">{TABS.map(([id, name]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`g2-tab-${id}`} onClick={() => p.onTab(id)}>{name}</button>)}</div>
-      <button type="button" className="cl-btn cl-btn--line dr-data-close" aria-label="Close the ROS 2 data" onClick={p.onClose}>Close</button>
+      <button type="button" className="cl-btn cl-btn--line dr-data-close" aria-label="Close the ROS 2 data" onClick={(e) => { p.onClose(); if (e.detail === 0) setTimeout(() => document.querySelector<HTMLElement>('.dr-ros')?.focus(), 0); /* (by keyboard: on to the button that opens it) */ }}>Close</button>
     </header>
-    <div className="dr-data-body" role="tabpanel" tabIndex={0}>
+    <div key={tab} className="dr-data-body" role="tabpanel" tabIndex={0}>{/* (each part begins at its top) */}
       <p data-testid={live ? 'r5-panel-tag-live' : 'g2-panel-tag'}>{live ? 'This comes from COCO’s ROS 2 software, running in Gazebo now.' : 'These are the model’s own messages, in the same format as in ROS 2. ROS 2 is not running.'}</p>
       {tab === 'displays' && <DisplaysPanel displays={p.displays} onDisplays={p.onDisplays} />}
       {tab === 'graph' && live && <LiveGraphPanel graph={live.graph} />}
       {tab === 'graph' && !live && p.info && <GraphPanel graph={p.info.graph} stats={p.stats} onEcho={p.onEcho} />}
       {tab === 'echo' && <EchoPanel {...p} tab="echo" onTab={p.onTab} />}
-      {tab === 'plot' && <PlotPanel recorder={p.recorder} frame={p.frame} goal={p.goal} info={p.info} />}
+      {tab === 'plot' && <PlotPanel recorder={p.recorder} frame={p.frame} info={p.info} />}
       {tab === 'log' && <>
         <p className="dr-mono" data-testid="g2-telemetry">{p.strip ? stripText(p.strip) + (live ? truthGapText(p.gap) : '') : 'No data yet'}</p>
         <div role="log" data-testid="g2-rosout"><ol className="dr-log">{p.lines.length ? p.lines.slice(-60).reverse().map((l, k) => <li key={`${l.tick}-${k}`} data-level={l.level}>{formatLine(l)}</li>) : <li>Nothing has happened yet. Drive a little.</li>}</ol></div>
@@ -53,7 +53,7 @@ export function Data(p: DataProps) {
         {!live && <SaveRun />}
         <li><button type="button" data-testid="r5-menu-package" onClick={p.onPackage}>Download this world</button><span>With your goal, for a computer that has ROS 2</span></li>
       </ul>
-      <details key={tab}><summary data-testid="g2-learn">What is this?</summary><p data-testid="g2-learn-text">{tab === 'log' ? LOG : LEARN[tab].text}</p></details>
+      <details><summary data-testid="g2-learn">What is this?</summary><p data-testid="g2-learn-text">{tab === 'log' ? LOG : live && LEARN[tab].live || LEARN[tab].text}</p></details>
     </div>
   </aside>;
 }

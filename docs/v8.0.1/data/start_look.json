@@ -1,0 +1,183 @@
+{
+ "schema": "coco_lab.v801_start_look",
+ "what": "how long until COCO drives, without and with the second round of #142 (Drive's game look) and its repairs, in turns on the laptop",
+ "how": "a window of 412 x 915, 10 Mbit/s and 60 ms for the whole browser, drawn by SwiftShader (no graphics chip), each time a new browser (tools/v10/times.mjs)",
+ "when": "2026-12-31, 02:18 to 02:35",
+ "mains": true,
+ "profile": "balanced",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+ "builds": {
+  "without": "0b20fdb0",
+  "with": "the build of 31 December: the dial and the loading line on layers of their own, the little map in ordinary memory"
+ },
+ "press": "on Home, after ten seconds, from the press on \"Drive COCO\" until COCO moves; link: a direct link into a drive, first visit; again: a second visit, pressed at once",
+ "middle": {
+  "without": {
+   "press_drive_ms": 394,
+   "link_world_ms": 2637,
+   "link_drive_ms": 7772,
+   "again_drive_ms": 3336
+  },
+  "with": {
+   "press_drive_ms": 243,
+   "link_world_ms": 2733,
+   "link_drive_ms": 7823,
+   "again_drive_ms": 3557
+  }
+ },
+ "values": {
+  "without": {
+   "press_drive_ms": [
+    941,
+    927,
+    357,
+    394,
+    365
+   ],
+   "link_world_ms": [
+    2533,
+    2643,
+    2452,
+    2612,
+    2590,
+    2562,
+    2668,
+    2770,
+    2719,
+    2637,
+    2736
+   ],
+   "link_drive_ms": [
+    7533,
+    7644,
+    7382,
+    7851,
+    7456,
+    7822,
+    7838,
+    7544,
+    7772,
+    7846,
+    7967
+   ],
+   "again_drive_ms": [
+    3179,
+    3098,
+    3164,
+    3446,
+    3226,
+    3336,
+    3542,
+    3756,
+    3485,
+    3870,
+    3265
+   ]
+  },
+  "with": {
+   "press_drive_ms": [
+    242,
+    260,
+    254,
+    236,
+    243
+   ],
+   "link_world_ms": [
+    2769,
+    2763,
+    2670,
+    2678,
+    2685,
+    2614,
+    2736,
+    2679,
+    2953,
+    2750,
+    2733
+   ],
+   "link_drive_ms": [
+    7823,
+    8024,
+    7639,
+    7611,
+    7698,
+    7961,
+    7995,
+    7627,
+    7966,
+    7715,
+    8094
+   ],
+   "again_drive_ms": [
+    3833,
+    3455,
+    3477,
+    3134,
+    3236,
+    3779,
+    3440,
+    3557,
+    3639,
+    3856,
+    3632
+   ]
+  }
+ },
+ "driving": {
+  "what": "half a minute of driving, frame intervals in ms (tools/g1/perf_play.mjs, Intel chip); phone: an emulated one, 915 x 412, the processor slowed to a quarter",
+  "values": {
+   "with": {
+    "desktop": [
+     {
+      "median": 16.7,
+      "p95": 17.6,
+      "p99": 18.3
+     },
+     {
+      "median": 16.6,
+      "p95": 17.5,
+      "p99": 18.2
+     }
+    ],
+    "phone": [
+     {
+      "median": 16.6,
+      "p95": 18.1,
+      "p99": 20.2
+     },
+     {
+      "median": 16.7,
+      "p95": 18.1,
+      "p99": 19.4
+     }
+    ]
+   },
+   "without": {
+    "desktop": [
+     {
+      "median": 16.6,
+      "p95": 17.6,
+      "p99": 18.1
+     },
+     {
+      "median": 16.6,
+      "p95": 17.5,
+      "p99": 18.1
+     }
+    ],
+    "phone": [
+     {
+      "median": 16.7,
+      "p95": 18.4,
+      "p99": 20.3
+     },
+     {
+      "median": 16.6,
+      "p95": 18.4,
+      "p99": 21.5
+     }
+    ]
+   }
+  }
+ }
+}

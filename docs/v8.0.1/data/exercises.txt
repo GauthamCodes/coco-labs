@@ -1,0 +1,71 @@
+The ten Python pages of Learn: right answers written in another way than ours, and plausible wrong ones, through the page's own grader. 2026-12-27, docs/v8.0.1/checks/exercises.py
+Every answer gets other hidden trips each time (a comment at its end changes them). Right answers were graded 12 times, wrong ones 3 times.
+
+Two pages were wrong until v8.0.1:
+  resampling: one draw per copy, a right method, was refused in about every eighth try, and copies by the squared weights passed. Now the bounds follow from the chance of the draws (docs/v8.0.1/checks/resample_power.py).
+  the closed zone: in 3 of 360 hidden trips the zone closed every way, so nobody could pass; one test in about forty refused a right answer. Such trips are no longer drawn; all others stayed the same.
+
+m1-bench       right A* in another hand                               passed  12 of  12  
+m1-bench       right Dijkstra in another hand                         passed  12 of  12  
+m1-bench       right Lazy Theta* from the leaderboard                 passed  12 of  12  
+m1-dijkstra    right another hand                                     passed  12 of  12  
+m1-dijkstra    right marks when it pushes back, checks its price      passed  12 of  12  
+m1-heuristic   right octile by steps                                  passed  12 of  12  
+m1-heuristic   right octile, added up the other way                   passed  12 of  12  
+m1-heuristic   right only across                                      passed  12 of  12  
+m1-heuristic   right straight line                                    passed  12 of  12  
+m10-export     right A* in another hand                               passed  12 of  12  
+m2-inflation   right from the far end                                 passed  12 of  12  
+m2-inflation   right in one line                                      passed  12 of  12  
+m3-nogo        right chained                                          passed  12 of  12  
+m3-nogo        right closes the squares on a map of its own           passed  12 of  12  
+m4-goal        right hypot and a turn by hand                         passed  12 of  12  
+m4-goal        right two early exits                                  passed  12 of  12  
+m4-lookahead   right 0.3 m                                            passed  12 of  12  
+m4-lookahead   right 0.4 m                                            passed  12 of  12  
+m4-lookahead   right 0.5 m                                            passed  12 of  12  
+m4-lookahead   right 0.6 m                                            passed  12 of  12  
+m5-resample    right one draw each                                    passed  12 of  12  
+m5-resample    right one draw per strip                               passed  12 of  12  
+m5-resample    right the wheel of the course by Thrun                 passed  12 of  12  
+m5-resample    right whole copies first, then draws for the rest      passed  12 of  12  
+m6-logodds     right sorted into the range                            passed  12 of  12  
+m6-logodds     right step by step                                     passed  12 of  12  
+312 gradings; 0 answers judged wrongly
+m1-bench       wrong cuts corners                                     passed   0 of   3  2 of 6 succeeded (at least 100%)
+m1-bench       wrong forgets the goal                                 passed   0 of   3  0 of 6 succeeded (at least 100%)
+m1-bench       wrong gives up after 20,000 squares                    passed   0 of   3  0 of 6 succeeded (at least 100%)
+m1-bench       wrong returns squares, not places                      passed   0 of   3  0 of 6 succeeded (at least 100%)
+m1-dijkstra    wrong pays for the square it leaves                    passed   0 of   3  path_cost 483.6 is 1.2113x the reference's 399.2 (at most 1.0x)
+m1-dijkstra    wrong the first price stays                            passed   0 of   3  path_cost 401.2 is 1.0049x the reference's 399.2 (at most 1.0x)
+m1-dijkstra    wrong the last pushed first                            passed   0 of   3  path_cost 1.324e+04 is 33.1729x the reference's 399.2 (at most 1.0x)
+m1-heuristic   wrong a fifth too much                                 passed   0 of   3  path_length_m 9.569 is 1.0087x the reference's 9.486 (at most 1.0x)
+m1-heuristic   wrong squared                                          passed   0 of   3  path_length_m 9.662 is 1.0185x the reference's 9.486 (at most 1.0x)
+m1-heuristic   wrong the wrong way round                              passed   0 of   3  expansions: 186920 in total, 2.271x the h0's 82314 (at most 0.7x)
+m10-export     wrong finds nothing                                    passed   0 of   3  did not succeed: status no_path
+m10-export     wrong needs numpy                                      passed   0 of   3  line 1: import numpy: only bisect, coco_lab.api, collections, collections.abc, dataclasses, functools, heapq, itertools, math, random, typing may be i
+m10-export     wrong two methods in one file                          passed   0 of   3  did not succeed: status error (line 0: define exactly one of plan(), control() or localise() (found ['plan', 'control']))
+m2-inflation   wrong a number with a comma                            passed   0 of   3  9 of 25 cases differ; first: inflation_cost(0.3, 0.22, 0.55, 10.0) returned 113.230899, expected 113
+m2-inflation   wrong falls in a straight line                         passed   0 of   3  9 of 25 cases differ; first: inflation_cost(0.3, 0.22, 0.55, 10.0) returned 190, expected 113
+m2-inflation   wrong never ends                                       passed   0 of   3  7 of 25 cases differ; first: inflation_cost(0.56, 0.22, 0.55, 10.0) returned 8, expected 0
+m2-inflation   wrong the edge of the robot is free                    passed   0 of   3  2 of 25 cases differ; first: inflation_cost(0.22, 0.22, 0.55, 10.0) returned 252, expected 253
+m3-nogo        wrong either side is enough                            passed   0 of   3  no path (status no_path)
+m3-nogo        wrong left, right, bottom, top                         passed   0 of   3  24 path cells inside the no-go zone
+m3-nogo        wrong only its corner                                  passed   0 of   3  24 path cells inside the no-go zone
+m3-nogo        wrong the outside                                      passed   0 of   3  no path (status no_path)
+m4-goal        wrong forgets the root                                 passed   0 of   3  6 of 25 cases differ; first: goal_reached([0.2, 0.2, 0.0], [0.0, 0.0, 0.0], 0.25, 0.25) returned True, expected False
+m4-goal        wrong or for and                                       passed   0 of   3  12 of 25 cases differ; first: goal_reached([0.2, 0.2, 0.0], [0.0, 0.0, 0.0], 0.25, 0.25) returned True, expected False
+m4-goal        wrong the turn may be negative                         passed   0 of   3  2 of 25 cases differ; first: goal_reached([0.797, -1.169, -1.318], [0.789, -1.186, -0.962], 0.25, 0.25) returned True, expected False
+m4-goal        wrong tolerances swapped and doubled                   passed   0 of   3  6 of 25 cases differ; first: goal_reached([0.2, 0.2, 0.0], [0.0, 0.0, 0.0], 0.25, 0.25) returned True, expected False
+m4-lookahead   wrong 1.8 m                                            passed   0 of   3  did not succeed: status failed_to_make_progress
+m4-lookahead   wrong 2.5 m                                            passed   0 of   3  did not succeed: status failed_to_make_progress
+m4-lookahead   wrong 5 m                                              passed   0 of   3  did not succeed: status failed_to_make_progress
+m5-resample    wrong adds a little noise to each                      passed   0 of   3  case 1: returned a particle that was not one of the inputs
+m5-resample    wrong one draw for all                                 passed   0 of   3  case 2: particle 264 (weight 0.010) was copied 500 times; about 5.0 expected (copies follow the weights)
+m5-resample    wrong one too few                                      passed   0 of   3  case 1: returned 499 particles, expected 500 (resampling keeps the count)
+m5-resample    wrong squares the weights                              passed   0 of   3  case 2: heavy particles were copied too often: a copy weighs 0.0074 on average, 0.0060 expected (copies follow the weights)
+m6-logodds     wrong only the ceiling                                 passed   0 of   3  1 of 24 cases differ; first: update(-3.9, [False, False, True]) returned -3.85, expected -3.15
+m6-logodds     wrong starts from nothing                              passed   0 of   3  21 of 24 cases differ; first: update(3.9, [True, True]) returned 1.7, expected 4.0
+m6-logodds     wrong takes the free ones twice                        passed   0 of   3  20 of 24 cases differ; first: update(0.0, [False, False]) returned -1.6, expected -0.8
+m6-logodds     wrong the last beam decides                            passed   0 of   3  21 of 24 cases differ; first: update(0.0, [False, False]) returned -0.4, expected -0.8
+108 gradings; 0 answers judged wrongly

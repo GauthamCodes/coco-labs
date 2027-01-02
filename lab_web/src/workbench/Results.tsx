@@ -15,7 +15,7 @@ import { BoxPlot, fmt, Heatmap, Key, Legend, Scatter, SuccessBars, SweepLine, ty
 import { FailureReason, type DiagnoseRun } from './FailureReason';
 import { fidelityText } from './Fidelity';
 import type { PlanInfo, RunRecord } from './pool';
-import { label, measure, META, SUCCESS_MEANS, unitOf as unit, type ExperimentSpec, type MetricDef } from './spec';
+import { canMiss, label, measure, META, STOPS, SUCCESS_MEANS, unitOf as unit, type ExperimentSpec, type MetricDef } from './spec';
 
 interface Describe { n: number; median: number | null; q1: number | null; q3: number | null; iqr: number | null; min: number | null; max: number | null; timing: boolean }
 interface Group { sweep_index: number; sweep: Record<string, number | string>; algorithm: string; n: number; successes: number; success: { rate: number; low: number; high: number } | null; status: Record<string, number>; metrics: Record<string, Describe> }
@@ -28,6 +28,8 @@ const pct = (v: number | null | undefined) => (v === null || v === undefined ? '
 const pval = (p: number | null | undefined) => (p === null || p === undefined ? '—' : p < 1e-4 ? p.toExponential(1) : p.toFixed(4));
 const words = (status: string) => status.replaceAll('_', ' ');
 
+/** A method's name in the results: the one it was given, or its own. The planner fills an empty label with the method's own name. */
+export const called = (a: { id: string; name: string; label: string }) => (a.label && a.label !== label(a.name) ? a.label : a.id !== a.name ? a.id : a.label || label(a.name));
 /** `inside`: under a heading that already says what these runs are (an answer's last fold). */
 /** The random routes that were drawn and not used, and why. */
 export function leftOut(closed: number, short: number): string {
@@ -37,11 +39,11 @@ export function leftOut(closed: number, short: number): string {
   return why.length === 1 ? ` ${n} random routes were left out, because ${closed ? 'no path connects their ends' : 'they were too short'}.` : ` ${n} random routes were left out: ${closed} without a path between their ends, ${short} that were too short.`;
 }
 
-export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose, inside }: { spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref?: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun; inside?: boolean }) {
+export function Results({ spec, plan, records, summary, compareHref, onPick, diagnose, inside, whose }: { /** what these runs are about, when the page has gone on to something else */ whose?: string; spec: ExperimentSpec; plan: PlanInfo; records: RunRecord[]; summary: Summary | null; compareHref?: (r: RunRecord) => string; onPick?: (r: RunRecord) => void; diagnose?: DiagnoseRun; inside?: boolean }) {
   const family = spec.family;
   const metrics = META.metrics[family];
-  const algos = (plan.spec.algorithms as { id: string; label: string }[]);
-  const series: Series[] = algos.map((a, i) => ({ id: a.id, label: a.label || label(a.id), slot: i }));
+  const algos = (plan.spec.algorithms as { id: string; name: string; label: string }[]);
+  const series: Series[] = algos.map((a, i) => ({ id: a.id, label: called(a), slot: i }));
   const byId = new Map(series.map((s) => [s.id, s]));
   const [metric, setMetric] = useState(metrics.find((m) => m.test && !m.timing)?.id ?? metrics[0].id);
   const [point, setPoint] = useState(0);
@@ -55,6 +57,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
   const sweepNames = (plan.spec.sweep as { params: { name: string; values: (number | string)[] }[] }).params.map((p) => p.name);
   const groups = summary?.groups.filter((g) => g.sweep_index === point) ?? [];
   const mixed = new Set(groups.flatMap((g) => Object.keys(g.status))).size > 1;
+  const missed = groups.filter((g) => g.status.no_path && canMiss(records.find((r) => r.algorithm === g.algorithm)?.name ?? '')).map((g) => byId.get(g.algorithm)!.label);
   const live = useMemo(() => {
     const out = new Map<string, { n: number; k: number }>();
     for (const r of records) { const o = out.get(r.algorithm) ?? { n: 0, k: 0 }; o.n++; if (r.success) o.k++; out.set(r.algorithm, o); }
@@ -77,6 +80,7 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
   return <section className={inside ? 'tl-results tl-inside' : 'tl-results wb-results'} aria-label="Results">
     {!inside && <>
       <h2>{spec.title || 'Your experiment'} <small>{records.length} of {plan.n_runs} runs</small></h2>
+      {whose && <p role="note" data-testid="wb-whose">{whose}</p>}
       <p>A run succeeds when {SUCCESS_MEANS[family]}.{leftOut(left[0], left[1])}</p>
     </>}
     {spec.fidelity && <p data-testid="wb-fidelity-chip" role="note">This robot is less perfect than usual: {fidelityText(spec.fidelity)}. Don’t compare these runs with runs of the usual one.</p>}
@@ -96,8 +100,11 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
         <tbody>{groups.map((g) => { const s = byId.get(g.algorithm)!, d = g.metrics[metric]; return <tr key={g.algorithm}>
           <th scope="row"><Key s={s} />{s.label}</th>
           <td>{g.successes} of {g.n}{g.success && <small>{pct(g.success.low)} to {pct(g.success.high)}</small>}</td>
-          <td>{fmt(d.median)}<small>{fmt(d.q1)} to {fmt(d.q3)}{d.n < g.n && `, from ${d.n} runs`}</small></td>
+          <td>{fmt(d.median)}<small>{fmt(d.q1)} to {fmt(d.q3)}{d.n < g.n && `, from ${d.n} run${d.n === 1 ? '' : 's'}`}</small></td>
           {mixed && <td>{Object.entries(g.status).map(([k, v]) => `${words(k)} ${v}`).join(', ')}</td>}</tr>; })}</tbody></table></Scroll>
+      {missed.length > 0 && <p className="rs-note" data-testid="wb-can-miss">Where {missed.join(', ').replace(/, ([^,]*)$/, ' or $1')} found no path there can still be one: {missed.length === 1 ? 'it' : 'each'} can miss a way.</p>}
+      {(metric === 'contacts' || (metric === 'min_clearance_m' && spec.family !== 'planning')) && <p className="rs-note" data-testid="wb-stops">{STOPS}</p>}
+      {(metric === 'time_s' || (metric === 'path_length_m' && family !== 'planning')) && groups.some((g) => g.successes < g.n) && <p className="rs-note" data-testid="wb-ended">{metric === 'time_s' ? 'A drive that never arrives counts with the time at which it ended. So a method that gives up early looks quick here.' : 'A drive that never arrives counts with the metres it drove. So a method that gives up early looks short here.'}</p>}
       <p className="rs-note">Typical is the median. Under it is the range of the middle half of the runs; under “Succeeded”, the 95% interval.</p>
 
       <div className="tl-charts wb-charts">
@@ -140,12 +147,12 @@ export function Results({ spec, plan, records, summary, compareHref, onPick, dia
         </div>
         <Scroll label="Every run"><table className="rs-table tl-all" data-testid="wb-runs"><caption className="cl-sr">Every run, the failed ones too</caption>
           <thead><tr>{head('index', 'Run')}{sweepNames.map((n) => <th key={n} scope="col">{n}</th>)}{head('algorithm', 'Method')}{head('scenario', 'Route')}{head('status', 'Outcome')}
-            {shownMetrics.slice(0, 6).map((x) => head(x.id, x.label))}<th scope="col">Watch it</th></tr></thead>
-          <tbody>{rows.slice(page * PAGE, page * PAGE + PAGE).map((r) => <tr key={r.index}>
+            {shownMetrics.slice(0, 6).map((x) => head(x.id, x.label))}<th scope="col">{compareHref || onPick ? 'Watch it' : 'Why it failed'}</th></tr></thead>
+          <tbody>{rows.slice(page * PAGE, page * PAGE + PAGE).map((r) => <tr key={r.index} data-chain={r.chain}>
             <td>{r.index}</td>{sweepNames.map((n) => <td key={n}>{String(r.sweep[n])}</td>)}<td>{byId.get(r.algorithm)?.label ?? r.algorithm}</td><td>{r.scenario}</td>
             <td>{r.success ? words(r.status) : <b>{words(r.status)}</b>}{r.error ? ` (${r.error})` : ''}</td>
             {shownMetrics.slice(0, 6).map((x) => <td key={x.id}>{typeof r.metrics[x.id] === 'boolean' ? (r.metrics[x.id] ? 'yes' : 'no') : fmt(r.metrics[x.id] as number | null)}</td>)}
-            <td>{compareHref ? <a href={compareHref(r)}>{r.success || r.fail_tick === null ? 'Replay' : `Replay from ${(r.fail_tick * 0.1).toFixed(1)} s`}</a>
+            <td>{compareHref ? <a href={compareHref(r)}>{r.success || r.fail_tick === null || spec.family === 'multirobot' ? 'Replay' : `Replay from ${(r.fail_tick * 0.1).toFixed(1)} s`}</a>
               : onPick && <button type="button" className="tl-plain" onClick={() => onPick(r)}>Watch it</button>}{!r.success && diagnose && <FailureReason key={r.chain} run={r} diagnose={diagnose} />}</td></tr>)}</tbody></table></Scroll>
         {rows.length > PAGE && <div className="rs-buttons"><button type="button" className="cl-btn cl-btn--line" disabled={page === 0} onClick={() => setPage((x) => x - 1)}>Previous</button><span>Page {page + 1} of {Math.ceil(rows.length / PAGE)}</span><button type="button" className="cl-btn cl-btn--line" disabled={(page + 1) * PAGE >= rows.length} onClick={() => setPage((x) => x + 1)}>Next</button></div>}
       </div></details>
@@ -163,5 +170,5 @@ function HeatmapBlock({ summary, plan, series, sweepNames, metric }: { summary: 
   };
   return <figure className="tl-wide"><figcaption>The median of {measure(metric).toLowerCase()}{unit(metric)} for each pair of settings
     {series.length > 1 && <label className="cl-field">Method<select value={algo} onChange={(e) => setAlgo(e.target.value)}>{series.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>}</figcaption>
-    <Heatmap xs={xs} ys={ys} cell={cell} xLabel={sweepNames[0]} yLabel={sweepNames[1]} title={`${metric.label} for ${label(algo)}`} better={metric.better} /></figure>;
+    <Heatmap xs={xs} ys={ys} cell={cell} xLabel={sweepNames[0]} yLabel={sweepNames[1]} title={`${metric.label} for ${series.find((s) => s.id === algo)!.label}`} better={metric.better} /></figure>;
 }

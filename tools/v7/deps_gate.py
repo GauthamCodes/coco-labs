@@ -18,11 +18,18 @@ import sys
 NEEDED = (
     'build-and-test',
     'coco_lab in a plain venv, course',
+    'coco_lab in a plain venv, equivalence',
     'coco_lab in a plain venv, rest',
     'coco_lab in a plain venv, rounds',
+    'coco_lab in a plain venv, rush',
     'coco_lab in a plain venv (no ROS)',
     'lab_web (tools, decoder, site build)',
     'lab_web in Chromium, Firefox and WebKit (determinism, screenshots)',
+    'lab_web pages in Chromium, part 1 (one design, first visit, HUD, Learn)',
+    'lab_web pages in Chromium, part 2 (rounds, v1 links, replays, Home)',
+    'lab_web native vs Pyodide, part 1',
+    'lab_web native vs Pyodide, part 2',
+    'lab_web tools and hosted sessions (Python)',
     'Live wizard (COCO container)',
     'Paper (numbers from data, PDF builds)',
 )

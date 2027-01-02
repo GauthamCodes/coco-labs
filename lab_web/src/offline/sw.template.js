@@ -72,6 +72,10 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   const response=await get(path);if(!response.ok)throw Error('Precache refused '+path);if(await digest(response)!==manifest.assets[path])throw Error('Precache content changed: '+path);await cache.put(keyFor(manifest,path),response)}}));
  await cache.put(MANIFEST_KEY,new Response(JSON.stringify(manifest),{headers:{'Content-Type':'application/json'}}));
  await self.skipWaiting();
+ // Chrome ends the worker that this one replaces as soon as it rests. An open page that asks it for something in those few milliseconds starts it again, and nobody tells it a
+ // second time to make way: this one then waited until the old one had been idle for half a minute (with a debugger attached five). So it asks once more
+ // (2026-12-29, docs/v8.0.1/data/sw_takeover.txt: 9 of 12 runs hung when a page kept asking, none of 12 with this).
+ setTimeout(()=>{if(self.registration.waiting)self.skipWaiting()},1500);
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();await prune();await announce()})()));
 /** Answer `path` for a page of build `version`: from that build's cache, else the network if it still serves those bytes. */

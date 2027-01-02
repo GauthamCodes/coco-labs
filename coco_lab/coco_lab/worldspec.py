@@ -36,11 +36,12 @@ module is standard-library only, so it runs under Pyodide unchanged).
   for the Stack's saved map, so the two agree cell for cell (tested).
 """
 
+import copy
 import json
 from typing import Dict, List, Tuple
 
 from .maps import FREE, LabMap, OCCUPIED, UNKNOWN
-from .numerics import math
+from .numerics import deterministic, math
 
 SPEC_VERSION = 'coco.world_spec.v1'
 #: World Spec v2 (M4.2; docs/v2/adr/0007-world-spec-elevation.md): v1's fields
@@ -110,8 +111,67 @@ def _sources(d, where):
     return {k: _str(v, f'{where}.{k}') for k, v in d.items()}
 
 
+#: normalize's last answers, by the spec's exact text (``repr``: types, order
+#: and every float's bits) and the numerics in force. The Arena, its maps, its
+#: terrain and its hash each normalize the same spec; the checks of a large
+#: world took a tenth of a second each time. Every caller gets its own copy.
+_KEPT: Dict[tuple, Dict[str, object]] = {}
+_KEEP = 8
+_PLAIN = (str, int, float, bool, type(None))
+
+
+def _plain(o) -> bool:
+    """Return whether ``o`` is made of dicts with str keys, lists, tuples and scalars only."""
+    t = type(o)
+    if t is dict:
+        return all(type(k) is str and _plain(v) for k, v in o.items())
+    if t is list or t is tuple:
+        return all(_plain(v) for v in o)
+    return t in _PLAIN
+
+
 def normalize(spec: Dict[str, object]) -> Dict[str, object]:
     """Validate ``spec`` and return its canonical form (a new dict)."""
+    try:
+        key = (repr(spec), deterministic()) if _plain(spec) else None
+    except RecursionError:   # nested past Python's limit: checked as it is, never kept
+        key = None
+    if key is None:
+        return _normalize(spec)
+    kept = _KEPT.get(key)
+    if kept is None:
+        kept = _normalize(spec)
+        if len(_KEPT) >= _KEEP:
+            del _KEPT[next(iter(_KEPT))]
+        _KEPT[key] = kept
+    return _copy(kept)
+
+
+def _copy(spec):
+    """Return a deep copy of a normalized spec, built directly unless a part appears twice."""
+    seen = set()
+
+    def walk(o):
+        t = type(o)
+        if t is dict or t is list or t is tuple:
+            if id(o) in seen:
+                raise LookupError
+            seen.add(id(o))
+            if t is dict:
+                return {k: walk(v) for k, v in o.items()}
+            return [walk(v) for v in o] if t is list else tuple(walk(v) for v in o)
+        if t in _PLAIN:
+            return o
+        raise LookupError
+
+    try:
+        return walk(spec)
+    except (LookupError, RecursionError):
+        # shared parts or other types: copy.deepcopy keeps them as they are
+        return copy.deepcopy(spec)
+
+
+def _normalize(spec: Dict[str, object]) -> Dict[str, object]:
     version = spec.get('spec_version') if isinstance(spec, dict) else None
     if version == SPEC_VERSION_V3:
         from .worldspec_v3 import normalize_v3

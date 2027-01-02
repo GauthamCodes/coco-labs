@@ -24,22 +24,50 @@ const CH = 'coco.estimate.pose.v1';
 /** The model's filters (coco_lab.loc_arena) and its dead reckoning. */
 const MODEL_FILTERS = ['mcl', 'ekf'];
 
-/** The latest estimate batch of one estimator at or before `tick` (indexed: a binary search). */
-export function latestEstimate(c: DrawContext, estimator: string): FamilyBatch | null {
-  return c.session.families.latestWhere(CH, estimator, c.tick);
+/**
+ * From which tick on one of the model's filters has been running, as it was chosen; Infinity when it is switched off (v8.0.1: its last
+ * guess stayed on the picture as if it were live). Dead reckoning runs with either. A recording says nothing about it: 0.
+ */
+export function runningSince(c: DrawContext, who: string): number {
+  if (!MODEL_FILTERS.includes(who) && who !== 'odometry') return 0;
+  const f = c.session.chosenAt?.('localise.filter', c.tick);
+  if (!f) return 0;
+  return f.value === 'both' || f.value === who || (who === 'odometry' && MODEL_FILTERS.includes(f.value)) ? f.tick : Infinity;
 }
 
-/** Pose estimators to draw: the model's filters, and any recorded one in the map frame. */
-export function poseEstimators(c: DrawContext): string[] {
+/** The latest estimate batch of one estimator at or before `tick` (indexed: a binary search), as long as it runs. */
+export function latestEstimate(c: DrawContext, estimator: string): FamilyBatch | null {
+  const b = c.session.families.latestWhere(CH, estimator, c.tick);
+  return b && b.tick >= runningSince(c, estimator) ? b : null;
+}
+
+/** The particles of the filter that runs. */
+function latestParticles(c: DrawContext): FamilyBatch | null {
+  const b = c.session.families.latest('coco.localise.particles.set.v1', c.tick);
+  return b && b.tick >= runningSince(c, 'mcl') ? b : null;
+}
+
+/** What a map sends on the same channel (coco_lab.map_arena): the poses it drew from (`map:truth`, ...) and the SLAM methods' own. */
+const MAPPING = ['ekf_slam', 'fastslam', 'pose_graph'];
+const isMapping = (e: string) => e.startsWith('map:') || MAPPING.includes(e);
+
+/** Pose estimators to draw: the model's filters, and any recorded one in the map frame. Never a map's own poses (v8.0.1). */
+export function poseEstimators(c: Pick<DrawContext, 'session'>): string[] {
   const recorded = c.session.families.scalarValues(CH)
-    .filter((e) => !MODEL_FILTERS.includes(e) && e !== 'odometry' && !e.startsWith('wheel_odometry') && !e.endsWith('@odom'));
+    .filter((e) => !MODEL_FILTERS.includes(e) && !isMapping(e) && e !== 'odometry' && !e.startsWith('wheel_odometry') && !e.endsWith('@odom'));
   return [...MODEL_FILTERS, ...recorded];
 }
 
 /** Dead-reckoning estimators: the model's, and a recording's wheel odometry in the map frame. */
-export function odometryEstimators(c: DrawContext): string[] {
+export function odometryEstimators(c: Pick<DrawContext, 'session'>): string[] {
   return ['odometry', ...c.session.families.scalarValues(CH).filter((e) => e.startsWith('wheel_odometry') && !e.endsWith('@odom'))];
 }
+
+/** Whether a session holds an estimate that is drawn on the map at all: the key names no mark that never comes (v8.0.1). */
+export const holds = (c: Pick<DrawContext, 'session'>, who: 'estimate' | 'odometry') => {
+  const seen = c.session.families.scalarValues(CH);
+  return (who === 'estimate' ? poseEstimators(c) : odometryEstimators(c)).some((e) => seen.includes(e));
+};
 
 function estimatorName(who: string): string {
   if (who === 'odometry') return 'dead reckoning';
@@ -49,7 +77,7 @@ function estimatorName(who: string): string {
 
 function drawLocalise(c: DrawContext) {
   const L = c.layers;
-  const ps = c.session.families.latest('coco.localise.particles.set.v1', c.tick);
+  const ps = latestParticles(c);
   if (ps) {
     const x = ps.columns.x as Num; const y = ps.columns.y as Num; const w = ps.columns.weight as Num;
     const n = x.length;
@@ -95,7 +123,7 @@ function hoverLocalise(c: DrawContext, x: number, y: number): string | null {
         + (!dead.includes(who) ? ` · σx ${sd('cov_xx').toFixed(2)} σy ${sd('cov_yy').toFixed(2)} m` : '');
     }
   }
-  const ps = c.session.families.latest('coco.localise.particles.set.v1', c.tick);
+  const ps = latestParticles(c);
   if (ps && c.on('particles')) {
     const px = ps.columns.x as Num; const py = ps.columns.y as Num; const w = ps.columns.weight as Num;
     let best = -1; let bd = 0.12;

@@ -1,6 +1,6 @@
 // Copyright 2026 Gautham Anil
 // SPDX-License-Identifier: Apache-2.0
-import { roomNear } from '../game/activities';
+import { clearAt, roomNear } from '../game/activities';
 import { registerRunSaver } from '../offline/updates';
 import { BROKEN_LINK, why } from '../design/Lost';
 import { urlFieldError } from '../links/bounds.mjs';
@@ -62,6 +62,7 @@ import { LensLayers } from './render/lensLayers';
 import { sha256Hex } from '../bundle/sha256';
 import { useGaps } from '../learn/gaps';
 import { cfgFromParams } from '../learn/links';
+import { isPlayPlanner } from '../game/planners';
 import { startLensStress } from './stress';
 
 declare global {
@@ -100,6 +101,8 @@ export function useArenaScene() {
   // M3.3: the model side of a Case File comparison starts from the recording's own goal or kidnap target
   const urlGoal = parseXY(params.get('goal'), 2);
   const urlKidnap = parseXY(params.get('kidnap'), 3);
+  // v8.0.1: and with the recording's own planner (a Lab 1 drive): sent as a planner input before its goal; without it the model plans with A*
+  const urlPlanner = isPlayPlanner(params.get('planner')) ? params.get('planner') : null;
   // a Learn mission's beat (M2.8): its settings, sent once the live model is up, in place of the lens's defaults
   const cfgLines = cfgFromParams(params);
   const allLayers = params.get('layers') === 'all';
@@ -128,6 +131,8 @@ export function useArenaScene() {
   lensRef.current = lens;
   const [planner, setPlanner] = useState('astar');
   const [runCard, setRunCard] = useState<PlanInfo | null>(null);
+  const [nowhere, setNowhere] = useState(false);   // COCO was let go where its body has no room
+  const [asked, setAsked] = useState<number | null>(0);   // how far the goal lies from the place one asked for; null: no room anywhere near it
   const [share, setShare] = useState<string | null>(null);
   const [replay, setReplay] = useState<{ run: SharedRun | null; status: string }>({ run: null, status: '' });
   const [converted, setConverted] = useState<ConvertedRun | null>(null);
@@ -139,6 +144,9 @@ export function useArenaScene() {
   lensOnRef.current = lensOn;
   const client = useRef<ArenaClient | null>(null);
   const modeRef = useRef<Mode>(mode);
+  /** v8.0.1: the hover says what the key says (InspectPage): a person in a Gazebo recording has no body */
+  const stackRef = useRef(false);
+  stackRef.current = mode === 'recording' && converted?.evidence === 'STACK';
   const live = useRef<ArenaSession | null>(null);
   const attract = useRef<{ rec: Recording; session: ArenaSession; player: AttractPlayer } | null>(null);
   const queue = useRef<Omit<InputRow, 'tick'>[]>([]);
@@ -225,7 +233,10 @@ export function useArenaScene() {
   // a config for a pack not loaded yet waits for it: the model refuses a subsystem it has not got (M2.6)
   const readyPacks = useRef<Set<string>>(new Set(['core']));
   const waitingConfigs = useRef<string[]>([]);
+  /** every setting the model was told last, so that a tab that is opened again shows it (v8.0.1) */
+  const told = useRef<Record<string, string>>({ ...cfgInitial });
   const sendConfig = useCallback((choice: string) => {
+    told.current[choice.slice(0, choice.indexOf('='))] = choice.slice(choice.indexOf('=') + 1);
     takeOver();
     const pack = packForConfig(choice);
     if (!readyPacks.current.has(pack)) {
@@ -243,6 +254,7 @@ export function useArenaScene() {
   const goal = useCallback((px: number, py: number) => {
     if (!Number.isFinite(px) || !Number.isFinite(py) || latchedRef.current) return;   // STOP is latched: R releases it (M4.5)
     const w = client.current?.world, place = w && occupancy.current ? roomNear(w, occupancy.current, px, py) : [px, py] as const;   // where COCO fits
+    setAsked(place ? Math.hypot(place[0] - px, place[1] - py) : null); setNowhere(false);
     if (!place) return;
     const [x, y] = place;
     takeOver();
@@ -402,7 +414,7 @@ export function useArenaScene() {
             perf.mark('recording_ready', wallMs());
             // the recorded scans, onto every tick already loaded; then the LiDAR layer shows them
             void caseScans?.then((msgs) => {
-              if (attachScans(rec, s, msgs)) {
+              if (attachScans(rec, s, msgs)) { shownTick = -1;   // paused (?tick=N), the shown tick would not change: draw its scan now
                 rr?.setLidar(rec.world.lidar);
                 setLayers((l) => ({ ...l, lidar: true }));
               }
@@ -531,8 +543,11 @@ export function useArenaScene() {
         if (t.arrived && modeRef.current === 'live') {
           const p = [...(live.current?.history ?? [])].reverse().find((h) => h.plans.length)?.plans.at(-1) ?? null;
           setRunCard(p);
-          setLayers((l) => ({ ...l, heatmap: true }));
+          if (lensRef.current === 'plan') setLayers((l) => ({ ...l, heatmap: true }));   // (the squares of the search belong to its own tab: elsewhere the key does not name them)
         }
+        // the ring stands where COCO is going, also when nobody chose the place: a bay, the way home, the end of a path it was given
+        const to = t.plans.at(-1)?.goal ?? (t.path ? [t.path.at(-2)!, t.path.at(-1)!] as [number, number] : null);
+        if (to && ['live', 'replay'].includes(modeRef.current)) r.current?.setGoal(to);
         if (modeRef.current === 'replay' && replayRun && t.tick >= replayRun.ticks) {
           live.current!.playing = false;
           setReplay({ run: replayRun, status: t.chain === replayRun.chain
@@ -581,9 +596,12 @@ export function useArenaScene() {
         kidnapping = false;
         down = null;
         const [x, y] = rr.toWorld(e.clientX, e.clientY);
-        const t = lastTick.current;
+        const t = lastTick.current, w = client.current?.world;
         const th = (t?.truth ?? t?.pose ?? [0, 0, 0])[2];
-        queue.current.push({ kind: 'kidnap', x, y, theta: th, has_theta: true });
+        // (the model refuses a place against a wall; Compare asks the same before it sends it there)
+        const room = !w || !occupancy.current || clearAt(w, occupancy.current, x, y, .15);
+        setNowhere(!room);
+        if (room) queue.current.push({ kind: 'kidnap', x, y, theta: th, has_theta: true });
         return;
       }
       kidnapping = false;
@@ -616,7 +634,7 @@ export function useArenaScene() {
         }
       } else if (s && worldRef.current && ll.current) {
         text = HOVERS[lensRef.current]?.({ layers: ll.current, session: s, tick: s.shownTick?.tick ?? 0, world: worldRef.current,
-          on: (id) => lensOnRef.current[id] ?? false }, x, y) ?? null;
+          on: (id) => lensOnRef.current[id] ?? false, stack: stackRef.current }, x, y) ?? null;
       }
       const b = cv.getBoundingClientRect();
       setHover(text ? { text, x: e.clientX - b.left + 12, y: e.clientY - b.top + 12 } : null);
@@ -749,7 +767,7 @@ export function useArenaScene() {
     if (lens !== 'localise' || locOn.current || !packs.has('localise') || mode === 'replay' || mode === 'recording') return;
     locOn.current = true;
     sendConfig('arena.range_sigma=0.02');
-    sendConfig('localise.filter=both');
+    if (told.current['localise.filter'] === undefined) sendConfig('localise.filter=both');   // (not when another tab has switched it off: a false belief would be put right at once)
   }, [lens, packs, mode, sendConfig]);
   // the Map lens starts an occupancy grid from known poses (Lab 3's first lesson), once (M2.4)
   useEffect(() => {
@@ -775,6 +793,7 @@ export function useArenaScene() {
   useEffect(() => {
     if ((!urlGoal && !urlKidnap) || urlInputsSent.current || !liveReady || mode === 'replay' || mode === 'recording') return;
     urlInputsSent.current = true;
+    if (urlPlanner) { setPlanner(urlPlanner); queue.current.push({ kind: 'planner', choice: urlPlanner }); }
     if (urlKidnap) queue.current.push({ kind: 'kidnap', x: urlKidnap[0], y: urlKidnap[1], theta: urlKidnap[2], has_theta: true });
     if (urlGoal) goal(urlGoal[0], urlGoal[1]);
   }, [liveReady, mode, goal]); // eslint-disable-line react-hooks/exhaustive-deps -- the URL's, fixed
@@ -832,8 +851,8 @@ export function useArenaScene() {
   const showLive = mode !== 'recording';
 
   return {
-    params, showPerf, recId, caseId, runParam, gaps, cfgInitial, canvas, world, liveReady, mode, session, error, no3d, inspect, setInspect, picked,
-    layers, setLayers, lens, setLens, level, lensOn, setLensOn, hover, planner, runCard, share, replay, converted, r, client, queue, log, occupancy, lastTick,
+    params, showPerf, recId, caseId, runParam, gaps, told: told.current, canvas, world, liveReady, mode, session, error, no3d, inspect, setInspect, picked,
+    layers, setLayers, lens, setLens, level, lensOn, setLensOn, hover, planner, runCard, asked, nowhere, share, replay, converted, r, client, queue, log, occupancy, lastTick,
     qualityNote, coarse, camera, latched, setLatched, latchedRef, bindings, takeOver, sendConfig, toggle, choosePlanner, chooseCamera, makeShare,
     tick, lensesAvailable, plan, res, evidence, note, stats, showLive, goal,
   };
