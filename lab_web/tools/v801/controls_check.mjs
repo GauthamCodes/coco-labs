@@ -143,6 +143,17 @@ const lies = (p, page, under) => p.evaluate(([PARTS, page, under, MAP]) => {
   const shut = document.querySelector('.dr-plan header button'); if (shut) { const r = shut.getBoundingClientRect(); for (const x of [.1, .5, .9]) if (document.elementFromPoint(r.left + x * r.width, r.top + r.height / 2) !== shut) bad.push('something lies over Close'); }
   return bad;
 }, [PARTS, page, under, MAP]);
+/** Until the picture belongs to the window's new size and COCO stands still in it: a computer without a graphics chip draws one or two a second, and the camera follows picture by picture. */
+const settled = async (p, w, h) => {
+  let was = null;
+  for (const end = Date.now() + 20000; Date.now() < end; await wait(p, 100)) {
+    const now = await p.evaluate(([w, h]) => { const g = window.__cocoGame, r = g?.tick && g.renderer; if (!r) return 'no drive'; const c = r.robotScreenRect(); return c && Math.abs(r.cam.camera.aspect - w / h) < .03 ? [r.clock, c.left, c.top, c.right, c.bottom] : null; }, [w, h]);
+    if (now === 'no drive') return;
+    if (now && was && now[0] - was[0] < .12) continue;   // (no new picture yet)
+    if (now && was && now.slice(1).every((v, i) => Math.abs(v - was[i + 1]) < 1.5)) return;
+    was = now;
+  }
+};
 const TOUCH = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, LEFT = ['map', 'scale', 'dial', 'words', 'stick', 'hint'], ALL = Object.keys(PARTS).filter((n) => n !== 'STOP');
 if (only !== 'drive') for (const [kind, o, sizes] of [
   ['computer', {}, [[1920, 1080], [1440, 900], [1366, 620], [1280, 560], [1024, 500], [900, 700], [700, 900], [500, 800], [400, 700]]],
@@ -156,7 +167,7 @@ if (only !== 'drive') for (const [kind, o, sizes] of [
     if (holds) await p.route(/\.wasm(\?|$)/, () => {});   // (the model never comes: what stands there while it loads stays)
     await p.goto(site + query); return p;
   };
-  const measure = async (p, state, open = '', under = []) => { for (const [w, h] of sizes) { await p.setViewportSize({ width: w, height: h }); await wait(p, 250); for (const x of await lies(p, open, under)) bad.push(`${w} x ${h}, ${state}: ${x}`); await picture(p, `${kind}-${w}x${h}-${state}`); } await p.setViewportSize({ width, height }); };
+  const measure = async (p, state, open = '', under = []) => { for (const [w, h] of sizes) { await p.setViewportSize({ width: w, height: h }); await wait(p, 200); if (!open && state !== 'map') await settled(p, w, h); for (const x of await lies(p, open, under)) bad.push(`${w} x ${h}, ${state}: ${x}`); await picture(p, `${kind}-${w}x${h}-${state}`); } await p.setViewportSize({ width, height }); };
   const press = (p, q) => (o.hasTouch ? p.locator(q).tap() : p.locator(q).click());
   let p = await page(DEPOT, true); await p.locator('.dr-get').waitFor(); await measure(p, 'loading'); await p.context().close();
   p = await page(DEPOT); await begin(p); await p.evaluate(() => window.__cocoGame.session.send([{ kind: 'kidnap', x: 23, y: 6, theta: 0, has_theta: true }])); await run(p, 300); await measure(p, 'free');
