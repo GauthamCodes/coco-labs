@@ -33,7 +33,7 @@ export const TASKS: Readonly<Record<string, Task>> = {
     </>,
     tests: { success_all: TRIP, ratio_max: 'No path is longer than it has to be', sum_ratio_max: 'It checks at most 70% of the squares that it checks with a guess of 0' },
     hints: ['dx and dy are how many squares it is to the goal, across and up. How would you walk there if nothing stood in the way?', 'Go diagonally as long as you can. That is min(dx, dy) steps. The rest goes straight.', <>All together: <code>max(dx, dy) + (math.sqrt(2) - 1) * min(dx, dy)</code>. It is called the octile distance.</>],
-    ros2: <p>A file like this one also runs in ROS 2, as Nav2’s planner. We tried it with A* in Gazebo: it found a path for <Shown by="r2-export-60">60 of 60 goals</Shown>, and COCO then reached 4 of the 5 that we let it drive to.</p>,
+    ros2: <p>A file like this one also runs in ROS 2, as Nav2’s planner. We tried it with A* in Gazebo, on 20 routes. Six of them begin or end on the Depot’s raised floor, which ROS 2’s flat map leaves out. On <Shown by="r2-export-60">the other 14</Shown> it found a path. COCO drove three of those, and reached the goal each time.</p>,
   },
   'implement-dijkstra': {
     exercise: 'm1-dijkstra', family: 'planning', drawing: 'floor',
@@ -57,7 +57,7 @@ export const TASKS: Readonly<Record<string, Task>> = {
     hints: ['A straight line hits something on most trips. You need a real search.', 'Any search over the squares will do. Keep out of every square that costs 253 or more.', <>The planner from “Dijkstra’s algorithm” in this chapter works here too. Paste it in, and then change one thing at a time.</>],
     ros2: <>
       <p>Is your planner good? Then put it <a href={`${import.meta.env.BASE_URL}?view=workbench&tab=leaderboard`}>on the leaderboard</a>. A program checks every entry on trips that nobody has seen.</p>
-      <p>A short path is not everything, though. The first entry there finds shorter paths than A*. In Gazebo, COCO followed <Shown by="theta-stack">none of the five</Shown> we tried to the end: many of them led right past something, and that is probably why.</p>
+      <p>A short path is not everything, though. The first entry there finds shorter paths than A*. In Gazebo we let COCO <Shown by="theta-stack">drive five routes with it, and it finished none</Shown>. Two of those routes begin or end on a floor that ROS 2’s map leaves out. On the other three its paths led right past something, and that is probably why.</p>
     </>,
   },
   'write-inflation': {
@@ -112,7 +112,7 @@ export const TASKS: Readonly<Record<string, Task>> = {
     tests: { resample: 'As many guesses as before, each about as often as its weight says' },
     hints: [<>Lay the weights end to end: the first guess owns the piece from 0 to <code>weights[0]</code>, the second the piece after that, and so on.</>, <>With <code>n = len(particles)</code>, begin at <code>r = rng.random() / n</code>. The next places are <code>r + 1/n</code>, <code>r + 2/n</code> and so on.</>,
       <>Keep adding weights up while the sum is still smaller than your place: <code>while u &gt; c and i &lt; n - 1: i += 1; c += weights[i]</code>. Then copy <code>particles[i]</code>.</>],
-    ros2: <p>AMCL does this after some of its scans. Our own filter, whose file you can open in Research, has also run in Gazebo in AMCL’s place. On 20 drives, both came through on the same 15. The other <Shown by="r3-loc-gap">five went wrong with either</Shown>.</p>,
+    ros2: <p>AMCL does this after some of its scans. Our own filter, whose file you can open in Research, has also run in Gazebo in AMCL’s place. We tried both on 20 drives. Five of them begin or end on a floor that ROS 2’s map leaves out. On <Shown by="r3-loc-gap">the other 15</Shown> COCO reached the goal with either.</p>,
   },
   'log-odds': {
     exercise: 'm6-logodds', family: 'planning', drawing: 'sure',
@@ -134,6 +134,6 @@ export const TASKS: Readonly<Record<string, Task>> = {
     </>,
     tests: { success_all: 'It works here', exports: 'It becomes a ROS 2 package' },
     hints: ['A* passes just as it is.', 'A file that fails here will fail in ROS 2 as well. So make it work here first.', 'In the package there is a README. It says how to build it with colcon and how to start it with Nav2.'],
-    ros2: <p>We let A* run like that in Gazebo. It found a path for <Shown by="r2-export-60">60 of 60 goals</Shown>, and COCO reached 4 of the 5 that we let it drive to. In all our tests, ROS 2 <Shown by="r3-planning-gap">never found a path</Shown> that the browser had missed.</p>,
+    ros2: <p>We let A* run like that in Gazebo, on 20 routes. Six of them begin or end on the Depot’s raised floor, which ROS 2’s flat map leaves out. On <Shown by="r2-export-60">the other 14</Shown> it found a path. COCO drove three of those, and reached the goal each time. In a later test the same program found a path on <Shown by="r3-planning-gap">all 62 routes</Shown> that the map has, here and in ROS 2.</p>,
   },
 };

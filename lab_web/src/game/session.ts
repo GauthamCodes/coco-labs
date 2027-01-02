@@ -22,7 +22,7 @@
  * all gaps exceeded 100 ms). So a tick is now sent `lead` ms before it is due
  * (the 90th percentile of recent send-to-arrival times, plus 5 ms) and, if it
  * arrives early, handed on at its due time. A tick an input starts is still
- * sent and shown at once (the schedule restarts from it), so a person's input
+ * sent and shown at once (the schedule restarted from it until v8.0.1, D2 below), so a person's input
  * waits no longer than before. Presentation only: the model's inputs, ticks and
  * hashes are what they were.
  *
@@ -33,6 +33,14 @@
  * later. Now the tick after an amendment is sent as soon as the one in flight arrives (it carries
  * any input the worker still holds), and an input with nothing in flight is sent at once, not at
  * the next 10 ms pump. Pacing only, as above.
+ *
+ * v8.0.1 (D2): an input may bring a tick forward by one period at most, and the time it gained
+ * is given back. Before, every stick change of 0.02 or more started a tick at once and the next
+ * was then due 0.1 s after it, so a person who kept steering ran the whole world up to four
+ * times too fast. Now the schedule always goes on 0.1 s after the last due time (unless the
+ * model fell behind), and an input starts a tick at once only from 0.1 s before its scheduled
+ * one; otherwise it waits for it. STOP always passes. A first press, with nothing scheduled
+ * close, still acts at once.
  */
 
 import { SPECS } from './files';
@@ -99,6 +107,8 @@ export class GameSession {
   private immediate = false;
   /** G2.9: an input was amended into the tick in flight: send the next tick as soon as it arrives */
   private kick = false;
+  /** D2: a STOP is waiting to go: it is sent at once, whatever the schedule */
+  private stopNow = false;
   /** the last send-to-arrival times (ms), for the lead */
   private latencies: number[] = [];
   /** a tick that arrived before it was due, and its timer */
@@ -161,15 +171,16 @@ export class GameSession {
 
   /**
    * Step when the next tick is due within `lead` ms (0.1 s of wall time per tick), or at
-   * once when an input waits.
+   * once when an input waits and its tick is due within one period (D2), or for a STOP.
    */
   private pump() {
     const now = performance.now();
     this.last = now;
     if (this.paused || (this.waits && this.ticks > 0 && !this.queue.length)) return;
     if (this.inFlight || this.held && !this.queue.length) return;
-    if (this.queue.length || this.kick) {
+    if ((this.queue.length || this.kick) && (this.stopNow || now >= this.due - STEP_MS)) {
       this.flush();
+      if (this.inFlight) return;   // (showing the held tick may already have sent the next)
       this.sendStep(now, true);
     } else if (now >= this.due - this.lead()) {
       this.sendStep(now, false);
@@ -179,6 +190,7 @@ export class GameSession {
   private sendStep(now: number, immediate: boolean) {
     this.inFlight = true;
     this.kick = false;
+    this.stopNow = false;
     this.immediate = immediate;
     this.sentAt = now;
     this.client.step(this.queue.splice(0), this.unseen || 1);
@@ -220,9 +232,9 @@ export class GameSession {
   private present(t: GameTick, ranges: Float32Array, now: number) {
     this.lastTick = t;
     this.ticks += 1;
-    // the next tick is due 0.1 s after this one was; after an input's tick, or when the model
-    // fell behind (slow motion), 0.1 s after now
-    this.due = this.immediate || now > this.due + STEP_MS ? now + STEP_MS : this.due + STEP_MS;
+    // the next tick is due 0.1 s after this one was, also after an input's tick (D2: the time an
+    // input gained is given back); when the model fell behind (slow motion), 0.1 s after now
+    this.due = now > this.due + STEP_MS ? now + STEP_MS : this.due + STEP_MS;
     this.immediate = false;
     this.ev.onTick(t, ranges);
     this.presentHook?.(t, now);
@@ -239,6 +251,7 @@ export class GameSession {
     if (!rows.length) return;
     if (rows.some((r) => r.kind !== 'stop')) this.waits = false;   // (STOP is no start)
     if (this.unseen > 0) { this.early.push(...rows); return; }
+    if (rows.some((r) => r.kind === 'stop')) this.stopNow = true;
     if (this.inFlight) { this.client.amend(rows); this.kick = true; }
     else { this.queue.push(...rows); this.pump(); }
   }

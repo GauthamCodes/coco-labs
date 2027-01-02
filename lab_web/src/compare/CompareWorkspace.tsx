@@ -11,7 +11,7 @@ import { Scale } from '../design/Scale';
 import { Swatch, type Shape } from '../design/Swatch';
 import { fidelityText } from '../workbench/Fidelity';
 import { experimentLink } from '../workbench/links';
-import { META } from '../workbench/spec';
+import { canMiss, META, STOPS } from '../workbench/spec';
 import { experimentFromCompare, WORLD_NAME, type CompareFamily, type Source } from './experiment_mode';
 import { closeUp, floorPixels, PlanPane, wholeFloor, type CostLayer, type Shown, type View } from './pane';
 import { KEYS, METHODS, useCompare, type CompareModel } from './useCompare';
@@ -35,7 +35,8 @@ const ENDED: Record<string, string> = {
   succeeded: 'It arrived', invalid_path: 'There was no path to follow', no_valid_control: 'It saw no safe move', failed_to_make_progress: 'It got stuck', timeout: 'It ran out of time', stopped: 'It was stopped', window_incomplete: 'It was still driving', running: 'It was still driving',
   localized: 'Right to half a metre', localised: 'Right to half a metre', not_localized: 'Wrong about where it is', not_localised: 'Wrong about where it is',
 };
-export const ended = (status: string) => ENDED[status] ?? status.replace(/_/g, ' ');
+/** `name`: the method; some can miss a way that is there. */
+export const ended = (status: string, name = '') => (status === 'no_path' && canMiss(name) ? 'It found none, but it can miss one' : ENDED[status] ?? status.replace(/_/g, ' '));
 const LAYERS: readonly (readonly [CostLayer, string])[] = [['combined', 'All together'], ['static', 'The walls'], ['inflation', 'The floor near them'], ['obstacle', 'What its laser sees']];
 const NTH = ['First', 'Second', 'Third', 'Fourth'];
 const N = (n: number) => n.toLocaleString('en');
@@ -81,7 +82,7 @@ function Pane({ m, k, layer, alone, view, onUnder }: { m: CompareModel; k: numbe
     pane.current.draw(shown);
   }, [data, cursor, layer, alone, view, m.goal, m.route, family, size]);
   const off = frame ? Math.hypot(frame.pose[0] - frame.truth[0], frame.pose[1] - frame.truth[1]) : null;
-  const [count, says, then] = family === 'global' ? [N(store?.expansions ?? 0), 'squares checked', over && side ? (side.status === 'found' ? `${num(metres(side), 1)} metres` : ended(side.status)) : '']
+  const [count, says, then] = family === 'global' ? [N(store?.expansions ?? 0), 'squares checked', over && side ? (side.status === 'found' ? `${num(metres(side), 1)} metres` : ended(side.status, side.planner)) : '']
     : family === 'control' ? [num(frame?.summary.path_length_m ?? (side && metres(side)), 1), 'metres driven', over && side ? ended(side.status) : ''] : [num(off, 2), 'metres wrong', over && side ? ended(side.status) : ''];
   const under = (e: { clientX: number; clientY: number }) => pane.current?.under(e.clientX, e.clientY) ?? null;
   return <section aria-label={`${NTH[k]}: ${named(names[k])}`} data-testid={`compare-pane-${k}`} data-method={names[k]}>
@@ -99,15 +100,15 @@ function Numbers({ m }: { m: CompareModel }) {
     ...(m.family === 'localise' ? [['wrong', 'Wrong at the end', (s: CompareSide) => num(s.summary.pose_error_m, 2, ' m')]] as [string, string, (s: CompareSide) => string][] : []),
     ['length', m.family === 'global' ? 'Length of its path' : 'Driven', (s) => num(metres(s), 2, ' m')],
     ...(m.family === 'global' ? [['cost', 'Cost of its path', (s: CompareSide) => (s.summary.path_cost == null ? '–' : num(Number(s.summary.path_cost), 2))]] as [string, string, (s: CompareSide) => string][] : []),
-    ['clearance', 'Nearest to a wall', (s) => num(s.summary.minimum_clearance_m, 2, ' m')],
+    ['clearance', 'Least room beside COCO’s body', (s) => num(s.summary.minimum_clearance_m, 2, ' m')],
     ['ms', 'Time on this device', (s) => num(s.summary.compute_ms, 1, ' ms')],
-    ['status', 'How it ended', (s) => ended(s.status)],
+    ['status', 'How it ended', (s) => ended(s.status, s.planner)],
   ];
   return <section className="rs-group" aria-labelledby="cmp-numbers"><h2 id="cmp-numbers">The numbers</h2>
     <div className="rs-scroll" role="region" aria-label="The table of numbers" tabIndex={0}><table className="rs-table cmp-table" data-testid="compare-numbers">
       <thead><tr><td />{m.names.map((n, k) => <th key={k} scope="col">{named(n)}</th>)}</tr></thead>
       <tbody>{rows.map(([id, name, of]) => <tr key={id}><th scope="row">{name}</th>{m.names.map((_, k) => <td key={k} data-testid={`compare-${id}-${k}`} data-status={id === 'status' ? side(k)?.status : undefined}>{side(k) ? of(side(k)!) : '…'}</td>)}</tr>)}</tbody>
-    </table></div></section>;
+    </table></div>{m.family !== 'global' && <p className="rs-note">{STOPS}</p>}</section>;
 }
 
 /** Where from and where to. */

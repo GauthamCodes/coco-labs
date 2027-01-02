@@ -41,12 +41,14 @@ a different algorithm is a different chain by design. Wall time (``compute_ms``,
 per-call times) never enters a chain.
 """
 
+from contextlib import nullcontext
 from time import perf_counter
 from typing import Dict, List, Optional
 import weakref
 
 from . import api, loc_arena, move_arena
 from .numerics import math
+from .sketch import wrap
 
 #: steps a call may count with ``ctx.step()`` (0: unlimited); per family
 BUDGETS = {'planner': 20_000_000, 'controller': 200_000, 'localiser': 2_000_000}
@@ -76,10 +78,11 @@ def source(sha: str) -> str:
 
 def load(sha: str):
     """Load a registered file afresh (module-level state never crosses runs)."""
+    from .user_code import load as load_file, restore_classes
     if sha.startswith('builtin:'):
         from . import api_builtins
+        restore_classes()
         return api_builtins.algorithm(sha.partition(':')[2])
-    from .user_code import load as load_file
     return load_file(source(sha))
 
 
@@ -92,6 +95,8 @@ class Report:
         """Empty."""
         self.problems: List[Dict] = []
         self.n_problems = 0
+        #: the latest one, however many there are: only it can have ended the run
+        self.last_problem: Optional[Dict] = None
         self.clamped = 0
         self.clamp_examples: List[str] = []
         self.calls = 0
@@ -101,12 +106,16 @@ class Report:
         self.dropped_events = 0
         self.error: Optional[Dict] = None
         self.console = ''
+        self.renewed: List[str] = []
+        #: what a reader may need to know about a number, or about one that is missing
+        self.notes: List[str] = []
 
     def problem(self, message: str, tick: Optional[int] = None) -> None:
         """Record a contract problem."""
         self.n_problems += 1
+        self.last_problem = {'message': message, 'tick': tick}
         if len(self.problems) < MAX_PROBLEMS:
-            self.problems.append({'message': message, 'tick': tick})
+            self.problems.append(self.last_problem)
 
     def clamp(self, message: str) -> None:
         """Record an output the runner clamped."""
@@ -124,11 +133,12 @@ class Report:
     def to_dict(self) -> Dict:
         """Return the report as plain data."""
         return {'problems': self.problems, 'n_problems': self.n_problems,
+                'last_problem': self.last_problem,
                 'clamped': self.clamped, 'clamp_examples': self.clamp_examples,
                 'calls': self.calls, 'call_ms_max': self.call_ms_max,
                 'call_ms_total': self.call_ms_total, 'max_call_index': self.max_call_index,
                 'dropped_events': self.dropped_events, 'error': self.error,
-                'console': self.console}
+                'console': self.console, 'notes': self.notes}
 
 
 #: called with each call's wall time (ms) after every call of user code: the browser's
@@ -143,9 +153,20 @@ class FatalUserError(Exception):
     """User code broke the contract or raised: the run ends with status ``error``."""
 
 
+def _renew(alg, report: Report, ctx: api.Context) -> None:
+    """Give ``ctx`` anew, and tell the reader once that only ``ctx.memory`` stays."""
+    for name in ctx._renew():
+        console = getattr(alg, 'console', None)
+        if console is not None and name not in report.renewed:
+            report.renewed.append(name)
+            console.write(f'(COCO Lab: ctx.{name} is given anew at every call, and your code '
+                          'changed it. What you want to keep belongs in ctx.memory.)\n')
+
+
 def _call(alg, report: Report, ctx: api.Context, *args):
     """Call ``alg`` once, timing it; user exceptions become FatalUserError (with the report)."""
     from .user_code import describe_error
+    _renew(alg, report, ctx)
     ctx.events = []
     ctx.steps = 0
     t0 = perf_counter()
@@ -167,6 +188,22 @@ def _call(alg, report: Report, ctx: api.Context, *args):
     if ON_CALL is not None:
         ON_CALL(ms)
     return out
+
+
+def _read(alg, report: Report, take, *args):
+    """
+    Return ``take(*args)``, which reads an answer of ``alg``.
+
+    That can run code of the file's too (a property, an ``__iter__``): it is the file's time, and
+    what it raises is the file's error.
+    """
+    from .user_code import describe_error
+    try:
+        with getattr(alg, 'running', nullcontext)():
+            return take(*args)
+    except Exception as e:  # as in _call()
+        report.error = describe_error(e, getattr(alg, 'filename', 'algorithm.py'))
+        raise FatalUserError(f'{type(e).__name__}: {e}') from None
 
 
 def _finish_report(alg, report: Report) -> Dict:
@@ -194,9 +231,13 @@ def _plain(v, depth=0):
 
 
 # -- ROS-shaped inputs from the model -------------------------------------------------------------
+#
+# Every call of an algorithm gets objects of its own from these functions (test_user_inputs.py):
+# what a file writes to its costmap, its scan or its path reaches no other call and no other run.
+# Only a map's numbers are kept between calls, in a tuple, which nobody can change.
 
-_COSTMAPS: Dict = {}
-_GRIDS: Dict = {}
+_COSTS: Dict = {}
+_CELLS: Dict = {}
 
 
 def robot_of(spec: Dict) -> api.Robot:
@@ -205,48 +246,44 @@ def robot_of(spec: Dict) -> api.Robot:
 
 
 def costmap_of(lab_map, layers) -> api.Costmap:
-    """Return ``layers.combined`` as a nav2_msgs/Costmap (rows from the origin up; immutable)."""
-    key = id(layers)
-    hit = _COSTMAPS.get(key)
-    if hit is not None and hit[0] is layers:
-        return hit[1]
+    """Return ``layers.combined`` as a nav2_msgs/Costmap of its own (rows from the origin up)."""
     w, h = lab_map.width, lab_map.height
-    comb = layers.combined
-    data = []
-    for my in range(h):
-        row = h - 1 - my
-        data.extend(comb[row * w:(row + 1) * w])
+    key = id(layers)
+    hit = _COSTS.get(key)
+    if hit is None or hit[0] is not layers:
+        comb = layers.combined
+        data = []
+        for my in range(h):
+            row = h - 1 - my
+            data.extend(comb[row * w:(row + 1) * w])
+        if len(_COSTS) > 8:
+            _COSTS.clear()
+        hit = _COSTS[key] = (layers, tuple(int(v) for v in data))
     md = api.CostmapMetaData(resolution=lab_map.resolution, size_x=w, size_y=h,
                              origin=api.Pose.from_2d(lab_map.origin[0], lab_map.origin[1]))
-    cm = api.Costmap(api.Header(frame_id='map'), md, tuple(int(v) for v in data))
-    if len(_COSTMAPS) > 8:
-        _COSTMAPS.clear()
-    _COSTMAPS[key] = (layers, cm)
-    return cm
+    return api.Costmap(api.Header(frame_id='map'), md, hit[1])
 
 
 def occupancy_of(lab_map) -> api.OccupancyGrid:
-    """Return the world's map as a nav_msgs/OccupancyGrid (0 free, 100 occupied, -1 unknown)."""
+    """Return the world's map as a nav_msgs/OccupancyGrid of its own (0 free, 100 occupied, -1)."""
     from .maps import FREE, OCCUPIED
-    key = id(lab_map)
-    hit = _GRIDS.get(key)
-    if hit is not None and hit[0] is lab_map:
-        return hit[1]
     w, h = lab_map.width, lab_map.height
-    occ = lab_map.occupancy
-    data = []
-    for my in range(h):
-        row = h - 1 - my
-        data.extend(api.GRID_FREE if v == FREE else
-                    api.GRID_OCCUPIED if v == OCCUPIED else api.GRID_UNKNOWN
-                    for v in occ[row * w:(row + 1) * w])
+    key = id(lab_map)
+    hit = _CELLS.get(key)
+    if hit is None or hit[0] is not lab_map:
+        occ = lab_map.occupancy
+        data = []
+        for my in range(h):
+            row = h - 1 - my
+            data.extend(api.GRID_FREE if v == FREE else
+                        api.GRID_OCCUPIED if v == OCCUPIED else api.GRID_UNKNOWN
+                        for v in occ[row * w:(row + 1) * w])
+        if len(_CELLS) > 8:
+            _CELLS.clear()
+        hit = _CELLS[key] = (lab_map, tuple(data))
     info = api.MapMetaData(resolution=lab_map.resolution, width=w, height=h,
                            origin=api.Pose.from_2d(lab_map.origin[0], lab_map.origin[1]))
-    g = api.OccupancyGrid(api.Header(frame_id='map'), info, tuple(data))
-    if len(_GRIDS) > 8:
-        _GRIDS.clear()
-    _GRIDS[key] = (lab_map, g)
-    return g
+    return api.OccupancyGrid(api.Header(frame_id='map'), info, hit[1])
 
 
 def laser_scan_of(arena) -> api.LaserScan:
@@ -259,12 +296,25 @@ def laser_scan_of(arena) -> api.LaserScan:
                          li.range_max, tuple(arena.ranges))
 
 
-def odometry_of(arena) -> api.Odometry:
-    """Return the Arena's wheel odometry as a nav_msgs/Odometry (odom frame)."""
+def odometry_of(arena, before) -> api.Odometry:
+    """
+    Return the Arena's wheel odometry as a nav_msgs/Odometry (odom frame).
+
+    ``before``: ``(odom, time)`` at the last call. The speed is what the wheels measured since
+    then, with the same error as the place, as ROS 2's diff_drive_controller works out both. Until
+    v8.0.1 it was COCO's true speed, and adding it up gave a position that hardly drifted.
+    """
     x, y, th = arena.odom
+    (x0, y0, th0), t0 = before
+    dt = arena.t_world - t0
+    v = w = 0.0
+    if dt > 0.0:
+        mid = th0 + wrap(th - th0) / 2
+        v = ((x - x0) * math.cos(mid) + (y - y0) * math.sin(mid)) / dt
+        w = wrap(th - th0) / dt
     return api.Odometry(api.Header(api.Time.from_sec(arena.t_world), 'odom'), 'base_footprint',
                         api.PoseWithCovariance(api.Pose.from_2d(x, y, th)),
-                        api.TwistWithCovariance(api.Twist.of(arena.v, arena.w)))
+                        api.TwistWithCovariance(api.Twist.of(v, w)))
 
 
 def _config(params: Dict) -> Dict:
@@ -281,15 +331,18 @@ class Runtime:
         """``seed_rng``: the subsystem's own stream (the native filter would draw from it)."""
         self.alg, self.kind = alg, kind
         self.report = Report()
+        #: COCO's limits for the runner: nothing an algorithm does to ctx.robot changes them
+        self.robot = robot_of(arena.spec)
         self.ctx = api.Context(seed_rng, robot_of(arena.spec),
                                params={k[5:]: v for k, v in params.items()
                                        if k.startswith('user.')},
                                budget=BUDGETS[kind], dt=arena.dt, config=_config(params))
         self.wp_ref = None
-        self.path: List[api.Pose2D] = []
+        self.path = ((), (), ())   # its x, its y and its headings
         self.fatal: Optional[str] = None
         self.on_event = None
         self.est = None
+        self.wheels = (arena.odom, arena.t_world)   # a localiser's last call, for its speed
 
 
 _ATTACHED: 'weakref.WeakKeyDictionary' = weakref.WeakKeyDictionary()
@@ -367,22 +420,21 @@ def _events_into(rt: Runtime, tick: int):
 
 def control_cycle(arena, b, tr, gd, rng):
     """One controller call for ``ArenaMover.command``: return a :class:`control.Cycle`."""
-    from .control import Candidate, Cycle
+    from .control import Cycle
     rt = runtime(arena, 'controller', rng)
     if rt.fatal:
         return Cycle('no_valid')
     if arena.waypoints is not rt.wp_ref:
         rt.wp_ref = arena.waypoints
         pts = [(b[0], b[1])] + [(p[0], p[1]) for p in arena.waypoints]
-        path = []
+        headings = []
         for i, p in enumerate(pts):
             q = pts[i + 1] if i + 1 < len(pts) else None
             if q is not None and (q[0] != p[0] or q[1] != p[1]):
-                th = math.atan2(q[1] - p[1], q[0] - p[0])
+                headings.append(math.atan2(q[1] - p[1], q[0] - p[0]))
             else:
-                th = path[-1].theta if path else b[2]
-            path.append(api.Pose2D(p[0], p[1], th))
-        rt.path = path
+                headings.append(headings[-1] if headings else b[2])
+        rt.path = (tuple(p[0] for p in pts), tuple(p[1] for p in pts), tuple(headings))
     goal_th = tr.goal_yaw if tr.goal_yaw is not None else math.nan
     state = api.RobotState(api.Pose2D(b[0], b[1], b[2]), api.Twist.of(arena.v, arena.w),
                            api.Pose2D(tr.goal[0], tr.goal[1], goal_th),
@@ -390,7 +442,8 @@ def control_cycle(arena, b, tr, gd, rng):
     ctx = rt.ctx
     ctx.time = arena.t_world
     try:
-        out = _call(rt.alg, rt.report, ctx, state, laser_scan_of(arena), list(rt.path))
+        out = _call(rt.alg, rt.report, ctx, state, laser_scan_of(arena),
+                    list(map(api.Pose2D, *rt.path)))
     except api.NoValidControl as e:
         rt.report.problem(f'NoValidControl: {e}', arena.tick)
         return Cycle('no_valid')
@@ -400,8 +453,20 @@ def control_cycle(arena, b, tr, gd, rng):
     except FatalUserError as e:
         rt.fatal = str(e)
         return Cycle('no_valid')
+    try:
+        cands, look, (v, w) = _read(rt.alg, rt.report, _move_of, rt, out, arena.tick)
+    except FatalUserError as e:
+        rt.fatal = str(e)
+    if rt.fatal:
+        return Cycle('no_valid')
+    return Cycle('ok', v, w, -1, cands, len(cands), look, sum(1 for c in cands if c.valid))
+
+
+def _move_of(rt: Runtime, out, tick):
+    """Return what a controller drew and what it wants: ``(candidates, lookahead, (v, w))``."""
+    from .control import Candidate
     cands, look = [], None
-    for kind, data in ctx.events:
+    for kind, data in rt.ctx.events:
         if kind == 'candidate' and len(cands) < MAX_CANDIDATES:
             pts = [tuple(p[:2]) for p in _plain(data['points']) if p]
             step = max(1, len(pts) // MAX_CANDIDATE_POINTS)
@@ -409,11 +474,8 @@ def control_cycle(arena, b, tr, gd, rng):
                                    float(_plain(data['cost']) or 0.0), [], pts[::step]))
         elif kind == 'lookahead':
             look = (float(data['x']), float(data['y']))
-    _events_into(rt, arena.tick)
-    v, w = _twist(rt, out, arena.tick)
-    if rt.fatal:
-        return Cycle('no_valid')
-    return Cycle('ok', v, w, -1, cands, len(cands), look, sum(1 for c in cands if c.valid))
+    _events_into(rt, tick)
+    return cands, look, _twist(rt, out, tick)
 
 
 def _twist(rt: Runtime, out, tick):
@@ -429,7 +491,7 @@ def _twist(rt: Runtime, out, tick):
         rt.report.problem('control() returned a Twist that is not finite', tick)
         rt.fatal = 'control() returned a non-finite Twist'
         return 0.0, 0.0
-    r = rt.ctx.robot
+    r = rt.robot
     if ly or lz or ax or ay:
         rt.report.clamp(f'tick {tick}: linear.y/z and angular.x/y set to 0 '
                         '(COCO is differential drive: no strafing)')
@@ -446,9 +508,9 @@ def _twist(rt: Runtime, out, tick):
 def localise_start(arena, start, rng) -> None:
     """``localise.filter=user`` started (or restarted) at ``start``."""
     rt = runtime(arena, 'localiser', rng)
-    rt.ctx.initial_pose = api.Pose2D(*start)
-    rt.ctx.memory = {}
+    rt.ctx._start_at(*start)
     rt.est = None
+    rt.wheels = (arena.odom, arena.t_world)
 
 
 def localise_tick(arena, rng):
@@ -458,17 +520,27 @@ def localise_tick(arena, rng):
         return None
     ctx = rt.ctx
     ctx.time = arena.t_world
+    odom, rt.wheels = odometry_of(arena, rt.wheels), (arena.odom, arena.t_world)
     try:
-        out = _call(rt.alg, rt.report, ctx, odometry_of(arena), laser_scan_of(arena),
+        out = _call(rt.alg, rt.report, ctx, odom, laser_scan_of(arena),
                     occupancy_of(arena.lab_map))
     except (FatalUserError, api.NoValidControl, api.InvalidPath) as e:
         rt.fatal = str(e)
         return None
-    _events_into(rt, arena.tick)
-    got = _pose_cov(rt, out, arena.tick)
+    try:
+        got = _read(rt.alg, rt.report, _pose_of, rt, out, arena.tick)
+    except FatalUserError as e:
+        rt.fatal = str(e)
+        return None
     if got is not None:
         rt.est = got
     return got
+
+
+def _pose_of(rt: Runtime, out, tick):
+    """Keep what a localiser drew, and return what it says (:func:`_pose_cov`)."""
+    _events_into(rt, tick)
+    return _pose_cov(rt, out, tick)
 
 
 def _pose_cov(rt: Runtime, out, tick):

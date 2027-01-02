@@ -1,5 +1,11 @@
 # R3 · COCO-Bench v1 and the paper — results (draft: sections fill in as evidence lands)
 
+> **Read the comparison with ROS 2 with this note (2026-12-27, v8.0.1).** 35 of the 155 compared routes begin or end on the Depot's raised floor, which
+> Nav2's flat map does not have, so ROS 2 could not do them. On the others, model and ROS 2 find a path on **62 of 62** (not 77 of 80), Nav2's controllers
+> arrive on **54, 52 and 50 of 54** drives where the model's arrive on 21, 33 and 38 (not an agreement of 25 to 39 of 70), and the "UNRESOLVED" 7.38 m
+> of s086 is the way from that floor to the edge of the map's known part. Counted again: [ros2_ends.txt](../../v8.0.1/data/ros2_ends.txt). The numbers
+> below are as they were written.
+
 Prompt: [`R3_PROMPT.md`](R3_PROMPT.md). Progress: [`R3_STATUS.md`](R3_STATUS.md), [`LANDING_STATUS.md`](LANDING_STATUS.md).
 Branch `v2/r3-bench-paper`. Evidence classes as in AGENTS.md: **MODEL** (COCO Lab's Python reference, natively
 or in the browser), **STACK** (full ROS 2 in Gazebo; simulation, never hardware), TESTED, MEASURED, INFERENCE,

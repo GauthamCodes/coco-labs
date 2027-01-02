@@ -57,7 +57,7 @@ function Watch({ setOn, set, setSet, scan, fresh, trouble, again }: Using) {
     <Told before="Behind everything the laser hits, the floor stays dark.">Behind a shelf, COCO sees nothing.</Told>
     <div>
       <p><b>Your task: find a place where one scan shows {100 * ENOUGH}% of the floor.</b> There are very few.</p>
-      <p role="status" data-testid="laser-best">{done ? `Found: ${Math.round(100 * best)}%. No place in this room shows more than 80%, so COCO has to drive around to see it all.` : best ? `Your best so far is ${Math.round(100 * best)}%.` : ''}</p>
+      <p role="status" data-testid="laser-best">{done ? `Found: ${Math.round(100 * best)}%. Even the best place in this room shows only about 80%, so COCO has to drive around to see it all.` : best ? `Your best so far is ${Math.round(100 * best)}%.` : ''}</p>
     </div>
   </>}>
     <div className="lesson-live" ref={near} data-model="" data-ready={fresh ? '' : undefined}>

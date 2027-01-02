@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { addSensorMount, cocoForBrowser, COCO_WHEEL_RADIUS, extendArm, formatXml, lineDiff, setWheelRadius } from '../src/urdf/edit';
+import { addSensorMount, cocoForBrowser, COCO_WHEEL_RADIUS, extendArm, formatXml, lineDiff, setWheelRadius, WHEEL_LIMITS } from '../src/urdf/edit';
 import { checkUrdf, movable, type Origin, type Robot } from '../src/urdf/model';
 import { Changes, Findings, ForGazebo, oldFirst } from '../src/urdf/Paper';
 import { Parts } from '../src/urdf/Parts';
@@ -68,13 +68,13 @@ describe('V9: COCO’s parts have plain names that are true', () => {
     for (const l of coco.links) expect(plainName(l.name, true), l.name).toBeTruthy();
     expect(plainName('wheel1', false)).toBeNull();
     expect(isCoco(coco)).toBe(true);
-    expect(isCoco(parse('<robot name="r"><link name="m_link2"/></robot>'))).toBe(false);
+    expect(isCoco(checkUrdf('<robot name="r"><link name="m_link2"/></robot>').robot)).toBe(false);
   });
 });
 
 describe('V9: the ready-made changes', () => {
   it('stand every wheel on the floor at every radius the slider has', () => {
-    for (let mm = 40; mm <= 90; mm += 2.5) {
+    for (let mm = 1000 * WHEEL_LIMITS[0]; mm <= 1000 * WHEEL_LIMITS[1]; mm += 2.5) {
       const r = parse(setWheelRadius(COCO, mm / 1000)), up = r.joints.find((j) => j.name === 'base_footprint_joint')!.origin.xyz[2], at = poses(r);
       for (const w of ['wheel1', 'wheel2', 'wheel3', 'wheel4']) {
         const g = link(r, w).collisions[0].geometry!, floor = (radius: number, height: number) => height - radius;
@@ -86,7 +86,7 @@ describe('V9: the ready-made changes', () => {
   });
 
   it('put the sensor plate on COCO’s right, clear of the largest wheels and under the laser’s sight', () => {
-    const r = parse(addSensorMount(setWheelRadius(COCO, 0.09))), at = poses(r), plate = at('sensor_mount'), [sx, sy, sz] = (link(r, 'sensor_mount').collisions[0].geometry as { size: number[] }).size;
+    const r = parse(addSensorMount(setWheelRadius(COCO, WHEEL_LIMITS[1]))), at = poses(r), plate = at('sensor_mount'), [sx, sy, sz] = (link(r, 'sensor_mount').collisions[0].geometry as { size: number[] }).size;
     expect(plate.y + sy / 2).toBeLessThan(0);
     expect(plate.z + sz / 2).toBeLessThan(at('lidar_link').z - 0.02);
     for (const w of ['wheel1', 'wheel2', 'wheel3', 'wheel4']) {
@@ -118,7 +118,7 @@ describe('V9: the paper beside the robot', () => {
   it('says what the copy for Gazebo leaves out, each with its line and its reason', () => {
     const { removed, kept } = sanitizeForGazebo(COCO, new Set(coco.files.map((f) => f.path)));
     const count = (is: RegExp) => removed.filter((x) => is.test(x.what)).length;
-    const said = words(renderToStaticMarkup(<ForGazebo robot={coco} text={COCO} errors={0} missing={[]} coco />));
+    const said = words(renderToStaticMarkup(<ForGazebo robot={coco} text={COCO} found={[]} missing={[]} coco onLine={() => {}} />));
     expect(said).toContain(`it leaves out ${count(/^<sensor/)} sensors, ${count(/^<plugin/)} plugins and the motor drivers, because those start programs on your computer.`);
     expect(said).toContain('it neither sees nor drives there');
     expect(count(/^<sensor/) + count(/^<plugin/) + count(/^<ros2_control/)).toBe(removed.length);
