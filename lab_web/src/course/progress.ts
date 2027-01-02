@@ -69,6 +69,12 @@ export function updateLesson(id: string, change: (l: LessonProgress) => LessonPr
   return next;
 }
 
+/** A hint or our way, opened: help used to pass, so only counted before the exercise is passed. */
+export function helpUsed(id: string, help: { hints?: number; solution?: boolean }): void {
+  if (lessonProgress(id).passed) return;
+  updateLesson(id, (l) => ({ ...l, hints: Math.max(l.hints, help.hints ?? 0), solution: l.solution || Boolean(help.solution) }));
+}
+
 export function stars(l: LessonProgress): 0 | 1 | 2 | 3 {
   if (!l.passed) return 0;
   if (l.solution || l.hints >= 3) return 1;

@@ -1,0 +1,9 @@
+a. 3,000 arcs against numerical integration: largest difference 4.3e-07 (m, rad)
+b. a circle of 0.6 m in 4000 steps: off the circle by at most 4.1e-14 m, and closed to 1.7e-13 m; wheel speeds give back v and w to 3.3e-16
+c. coco_arena_v1 (squares of 5 cm): 19200 beams from 40 places: against my own crossing of the squares at most 6.9e-14 m, 0 seen by one only
+c. coco_arena_v2 (squares of 5 cm): 19200 beams from 40 places: against my own crossing of the squares at most 7.1e-14 m, 0 seen by one only; against the true walls: median 0.0 cm, 95% within 8.8 cm, 1.6% over 50 cm (a beam that passes a corner on the other side)
+c. coco_depot_v1 (squares of 10 cm): 19200 beams from 40 places: against my own crossing of the squares at most 3.7e-14 m, 0 seen by one only; against the true walls: median 3.8 cm, 95% within 18.5 cm, 1.2% over 50 cm (a beam that passes a corner on the other side)
+d. coco_arena_v2, bay1_up: height, pitch and roll at 2,000 places on the ramp off by at most 1.6e-13 m, 8.6e-14 rad, 8.6e-14 rad
+d. coco_depot_v1, mezzanine_ramp: height, pitch and roll at 2,000 places on the ramp off by at most 1.6e-13 m, 9.6e-14 rad, 9.2e-14 rad
+e. coco_arena_v1: driven at a wall 40 times: when the model says "touched", COCO's body (radius 22 cm) is 9.1 to 15.1 cm inside it, 10.7 cm on average
+e. coco_depot_v1: driven at a wall 38 times: when the model says "touched", COCO's body (radius 22 cm) is 9.5 to 18.5 cm inside it, 11.2 cm on average

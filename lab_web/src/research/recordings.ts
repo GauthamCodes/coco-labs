@@ -5,7 +5,8 @@
  * from what the build publishes about it (generated/casefiles/cases.json, made and checked by tools/casefiles.py); an
  * outcome that is not in there is not guessed (test/v9_recordings.test.ts goes through all of them).
  */
-export interface Fact { label: string; text: string; evidence: string[] }
+/** A sentence about one drive; `resolved` is its evidence as tools/casefiles.py resolved it (a RESULTS heading found), for the link. */
+export interface Fact { label: string; text: string; evidence: string[]; resolved: string[] }
 /** What was measured of one drive (tools/casefiles.py, result()); empty for one that is not counted. */
 export interface Result { controller?: string; outcome?: string; error_code?: number | null; contact?: boolean; colour?: string; looked?: string[]; found?: string | null; recovered?: boolean; recovery_s?: number | null; duration_s?: number; off_m?: number }
 export interface CaseEntry { id: string; title: string; bytes: number; void: boolean; compare: string; facts: Fact[]; result: Result; bags?: string[]; run_id?: string; metadata?: Record<string, unknown>;
@@ -47,7 +48,7 @@ function lab5(f: CaseEntry): Omit<Run, 'id' | 'test' | 'file'> {
 function lab4(f: CaseEntry): Omit<Run, 'id' | 'test' | 'file'> {
   const [, set, k] = /^lab4_([abcd])(\d)/.exec(f.id)!, rows = TESTS[1].rows, row = { a: rows[0], b: rows[1], d: rows[2], c: rows[3] }[set]!, colour = f.result.colour ?? /_(red|green|blue|yellow)/.exec(f.id)![1];
   const name = `Fetch the ${colour} one, ${set.toUpperCase()}${k}`;
-  if (f.void) return { row, name: `${name}, first try`, says: 'Not counted: the recorder did not start. The run was repeated.', outcome: 'void' };
+  if (f.void) return { row, name: `${name}, first try`, says: 'Not counted: recorders left running from earlier drives blocked the start, so COCO never set off. It was driven again.', outcome: 'void' };
   const looked = f.result.looked!.map((b) => b.replace('bay_', '')), { found } = f.result, home = f.result.outcome === 'COMPLETE';
   const where = `It looked in ${looked.length > 1 ? 'bays' : 'bay'} ${list(looked)}`;
   return { row, name, says: home ? `${where}, found it and came home.` : found ? `${where} and took it, but did not get home.` : `${where}, was told to stop there, and did not find it.`, outcome: home ? 'ok' : 'not' };
@@ -70,8 +71,9 @@ export function inWords(test: TestId, f: CaseEntry): Run {
       const which = f.id.replace('lab1_run_', ''), ok = f.result.outcome === 'succeeded';
       return { ...at, row: { astar: 'A*', dijkstra: 'Dijkstra', greedy: 'Greedy best-first' }[which]!, name: { astar: 'The path A* found', dijkstra: 'The path Dijkstra’s algorithm found', greedy: 'The path greedy best-first found' }[which]!, says: ok ? 'COCO arrived.' : 'COCO got stuck, and Nav2 gave up.', outcome: ok ? 'ok' : 'not' };
     }
-    case 'lab3-slam': return { ...at, row: 'Two tours', name: f.id === 'lab3_s1_tour' ? 'First tour' : 'Second tour', says: 'The drive itself. The maps drawn from it are below.', outcome: 'plain' };
-    case 'lab2-rl-tour': return { ...at, row: 'One tour', name: 'A long drive', says: 'The outline is where COCO really was.', outcome: 'plain' };
+    case 'lab3-slam': return { ...at, row: 'Two tours', name: f.id === 'lab3_s1_tour' ? 'First tour' : 'Second tour', says: 'The drive itself. Two mapping programs drew maps from it.', outcome: 'plain' };
+    case 'lab2-rl-tour': return { ...at, row: 'One tour', name: 'A long drive', says: 'The solid COCO is where it really was. The outline is where AMCL believed it was, and AMCL was lost on this drive. '
+      + 'The line of the filter with the gyroscope, as drawn here, is moved by that lost correction. Its own result, 0.078 metres off at the end, is measured from the drive’s first pose.', outcome: 'plain' };
   }
 }
 /** Every recording of the tests, in the order of their rows; what is not counted stands last in its row. */
@@ -85,6 +87,8 @@ export const linesOf = (test: TestId, runs: readonly Run[]): { name: string | nu
 
 /** Searches recorded square by square (generated/v2/index.json; the same file also has 54 of the drives above, converted once more). */
 export interface Converted { id: string; title: string; evidence: string; group: string }
+/** A search's line, and where it was worked out when that was not ROS 2: the index's own evidence class says so, not this list. */
+export const searchSays = (says: string, evidence: string | undefined) => (evidence === 'MODEL' ? `${says} In the browser model, not ROS 2.` : says);
 export const SEARCHES: readonly { id: string; name: string; says: string }[] = [
   { id: 'lab1c_astar', name: 'A* on Nav2’s own map of costs', says: 'Recorded with the drive. It checked 7,100 squares.' },
   { id: 'lab1c_dijkstra', name: 'Dijkstra on the same map', says: 'Recorded with the drive. It checked 33,374 squares, for a path that costs the same.' },

@@ -28,7 +28,7 @@ describe('V9: choosing a world and a challenge', () => {
     for (const href of links) expect(opens(href), href).toBe('drive');   // a world with COCO in it, not one more page to choose on
     expect([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(THREE);
     // the whole picture is the link, and what is read out for it ends in what pressing it does
-    expect([...html.matchAll(/<a [^>]*data-testid="v6-world-\w+"[^>]*>(.*?)<\/a>/g)].map((m) => [/<img /.test(m[1]), m[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()])).toEqual([[true, 'Depot A warehouse with racks, people and forklifts Drive'], [true, 'Proving Ground Ramps and tight corners Drive']]);
+    expect([...html.matchAll(/<a [^>]*data-testid="v6-world-\w+"[^>]*>(.*?)<\/a>/g)].map((m) => [/<img /.test(m[1]), m[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()])).toEqual([[true, 'Depot A warehouse with racks, people and forklifts Drive'], [true, 'Proving Ground Tight corners, and ramps that stop COCO like walls Drive']]);
     // (drawing a world of one's own left the page, not the site)
     expect(PAGES.flatMap((g) => g.of).some((e) => e.href.endsWith('?view=workbench&tab=editor'))).toBe(true);
   });

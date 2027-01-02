@@ -183,6 +183,24 @@ def test_the_world_can_hide_the_target_where_the_layout_does_not_put_it():
     assert found == ['bay_3']
 
 
+def test_the_layout_can_be_chosen_again_after_a_bay_was():
+    # v8.0.1: "It really stands in: the bay of its colour" after a bay was
+    # picked -- before this, nothing could clear the override
+    a = Arena(SPEC, 1)
+    a.step([CFG(0, 'mission.truth=bay_3'), CFG(0, 'mission.truth=layout'),
+            CFG(0, 'mission.start=red')])
+    m = a.subsystems['mission']
+    assert m.truth_override is None and m.truth == 'bay_1'
+    a.step([CFG(a.tick, 'mission.truth=bay_4')])
+    assert m.truth == 'bay_4'
+    a.step([CFG(a.tick, 'mission.truth=layout')])
+    assert m.truth_override is None and m.truth == 'bay_1'
+    ins = [CFG(0, 'mission.truth=bay_2'), CFG(0, 'mission.truth=layout'),
+           CFG(0, 'mission.start=blue')]
+    assert replay(SPEC, 5, ins, 120) == replay(
+        SPEC, 5, [CFG(0, 'mission.start=blue')], 120)
+
+
 def test_a_grasp_streams_the_arm():
     a, m, seen = fetch('green')
     arms = seen['coco.arm.state.v1']

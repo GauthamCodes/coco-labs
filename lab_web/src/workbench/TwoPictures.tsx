@@ -25,7 +25,8 @@ export function TwoPictures({ id, href, link, brief = false }: { id: string; hre
   </figure>;
 }
 
-/** One block for every run: orange where the method that the answer names did better, blue where the other one did, dark where it made no difference. */
+/** One block for every route (or drive, or round): orange where the method that the answer names did better, blue where the other one did, dark where
+ * it made no difference. Where only finished drives can be compared by their numbers, one that only one method finished counts for that one (tally). */
 export function TallyBar({ t }: { t: Tally }) {
   const n = t.first + t.second + t.none, W = 320, H = 20, w = W / n, gap = n > 60 ? 0 : 2;
   const part = (from: number, count: number, name: string) => (gap ? Array.from({ length: count }, (_, i) => <rect key={`${name}${i}`} className={name} x={(from + i) * w} width={w - gap} height={H} />)

@@ -18,14 +18,14 @@ The package is a ready ``ament_python`` package:
 
     python3 tools/r5/level_package.py worlds/coco_depot_v1.yaml --goals 26,6.5 30,11 --out DIR
 
-:func:`package` returns ``{relative path: bytes}``; the browser's "Download as ROS 2 package" calls
-the same function in its Python worker and zips it, so both give the same files (given the same
-``dump``; see :mod:`coco_lab.level_files`). The package ``coco_level_<id>`` holds the level's
-Gazebo world, Nav2 map and parameters (``level_files``, derivation 5: what COCO's recorded STACK
-runs and the coco-ros2 image use), the scenario's goals, a launch file that brings the level up as
-the coco-ros2 image does (``bringup``: the start pose and the odometry calibration, checked), a
-goal runner, and a README with the exact commands. Nothing here imports ROS (invariant 1): the
-files are text until they are built.
+:func:`package` returns ``{relative path: bytes}``; the browser's "Download it for ROS 2" (world
+editor) and "Download this world" (Drive) call the same function in its Python worker and zip it,
+so both give the same files (given the same ``dump``; see :mod:`coco_lab.level_files`). The package
+``coco_level_<id>`` holds the level's Gazebo world, Nav2 map (``NAV_RES``, 0.05 m) and parameters
+(``level_files``, derivation 5: what COCO's recorded STACK runs and the coco-ros2 image use), the
+scenario's goals, a launch file that brings the level up as the coco-ros2 image does (``bringup``:
+the start pose and the odometry calibration, checked), a goal runner, and a README with the exact
+commands. Nothing here imports ROS (invariant 1): the files are text until they are built.
 """
 import ast
 import json
@@ -38,6 +38,11 @@ from coco_lab.worldspec import to_map_frame
 
 TEMPLATES = Path(__file__).parent / 'level_package'
 DERIVATION = 5
+#: the Nav2 map's cell size in metres: what the coco-ros2 image gives every World Spec level
+#: (docker/coco-ros2/levels.json, nav_res; its build checks the files against those of COCO's
+#: recorded STACK runs). Not read from that file: the browser's worker has only
+#: this package. test_level_package checks the two agree.
+NAV_RES = 0.05
 NAME = re.compile(r'^[a-z][a-z0-9_]{0,39}$')
 
 
@@ -154,7 +159,8 @@ def package(
     if not NAME.match(scenario):
         raise PackageError('the scenario name: a lower-case letter, then letters, digits or _')
     s, files = lf.level_files(
-        spec, world_template, nav2_params, controllers, dump, derivation=DERIVATION
+        spec, world_template, nav2_params, controllers, dump,
+        nav_res=NAV_RES, derivation=DERIVATION,
     )
     lid = s['id']
     pkg = f'coco_level_{re.sub(r"[^a-z0-9_]", "_", lid.lower())}'

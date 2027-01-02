@@ -9,6 +9,7 @@ say about recordings is in test/v9_chapters.test.ts.
 import json
 import math
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -55,6 +56,67 @@ def test_without_slip_the_wheels_are_right_and_with_it_they_are_not():
     assert ask('wheels', left=4, right=3, noise=0.1)['off'] > 0.01
 
 
+@pytest.mark.parametrize('left,right', [(-10, 10), (-10, 35)])
+def test_a_coco_that_turns_is_off_by_the_same_share(left, right, monkeypatch):
+    """On the spot each side rolls 60 cm: 10% of that cannot put COCO half a metre away (v8.0.1)."""
+    off = []
+    for seed in range(200):
+        monkeypatch.setattr(model, 'SEED', seed)
+        off.append(ask('wheels', left=left / 5.85, right=right / 5.85, noise=.1)['off'])
+    rolled = max(abs(left), abs(right)) * 6 / 100
+    assert .03 * rolled < math.sqrt(sum(d * d for d in off) / len(off)) < .15 * rolled
+
+
+@pytest.mark.parametrize('percent', [1, 2, 5, 10])
+def test_the_wheels_count_is_off_by_the_share_that_the_slider_says(percent, monkeypatch):
+    """v8.0.1: at "10%" the counted way was off by 4%, because the slider's number went in as a variance of each step."""
+    ways = []
+    for seed in range(250):
+        monkeypatch.setattr(model, 'SEED', seed)
+        says = ask('wheels', left=5, right=5, noise=percent / 100)['says']
+        ways.append(sum(math.dist(a[:2], b[:2]) * (1 if (b[0] - a[0]) * math.cos(a[2]) + (b[1] - a[1]) * math.sin(a[2]) > 0 else -1) for a, b in zip(says, says[1:])))
+    true = 6 * 5 * 0.0585
+    assert statistics.fmean(ways) == pytest.approx(true, rel=0.03)
+    assert statistics.pstdev(ways) / true == pytest.approx(percent / 100, rel=0.15)
+
+
+def test_the_tracks_on_the_floor_are_as_long_as_the_sides_have_rolled():
+    side = constant('SIDE', page('Wheels'))
+    assert 2 * side == pytest.approx(SPECS['coco_depot_v1']['robot']['wheel_separation'])
+    got = ask('wheels', left=30 / 5.85, right=-4 / 5.85, noise=0)
+    for metres, d in ((got['left'], side), (got['right'], -side)):
+        track = [(x - d * math.sin(a), y + d * math.cos(a)) for x, y, a in got['truth']]
+        assert sum(math.dist(a, b) for a, b in zip(track, track[1:])) == pytest.approx(abs(metres), rel=2e-3)
+
+
+@pytest.mark.parametrize('kp,ki,kd', [(8, 0, 0), (3, 0, 0), (8, 2, 0.3), (0.2, 0, 5), (6, 0.5, 3)])
+def test_the_weight_moves_as_the_equation_says(kp, ki, kd):
+    """v8.0.1: coarse steps made it go up to 1.6 cm too far or too little. Its equation: u'' + (kd + 0.8) u' + kp u + ki (u added up) = 0, u = x - 1."""
+    # its exact solution: the exponential of its matrix, for u added up, u and u' (the series for a small piece of the time, then squared up to the whole)
+    def times(a, b):
+        return [[sum(x * y for x, y in zip(row, column)) for column in zip(*b)] for row in a]
+
+    def exponential(t, halves=12):
+        piece = [[v * t / 2 ** halves for v in row] for row in ((0, 1, 0), (0, 0, 1), (-ki, -kp, -(kd + 0.8)))]
+        term = total = [[float(i == j) for j in range(3)] for i in range(3)]
+        for n in range(1, 14):
+            term = [[v / n for v in row] for row in times(term, piece)]
+            total = [[a + b for a, b in zip(*rows)] for rows in zip(total, term)]
+        for _ in range(halves):
+            total = times(total, total)
+        return total
+    for t, x in ask('push', kp=kp, ki=ki, kd=kd)['line'][::10]:
+        assert x == pytest.approx(1 - exponential(t)[1][1], abs=1e-6)   # u is -1 at the start, and stands still
+
+
+def test_the_best_place_for_one_scan_shows_about_80_percent():
+    """The best there is, from every place 5 cm and every turn 5 degrees apart (docs/v8.0.1/checks/chapters.py)."""
+    got = ask('laser', x=2.4, y=4.35, heading=-95, range=12, noise=0, dropout=0)
+    r, a = [v if v is not None else 12.0 for v in got['true']], got['angles']
+    floor = 40 - sum(w * h for _, _, w, h in model.FURNITURE)
+    assert sum(0.5 * r[i] * r[i + 1] * math.sin(a[i + 1] - a[i]) for i in range(len(a) - 1)) / floor == pytest.approx(0.805, abs=0.005)
+
+
 def test_the_laser_stops_at_what_stands_in_the_room():
     clear = ask('laser', x=1.2, y=2.5, heading=0, range=12, noise=0, dropout=0)
     assert not clear['blocked'] and clear['got'] == clear['true'] and all(clear['true'])
@@ -80,6 +142,18 @@ def test_the_reader_can_do_what_the_rule_does():
     assert mine[-1]['done'] and [f['map'] for f in mine] == [f['map'] for f in frames]
     assert len(ask('scans', stops=stops[:2])['frames']) == 3   # one stop taken back
 
+
+
+def test_the_reader_can_press_only_a_square_that_coco_can_drive_to():
+    """V8.0.1: a free square behind the unknown is not offered, so a press never breaks the map (after (6, 8), (8, 5) was)."""
+    stops = [[6, 8]]
+    frames = ask('scans', stops=stops)['frames']
+    assert len(frames) == 2 and [8, 5] not in frames[-1]['open']
+    mapper = model._mine[0]
+    assert all(mapper.way(tuple(c)) for c in frames[-1]['open'] if list(c) != list(frames[-1]['stop']))
+    assert all(e in frames[-1]['open'] for e in frames[-1]['edges'])
+    first = frames[0]['open']
+    assert [6, 8] in first and len(ask('scans', stops=stops + [frames[-1]['open'][0]])['frames']) == 3
 
 def test_the_search_by_hand_is_cocos_own_search():
     from coco_lab.grid import Grid

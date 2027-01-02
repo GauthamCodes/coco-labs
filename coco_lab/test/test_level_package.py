@@ -17,6 +17,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 from coco_lab import level_files as lf
 from coco_lab import level_package as lp
@@ -71,10 +72,33 @@ def test_the_package_has_what_its_readme_names(files):
 
 def test_the_level_files_are_gen_levels(files):
     # the same bytes tools/m6/gen_level.py writes (it calls level_files with yaml.safe_dump)
-    _, gen = lf.level_files(DEPOT, WORLD, NAV2, CTRL, yaml.safe_dump, derivation=lp.DERIVATION)
+    _, gen = lf.level_files(
+        DEPOT, WORLD, NAV2, CTRL, yaml.safe_dump, nav_res=lp.NAV_RES, derivation=lp.DERIVATION
+    )
     for rel, data in gen.items():
         if not rel.startswith('arena/'):
             assert files[f'{PKG}/level/{rel}'] == data, rel
+
+
+def test_the_nav2_map_is_the_one_the_image_and_the_stack_runs_use(files):
+    # the docstring says the level files are what COCO's recorded STACK runs and the coco-ros2
+    # image use: that image's level registry gives every World Spec level a 0.05 m Nav2 map
+    reg = json.loads((REPO / 'docker/coco-ros2/levels.json').read_text(encoding='utf-8'))
+    ress = {lv['nav_res'] for lv in reg['levels'] if lv.get('kind') == 'world_spec'}
+    assert ress == {lp.NAV_RES}
+    meta = yaml.safe_load(files[f'{PKG}/level/nav2/coco_depot_v1.yaml'])
+    assert meta['resolution'] == lp.NAV_RES
+
+
+def test_package_xml_names_what_the_package_runs(files):
+    xml = ET.fromstring(files[f'{PKG}/package.xml'])
+    deps = {e.text for e in xml.findall('exec_depend')}
+    # level.launch.py: launch, launch_ros, ament_index_python; bringup.py: ament_index_python and
+    # the ros2 command (ros2cli; its topic, param, control and run verbs)
+    for need in ('launch', 'launch_ros', 'ament_index_python', 'ros2cli', 'ros2topic', 'ros2param',
+                 'ros2controlcli', 'ros2run'):
+        assert need in deps, need
+    assert 'schematypens=' in files[f'{PKG}/package.xml'].decode()
 
 
 def test_start_goals_and_calibration(files):

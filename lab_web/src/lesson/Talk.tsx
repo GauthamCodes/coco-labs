@@ -61,6 +61,8 @@ export const STATIONS: readonly Station[] = [
 ];
 
 const HERE: View = { x: -5.6, y: 5.95, w: 6, h: 3.4 }, FAINT = faint(DARK.path, 0.6);
+/** The two sides of COCO at the Switch, in its own numbers (y > 0 is its left), and how fast their wheels turn: in a left turn the right ones are faster. */
+export const SIDES = [-1, 1].map((side) => ({ y: side * 0.3, speed: LAST.v - side * LAST.w * 0.137 * 1.1 }));
 /** The squares of the costmap, given in the frame that the wheels count in. */
 function squares(s: Sight, grid: Uint8Array) {
   const { width, resolution: r, origin: [x0, y0] } = costmap, [ox, oy, a] = ONE.odom, at = (x: number, y: number) => seen([ox, oy, a], [x, y]);
@@ -86,8 +88,8 @@ function draw(s: Sight, id: string, grid: Uint8Array | null | undefined) {
     s.dot(seen(MAP, [ONE.ahead.x, ONE.ahead.y]), 7, s.colours.path);
   }
   if (id === 'monitor') { const n = 60, ring = Array.from({ length: n + 1 }, (_, i) => seen(MAP, [TALK.circle * Math.cos((2 * Math.PI * i) / n), TALK.circle * Math.sin((2 * Math.PI * i) / n)])); s.line(ring, [[2.5, s.colours.ink]]); }
-  if (id === 'switch') for (const side of [-1, 1]) {   // as long as the wheels on that side turn fast
-    const fast = LAST.v + side * LAST.w * 0.137 * 1.1, from: XY = [0.05, side * 0.3], to: XY = [0.05 + 2.4 * fast, side * 0.3], at = (p: XY) => seen(MAP, p);
+  if (id === 'switch') for (const { y, speed } of SIDES) {   // as long as the wheels on that side turn fast
+    const from: XY = [0.05, y], to: XY = [0.05 + 2.4 * speed, y], at = (p: XY) => seen(MAP, p);
     s.line([at(from), at(to)], [[4, s.colours.path]]); s.line([at([to[0] - 0.09, to[1] + 0.07]), at(to), at([to[0] - 0.09, to[1] - 0.07])], [[4, s.colours.path]]);
   }
   s.robot(MAP, { least: 24 });

@@ -20,7 +20,7 @@ export interface MapInfo {
 export interface RunDraw {
   family: 'planning' | 'control' | 'localisation';
   frames: Frame[]; expand: number[]; push: number[]; pathCells: number[][];
-  start: number[]; goal: number[]; done: boolean; label: string;
+  start: number[]; goal: number[]; done: boolean; label: string; /** one of COCO's own that grows a tree: its points wait for nothing */ tree?: boolean;
 }
 export type Look = 'game' | 'sim';
 /** A floor without a run yet: its boxes in centimetres (generated/r1/sets.json). */
@@ -77,6 +77,8 @@ class Ink {
     }
   }
   private scale: number | null = null;
+  /** The floor alone, once there is no run to show: the squares of the last one are gone with it. */
+  blank() { if (this.checked || this.listed) { this.img.data.set(this.base); this.checked = this.listed = 0; this.g.putImageData(this.img, 0, 0); } }
   /** `last`: the turn at the red end of the scale of colours; none for RViz's own colours, where every checked square is the same. */
   to(run: RunDraw, checked: number, listed: number, last: number | null) {
     const seen = last ? (i: number) => heatRgb(i / last) : this.checkedRgb;
@@ -117,6 +119,7 @@ function paint(cv: HTMLCanvasElement, m: MapInfo, ink: Ink, box: [number, number
   g.fillStyle = look === 'game' ? LAB.unknown : RVIZ.ink; g.fillRect(0, 0, W, H);
   const planning = run?.family === 'planning', checked = planning ? Math.min(at, run.expand.length / 2) : 0, over = !!planning && run.done && at >= run.expand.length / 2;
   if (run && planning) ink.to(run, checked, over ? run.push.length / 2 : Math.floor((run.push.length / 2) * (checked / Math.max(1, run.expand.length / 2))), look === 'game' ? last : null);
+  else ink.blank();
   g.imageSmoothingEnabled = false;
   g.drawImage(ink.canvas, X(ox), Y(oy + m.height * res), m.width * res * k, m.height * res * k);
   const line = (pts: number[][], colour: string, width: number) => { if (pts.length < 2) return; g.strokeStyle = colour; g.lineWidth = width; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke(); };
@@ -173,7 +176,7 @@ const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-re
 function key(panes: Pane[], pal: typeof LAB): [string, string, string][] {
   const runs = panes.map((p) => p.run).filter((r): r is RunDraw => !!r), any = (f: (x: Frame) => unknown) => runs.some((r) => r.frames.some(f));
   if (!runs.length) return [];
-  if (runs[0].family === 'planning') return [...(pal === RVIZ ? [['box', pal.checked, 'checked'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length) ? [['box', pal.listed, 'next to check'] as [string, string, string]] : []), ['line', pal === RVIZ ? pal.path : OVER, 'its path']];
+  if (runs[0].family === 'planning') return [...(pal === RVIZ ? [['box', pal.checked, 'checked'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length && !r.tree) ? [['box', pal.listed, 'next to check'] as [string, string, string]] : []), ...(runs.some((r) => r.push.length && r.tree) ? [['box', pal.listed, 'points of its tree'] as [string, string, string]] : []), ['line', pal === RVIZ ? pal.path : OVER, 'its path']];
   return [['line', pal.path, 'path'], ['line', pal.trail, 'driven'],
     ...(any((x) => x.candidates.length) ? [['line', pal.cand, 'moves it weighs up'], ['line', pal.bad, 'would hit something']] as [string, string, string][] : []),
     ...(any((x) => x.lookahead) ? [['ring', pal.aim, 'steers for this point']] as [string, string, string][] : []), ...(any((x) => x.particles) ? [['box', pal.part, 'its guesses']] as [string, string, string][] : []),
@@ -234,7 +237,7 @@ export function StudioView({ map, ends, panes, turn, look, onLook, says, zone }:
       <canvas ref={(el) => { canvases.current[i] = el; }} role="img" aria-label={p.run ? `${p.run.label}: the run on the floor` : 'The floor from above, with the start as a dot and the goal as a ring'} />
     </section>)}</div>
     <div className="st-under">
-      {planning && runs[0] && look === 'game' && <Scale title="When a square was checked" says="The colours of the squares: blue was checked first, red last." ticks={[{ name: 'first', at: 0 }, { name: last.toLocaleString('en-US'), at: 1 }]} />}
+      {planning && runs[0] && look === 'game' && last > 0 && <Scale title="When a square was checked" says="The colours of the squares: blue was checked first, red last." ticks={[{ name: 'first', at: 0 }, { name: last.toLocaleString('en-US'), at: 1 }]} />}
       <ul className="race-key">{key(panes, pal).map(([shape, colour, words]) => <li key={words}><i data-shape={shape} style={{ color: colour }} />{words}</li>)}</ul>
       <p className="st-toggles">
         {!planning && runs[0] && <button type="button" className="tl-plain" aria-label={`Speed: ${fast} times the real one. Change it`} onClick={() => setFast(FAST[(FAST.indexOf(fast) + 1) % FAST.length])}>{fast === 1 ? 'Real speed' : `${fast} times as fast`}</button>}

@@ -29,10 +29,14 @@ export function latestEstimate(c: DrawContext, estimator: string): FamilyBatch |
   return c.session.families.latestWhere(CH, estimator, c.tick);
 }
 
-/** Pose estimators to draw: the model's filters, and any recorded one in the map frame. */
+/** What a map sends on the same channel (coco_lab.map_arena): the poses it drew from (`map:truth`, ...) and the SLAM methods' own. */
+const MAPPING = ['ekf_slam', 'fastslam', 'pose_graph'];
+const isMapping = (e: string) => e.startsWith('map:') || MAPPING.includes(e);
+
+/** Pose estimators to draw: the model's filters, and any recorded one in the map frame. Never a map's own poses (v8.0.1). */
 export function poseEstimators(c: DrawContext): string[] {
   const recorded = c.session.families.scalarValues(CH)
-    .filter((e) => !MODEL_FILTERS.includes(e) && e !== 'odometry' && !e.startsWith('wheel_odometry') && !e.endsWith('@odom'));
+    .filter((e) => !MODEL_FILTERS.includes(e) && !isMapping(e) && e !== 'odometry' && !e.startsWith('wheel_odometry') && !e.endsWith('@odom'));
   return [...MODEL_FILTERS, ...recorded];
 }
 

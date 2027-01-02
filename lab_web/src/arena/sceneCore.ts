@@ -62,6 +62,7 @@ import { LensLayers } from './render/lensLayers';
 import { sha256Hex } from '../bundle/sha256';
 import { useGaps } from '../learn/gaps';
 import { cfgFromParams } from '../learn/links';
+import { isPlayPlanner } from '../game/planners';
 import { startLensStress } from './stress';
 
 declare global {
@@ -100,6 +101,8 @@ export function useArenaScene() {
   // M3.3: the model side of a Case File comparison starts from the recording's own goal or kidnap target
   const urlGoal = parseXY(params.get('goal'), 2);
   const urlKidnap = parseXY(params.get('kidnap'), 3);
+  // v8.0.1: and with the recording's own planner (a Lab 1 drive): sent as a planner input before its goal; without it the model plans with A*
+  const urlPlanner = isPlayPlanner(params.get('planner')) ? params.get('planner') : null;
   // a Learn mission's beat (M2.8): its settings, sent once the live model is up, in place of the lens's defaults
   const cfgLines = cfgFromParams(params);
   const allLayers = params.get('layers') === 'all';
@@ -139,6 +142,9 @@ export function useArenaScene() {
   lensOnRef.current = lensOn;
   const client = useRef<ArenaClient | null>(null);
   const modeRef = useRef<Mode>(mode);
+  /** v8.0.1: the hover says what the key says (InspectPage): a person in a Gazebo recording has no body */
+  const stackRef = useRef(false);
+  stackRef.current = mode === 'recording' && converted?.evidence === 'STACK';
   const live = useRef<ArenaSession | null>(null);
   const attract = useRef<{ rec: Recording; session: ArenaSession; player: AttractPlayer } | null>(null);
   const queue = useRef<Omit<InputRow, 'tick'>[]>([]);
@@ -402,7 +408,7 @@ export function useArenaScene() {
             perf.mark('recording_ready', wallMs());
             // the recorded scans, onto every tick already loaded; then the LiDAR layer shows them
             void caseScans?.then((msgs) => {
-              if (attachScans(rec, s, msgs)) {
+              if (attachScans(rec, s, msgs)) { shownTick = -1;   // paused (?tick=N), the shown tick would not change: draw its scan now
                 rr?.setLidar(rec.world.lidar);
                 setLayers((l) => ({ ...l, lidar: true }));
               }
@@ -616,7 +622,7 @@ export function useArenaScene() {
         }
       } else if (s && worldRef.current && ll.current) {
         text = HOVERS[lensRef.current]?.({ layers: ll.current, session: s, tick: s.shownTick?.tick ?? 0, world: worldRef.current,
-          on: (id) => lensOnRef.current[id] ?? false }, x, y) ?? null;
+          on: (id) => lensOnRef.current[id] ?? false, stack: stackRef.current }, x, y) ?? null;
       }
       const b = cv.getBoundingClientRect();
       setHover(text ? { text, x: e.clientX - b.left + 12, y: e.clientY - b.top + 12 } : null);
@@ -775,6 +781,7 @@ export function useArenaScene() {
   useEffect(() => {
     if ((!urlGoal && !urlKidnap) || urlInputsSent.current || !liveReady || mode === 'replay' || mode === 'recording') return;
     urlInputsSent.current = true;
+    if (urlPlanner) { setPlanner(urlPlanner); queue.current.push({ kind: 'planner', choice: urlPlanner }); }
     if (urlKidnap) queue.current.push({ kind: 'kidnap', x: urlKidnap[0], y: urlKidnap[1], theta: urlKidnap[2], has_theta: true });
     if (urlGoal) goal(urlGoal[0], urlGoal[1]);
   }, [liveReady, mode, goal]); // eslint-disable-line react-hooks/exhaustive-deps -- the URL's, fixed

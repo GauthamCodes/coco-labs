@@ -46,7 +46,7 @@ export function Mud() {
   });
   const over = data ? (100 * (data.cost - data.cheapest)) / data.cheapest : 0, deep = floor.mud.map((m) => m.deep);
   const says = () => {
-    if (!data) return '';
+    if (!data || deep.some((d) => data.step[d] === undefined)) return '';   // the model's last answer is still about the floor before
     if (there && fresh) return over < 0.05 ? <><b>As cheap as it gets.</b> A* finds nothing better.</> : <><b>{over < 1 ? 'Nearly.' : `${Math.round(over)}% more than needed.`}</b>{` The cheapest way costs ${data.cheapest.toFixed(1)}.`}</>;
     const cost = deep.map((d) => `${times(data.step[d])} times`);
     return way.length > 1 ? 'Go on to the ring. To take something back, press a square you have been through.' : `Drag from COCO to the ring. A step into ${deep.length > 1 ? `deep mud costs ${cost[0]} as much as one on dry floor, into shallow mud ${cost[1]}` : `the mud costs ${cost[0]} as much as one on dry floor`}.`;

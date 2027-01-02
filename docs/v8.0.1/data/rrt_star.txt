@@ -1,0 +1,10 @@
+RRT* with more samples. 2026-12-27, docs/v8.0.1/checks/rrt_star.py
+36 pairs of route and chance on the Proving Ground; the same draws, stopped after 1000, 2000, 4000, 8000, 16000 samples
+a longer run gave a longer path: 7 times; it lost a path it had: 0 times
+    1000 samples: a path in 25 of 36; longer than the shortest any-angle path by 19.8% on average, 106.5% at most, 0.36% at least
+    2000 samples: a path in 31 of 36; longer than the shortest any-angle path by 11.4% on average, 96.8% at most, 0.37% at least
+    4000 samples: a path in 36 of 36; longer than the shortest any-angle path by 5.5% on average, 21.3% at most, 0.27% at least
+    8000 samples: a path in 36 of 36; longer than the shortest any-angle path by 2.1% on average, 7.9% at most, 0.06% at least
+   16000 samples: a path in 36 of 36; longer than the shortest any-angle path by 1.2% on average, 4.0% at most, 0.01% at least
+  on the 31 pairs that have a path from 2,000 samples on, the average goes 11.4% -> 4.8% -> 2.0% -> 1.1%
+RRT, which does not go on improving: a path in 36 of 36, 47% longer on average

@@ -413,7 +413,7 @@
    "misconceptions": {
     "0": "Your function is the same, but the world is not: the browser model is kinematic; Gazebo simulates physics and real timing. COCO measured both and reports the differences.",
     "2": "The exported package runs the same file; only the message conversion around it is new.",
-    "3": "Exported files ran in Gazebo with Nav2: the A* starter found a plan for 60 of 60 goals, and Nav2 drove COCO to 4 of 5."
+    "3": "Exported files ran in Gazebo with Nav2: the A* starter found a plan on all 14 routes that Nav2's flat map has, and COCO reached the goal on all three of them that it drove."
    }
   },
   {
@@ -518,6 +518,9 @@
    "family": "planning",
    "world": "coco_arena_v1",
    "entry": "plan",
+   "yours": [
+    "heuristic"
+   ],
    "starter": "m1_heuristic_starter",
    "solution": "m1_heuristic_solution",
    "compare": {
@@ -1096,8 +1099,8 @@
     }
    ],
    "hints": [
-    "Watch the clearance line: contact means it reached zero against something that MOVES.",
-    "The forklifts and walkers in this run do not yield. Find where the clearance drops suddenly while the robot is still moving or just stopped.",
+    "Watch the contact column, not clearance_m: clearance_m is the distance to the walls on the map, and the forklifts and walkers that move are not on it.",
+    "The forklifts and walkers in this run do not yield. Find where the speed v drops to 0 with no wall near: something that moves is touching the robot, and the contact column turns to 1.",
     "Look for the first red contact mark on the timeline and pick that tick."
    ]
   },

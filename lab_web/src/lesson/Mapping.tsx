@@ -212,6 +212,7 @@ export default function Mapping({ at }: { at?: string | null }) {
         <Part id="ros2">
           <p>Doing both at once has a name: SLAM, for simultaneous localisation and mapping. ROS 2 has ready-made programs for it. We gave two of them, <Shown by="slam-toolbox">slam_toolbox</Shown> and Cartographer, the drive that you just saw. slam_toolbox drew a map that scores <Shown by="s1-tour">93 out of 100</Shown>, and ours above scores 66. (100 means that every wall is within 10&nbsp;cm of the real one, and none is made up.)</p>
           <p>One result surprised us. When COCO comes back to a place it knows, such a program can notice and bend the whole map straight. That should help. On a second drive it <Shown by="loop-backends">made slam_toolbox’s map much worse</Shown>, 40 instead of 90, three times out of three. We don’t know why.</p>
+          <p>Cartographer’s maps were worse with it on both drives, every time: <Shown by="loop-backends">17 to 19 with it, 88 to 91 without</Shown>.</p>
         </Part>
         <End />
       </Parts>

@@ -41,10 +41,15 @@ from .numerics import math
 
 #: a move counts as done when the robot is this close to the next cell's centre (m)
 REACHED_M = 0.2
-#: the roadmap's cell (m): two COCOs (radius 0.22) in adjacent cells keep 0.16 m apart
+#: the roadmap's cell (m): two COCOs (radius 0.22) standing on the centres of adjacent cells
+#: are 0.16 m apart; while they move between centres they can come closer
 CELL_M = 0.6
-#: and a robot enters a cell only when everyone due out of it first is this far beyond the
-#: two radii from its centre (m): the plan's order AND the bodies' room
+#: and a robot enters a cell only when everyone the plan puts in that cell before it is this
+#: far beyond the two radii from the cell's centre (m). It does not keep every two bodies apart:
+#: it looks only at those robots and only at that centre, so robots that the plan keeps in
+#: different cells can still touch on the way. Such a touch is counted (``contacts``) and not
+#: hidden: in docs/v2/r6/bench/multi-depot-30 round m023 under ``prioritised`` has no clash in
+#: its plan and one contact (v8.0.1)
 ROOM_M = 0.04
 #: no robot made progress for this long (s): stalled
 STALL_S = 60.0
@@ -181,6 +186,8 @@ class Fleet:
         return deps
 
     def _ready(self, i: int, k: int) -> bool:
+        # the plan's order, and room at the cell's centre from the robots due there first; no
+        # other robot is looked at (ROOM_M)
         if not all(self.done[j] >= want for j, want in self.deps[(i, k)]):
             return False
         x, y = self.rm.centre(self.moves[i][k][0])
