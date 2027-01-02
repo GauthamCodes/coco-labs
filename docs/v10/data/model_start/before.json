@@ -1,0 +1,117 @@
+{
+ "what": "the drive worker's start in Pyodide-in-Node (tools/perf/model_start.mjs): middle of the runs, milliseconds",
+ "site": "/tmp/dist_base",
+ "runs": 9,
+ "node": "v24.21.0",
+ "coco_lab_zip_sha256": "acaf2d7949d49fed5e43a441aca9b471d989bb6cc1b946b6055f1645ced99066",
+ "hashes": [
+  "07c5c57bdff8c1f6f53374baac675092cbe777985315d1a50ceccda5c57bceaa"
+ ],
+ "middle": {
+  "pyodide_ms": 447,
+  "import_ms": 148,
+  "pack_ms": 65,
+  "game_init_ms": 809,
+  "again_ms": 785,
+  "to_drive_ms": 1469
+ },
+ "all": [
+  {
+   "pyodide_ms": 442,
+   "import_ms": 159,
+   "pack_ms": 65,
+   "game_init_ms": 809,
+   "again_ms": 773
+  },
+  {
+   "pyodide_ms": 452,
+   "import_ms": 146,
+   "pack_ms": 65,
+   "game_init_ms": 829,
+   "again_ms": 788
+  },
+  {
+   "pyodide_ms": 460,
+   "import_ms": 152,
+   "pack_ms": 65,
+   "game_init_ms": 848,
+   "again_ms": 824
+  },
+  {
+   "pyodide_ms": 446,
+   "import_ms": 147,
+   "pack_ms": 65,
+   "game_init_ms": 803,
+   "again_ms": 771
+  },
+  {
+   "pyodide_ms": 450,
+   "import_ms": 148,
+   "pack_ms": 65,
+   "game_init_ms": 808,
+   "again_ms": 782
+  },
+  {
+   "pyodide_ms": 440,
+   "import_ms": 149,
+   "pack_ms": 64,
+   "game_init_ms": 821,
+   "again_ms": 794
+  },
+  {
+   "pyodide_ms": 447,
+   "import_ms": 146,
+   "pack_ms": 66,
+   "game_init_ms": 794,
+   "again_ms": 783
+  },
+  {
+   "pyodide_ms": 421,
+   "import_ms": 146,
+   "pack_ms": 65,
+   "game_init_ms": 787,
+   "again_ms": 785
+  },
+  {
+   "pyodide_ms": 452,
+   "import_ms": 159,
+   "pack_ms": 68,
+   "game_init_ms": 816,
+   "again_ms": 788
+  }
+ ],
+ "conditions": {
+  "start": {
+   "gpu_driver": "unavailable",
+   "at_utc": "2026-12-28T22:26:57.196Z",
+   "power_profile": "unknown",
+   "ac_power": null,
+   "battery": null,
+   "cpu_governor": "unknown",
+   "load_average": {
+    "1m": 0.71,
+    "5m": 1.14,
+    "15m": 1.41
+   },
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "threads": 4,
+   "standard": false
+  },
+  "end": {
+   "gpu_driver": "unavailable",
+   "at_utc": "2026-12-28T22:27:18.227Z",
+   "power_profile": "unknown",
+   "ac_power": null,
+   "battery": null,
+   "cpu_governor": "unknown",
+   "load_average": {
+    "1m": 0.95,
+    "5m": 1.17,
+    "15m": 1.42
+   },
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "threads": 4,
+   "standard": false
+  }
+ }
+}
