@@ -1,0 +1,165 @@
+{
+ "site": "https://gauthamcodes.github.io/coco-labs/",
+ "when": "2026-12-26T22:34:30.636Z",
+ "ok": false,
+ "found": [
+  {
+   "what": "a longer arm says what was done",
+   "ok": true,
+   "saw": "The elbow is 5 cm further out. A plain piece fills the gap. All 16 parts",
+   "s": 5.4
+  },
+  {
+   "what": "the sentence about the arm is gone with the arm",
+   "ok": false,
+   "saw": "The elbow is 5 cm further out. A plain piece fills the gap. All 3 parts",
+   "s": 6.3
+  },
+  {
+   "what": "the other robot has its own name",
+   "ok": false,
+   "saw": "COCO, part by part",
+   "s": 6.3
+  },
+  {
+   "what": "a colour that one part defines colours the others too",
+   "ok": false,
+   "saw": {
+    "MeshStandardMaterial color=cc1a1a emissive=000000 normals=true": 1,
+    "MeshStandardMaterial color=ffffff emissive=000000 normals=true": 2
+   },
+   "s": 6.3
+  },
+  {
+   "what": "letters where numbers belong are a mistake on their line",
+   "ok": false,
+   "saw": [
+    {
+     "shown": 3,
+     "found": [],
+     "colours": {
+      "MeshStandardMaterial color=cc1a1a emissive=000000 normals=true": 1,
+      "MeshStandardMaterial color=ffffff emissive=000000 normals=true": 2
+     }
+    },
+    "Drag to turn it, or press a part. Each square is 10 cm. All 3 parts"
+   ],
+   "s": 6.9
+  },
+  {
+   "what": "an inertia no body has is said, and the robot stays in sight",
+   "ok": false,
+   "saw": [
+    {
+     "shown": 3,
+     "found": [],
+     "colours": {
+      "MeshStandardMaterial color=cc1a1a emissive=000000 normals=true": 1,
+      "MeshStandardMaterial color=ffffff emissive=000000 normals=true": 2
+     }
+    },
+    "Drag to turn it, or press a part. Each square is 10 cm. All 3 parts"
+   ],
+   "s": 7.4
+  },
+  {
+   "what": "a joint that follows a missing one is a warning, and the robot is drawn",
+   "ok": false,
+   "saw": [
+    {
+     "shown": 3,
+     "found": [],
+     "colours": {}
+    },
+    "This robot could not be drawn: Cannot read properties of undefined (reading 'mimicJoints') All 3 parts"
+   ],
+   "s": 8
+  },
+  {
+   "what": "Lazy Theta* finds its path after a file that emptied its own map",
+   "ok": false,
+   "saw": [
+    "Stopped with an error",
+    "What it gave back is not a path"
+   ],
+   "s": 44.9
+  },
+  {
+   "what": "the scale under the picture ends at the number in the table",
+   "ok": false,
+   "saw": [
+    5,
+    "When a square was checked\n\nfirst\n10\nits path\n\nRViz’s colours"
+   ],
+   "s": 44.9
+  },
+  {
+   "what": "Python calculates as Python does",
+   "ok": false,
+   "saw": "nothing",
+   "s": 46.9
+  },
+  {
+   "what": "the starter A* and COCO’s own find a path of the same cost",
+   "ok": false,
+   "saw": {
+    "How it ended": [
+     "What it gave back is not a path",
+     "Found a path"
+    ],
+    "Length of the path": [
+     "—",
+     "5.45 m"
+    ],
+    "Cost of the path": [
+     "—",
+     "109.02"
+    ],
+    "Squares checked": [
+     "6",
+     "86"
+    ],
+    "Closest it comes to something": [
+     "—",
+     "0.56 m"
+    ],
+    "The same result twice": [
+     "Yes",
+     "not run twice"
+    ]
+   },
+   "s": 78
+  },
+  {
+   "what": "and the page says why their squares differ",
+   "ok": false,
+   "saw": [
+    [
+     "6",
+     "86"
+    ],
+    null
+   ],
+   "s": 78
+  },
+  {
+   "what": "the room is beside COCO’s body",
+   "ok": false,
+   "saw": [
+    "How it ended",
+    "Length of the path",
+    "Cost of the path",
+    "Squares checked",
+    "Closest it comes to something",
+    "The same result twice"
+   ],
+   "s": 78
+  },
+  {
+   "what": "no error on the pages",
+   "ok": true,
+   "saw": [],
+   "s": 78
+  }
+ ]
+}

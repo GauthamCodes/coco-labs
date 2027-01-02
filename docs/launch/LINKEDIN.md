@@ -40,15 +40,16 @@ fleet 3D: docs/v3/data/b_sim3d/ (4 robots, 60 fps median on an EMULATED Nothing 
 
 The result I'm proudest of is a failure. My own leaderboard entry, a Lazy Theta* planner, finds paths shorter
 than the grid-optimal length in the browser model (median ratio 0.978, 100 of 100 scenarios). Under Nav2's
-controller in Gazebo it reached 0 of 5 goals. Logging the costmap under every path the controller received
-showed why: 29–77 % of its paths put the robot's centre in inscribed or lethal cost, against at most 10 % for
+controller in Gazebo it reached none of its goals. Logging the costmap under every path the controller received
+showed why: 29–45 % of its paths put the robot's centre in inscribed or lethal cost, against at most 8 % for
 the planners that reached their goals. A benchmark should show that, not hide it.
 
 <!-- evidence:
 author Gautham Anil, 100/100, median path_ratio 0.9780, held-out 20/20:
   leaderboard/results/depot-nav-100/theta_star/result.json
-0/5 drives: docs/v2/r2/data/r27/summary.json (\StackThetaDrives)
-29-77 % vs <= 10 %: docs/v2/r3/data/a1/README.md, docs/v2/r3/data/a1/costs_summary.json
+0/5 drives: docs/v2/r2/data/r27/summary.json (\StackThetaDrives); two of the five begin or end on a raised floor that
+  Nav2's flat map leaves out (docs/v8.0.1/data/ros2_ends.txt)
+29-45 % vs <= 8 %: docs/v2/r3/data/a1/README.md, on the three others (s001, s021, s081)
 -->
 
 Before this release, I had an independent agent use the site as four kinds of visitor, given only the URL. It

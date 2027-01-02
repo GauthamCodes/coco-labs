@@ -23,6 +23,7 @@ CASES = {
     'teach_tune_dwa.py': ('control', 'arena-nav-50', 1, 300, 'dwa'),
     'localiser_particle_filter.py': ('localisation', 'arena-nav-50', 1, 400, 'ekf'),
     'localiser_empty.py': ('localisation', 'arena-nav-50', 1, 400, 'ekf'),
+    'numbers.py': ('planning', 'arena-nav-50', 3, 3000, 'astar'),   # v8.0.1: everything `math` offers
 }
 _WALL = ('call_ms_max', 'call_ms_total', 'max_call_index')
 

@@ -18,8 +18,19 @@ export const wrongPiece = (errors: string[]) => errors.map((e) => /^kit '(\w+)':
 
 /** The reader's refusals (coco_lab.worldspec and coco_lab.level_check) as one sentence or two; what it says itself if it is none of these. */
 export function wrongInWords(l: Level, errors: string[]): string {
-  const goals = errors.map((e) => /^goal (\d+) /.exec(e)?.[1]).filter((k): k is string => !!k), other = errors.find((e) => !/^goal \d+ /.test(e));
-  if (!other) return `COCO can’t get to goal${goals.length > 1 ? 's' : ''} ${and(goals)}. No way there is wide enough.`;
+  const other = errors.find((e) => !/^goal \d+ /.test(e));
+  if (!other) {
+    // the goals the reader names, by what is wrong with each: off the floor, in or beside something, no way there
+    const kind = (e: string) => (/ is outside the map$/.test(e) ? 'off' : / lies inside or too close to something/.test(e) ? 'into' : 'far');
+    const goals = (k: string) => errors.filter((e) => kind(e) === k).map((e) => /^goal (\d+) /.exec(e)![1]);
+    const off = goals('off'), into = goals('into'), far = goals('far');
+    const them = (k: string[]) => `Goal${k.length > 1 ? 's' : ''} ${and(k)}`, are = (k: string[]) => (k.length > 1 ? 'are' : 'is');
+    return [
+      off.length ? `${them(off)} ${are(off)} not on the floor.` : '',
+      into.length ? `${them(into)} ${are(into)} in something, or too close to it. Move ${into.length > 1 ? 'them' : 'it'}.` : '',
+      far.length ? `COCO can’t get to goal${far.length > 1 ? 's' : ''} ${and(far)}. No way there is wide enough.` : '',
+    ].filter(Boolean).join(' ');
+  }
   if (/fit at the start/.test(other)) return 'COCO doesn’t fit where it starts.';
   const [, id, what] = /^kit '(\w+)': (.*)$/.exec(other) ?? [];
   if (!id) return other;

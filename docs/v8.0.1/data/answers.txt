@@ -1,0 +1,17 @@
+depot-search (expansions): 19 numbers and 500 in its table, 0 and 0 differ 
+   how they ended: {'astar': {'found': 100}, 'dijkstra': {'found': 100}}
+narrow-search (expansions): 19 numbers and 150 in its table, 0 and 0 differ 
+   how they ended: {'astar': {'found': 30}, 'dijkstra': {'found': 30}}
+search-cost (path_cost): 19 numbers and 250 in its table, 0 and 0 differ 
+   how they ended: {'astar': {'found': 50}, 'dijkstra': {'found': 50}}
+any-angle (path_length_m): 19 numbers and 150 in its table, 0 and 0 differ 
+   how they ended: {'theta_star': {'found': 30}, 'astar': {'found': 30}}
+forklift-contacts (contacts): 19 numbers and 150 in its table, 0 and 0 differ 
+   how they ended: {'dwa': {'failed_to_make_progress': 10, 'succeeded': 13, 'timeout': 2, 'no_valid_control': 5}, 'rpp': {'no_valid_control': 18, 'succeeded': 12}}
+corner-time (time_s): 19 numbers and 150 in its table, 0 and 0 differ 
+   how they ended: {'dwa': {'succeeded': 27, 'failed_to_make_progress': 2, 'no_valid_control': 1}, 'rpp': {'succeeded': 18, 'no_valid_control': 12}}
+position-error (mean_err_xy_m): 19 numbers and 150 in its table, 0 and 0 differ 
+   how they ended: {'mcl': {'timeout': 11, 'localised': 19}, 'ekf': {'timeout': 6, 'localised': 23, 'not_localised': 1}}
+fleet-deadlocks (deadlocked_robots): 19 numbers and 150 in its table, 0 and 0 differ 
+   how they ended: {'independent': {'succeeded': 23, 'deadlock': 7}, 'cbs': {'succeeded': 30}}
+numbers that differ: 0

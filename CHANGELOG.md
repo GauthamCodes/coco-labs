@@ -5,6 +5,25 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
+## v8.0.1 — not released yet
+
+Is everything on the site right? The algorithms, the robot, the answers of Research, the chapters and Build were held against something that is not our own code: formulas, small solvers written for it, SciPy, ROS 2's and Gazebo's own programs. How, on how many cases, what came out, and what was not checked: [v8.0.1 status](docs/v8.0.1/STATUS.md).
+
+**What the site said wrong until now**
+- *The browser model beside ROS 2.* "They agree on 77 of 80 planned routes and in 25 to 39 of 70 drives." But some of these begin or end on the Depot's raised floor, and ROS 2 steers by a flat map that does not have it. [Without them](docs/v8.0.1/data/ros2_ends.txt), the same program finds a path in both on all 62 routes. Of 54 drives, COCO finishes 50 to 54 in ROS 2 (each tried three times, two have to work) and only 21 to 38 in the browser, depending on how it steers.
+- *Touching a wall.* The model stops COCO only when its middle is 11 cm from a wall. The leaderboard shows no touch for the waypoint driver, yet COCO's body was inside a wall in [227 of its 370 drives](docs/v8.0.1/data/walls.txt). The results stay; the page now says what they count.
+- *Near forklifts* the model takes the forklifts for larger than they are. With their true shape DWA touches something 13 times and Regulated Pure Pursuit 6 times, [not 20 and 8](docs/v8.0.1/data/forklifts.txt).
+- *The Kalman filter's oval* holds COCO [71 times in 100](docs/v8.0.1/data/filters.txt), not 95.
+
+**Repaired**
+- *Test your own method.* A program that changed its map changed it for every other one. Python's `math`, `**` and `random` now do what Python's do, and ordinary files load. A localiser got COCO's true speed for nothing, a smoothed path was told too long, and squares were counted twice. What is wrong with an answer stands where one looks. On a slow computer the page stopped controllers and filters that had done nothing wrong. The ROS 2 package finds its settings, no longer moves a blocked goal by metres without a word, and [drives in COCO's own stack](docs/v8.0.1/data/ros2_packages.txt).
+- *Build.* It reads a file as ROS and Gazebo do, and says where it reads something else, with the line. "Bigger wheels" and "Longer arm" change what is seen and what collides alike, and [stand still in Gazebo](docs/v8.0.1/data/gazebo_edits.txt). Twelve robots by other people stand where their files say.
+- *Learn.* "A bog" broke chapter 6. Two exercises now and then refused a right answer. The advice beside the PID sliders led nowhere from most settings.
+- [Four students and eight reviewers without history](docs/v8.0.1/STUDENTS.md) looked for faults, the students with 81 programs and 288 robot files of their own. They reported 138 that were right, some of them twice.
+
+**Still not good**
+- The model still lets COCO's body into a wall before it counts, our RRT* leaves out a step of the published method, and the Kalman filter is too sure of itself. Each repair would change stored results.
+
 ## v8.0.0 — 2026-12-27
 
 A simulator that you step into. What was checked, how, and everything else that was repaired: [V10 status](docs/v10/V10_STATUS.md) and [V9 status](docs/v9/V9_STATUS.md).
