@@ -53,6 +53,10 @@ function forklift(s: Sight, [x, y, a]: Pose, [l, w]: XY, waits: boolean) {
 }
 
 const HEAD_ON: View = { x: 14.6, y: 7.3, w: 13, h: 9 }, CROSSING: View = { x: 19.6, y: 7.3, w: 13, h: 9 };
+/** What comes of it when COCO does not give way (held to the recorded drives by test/v9_chapters.test.ts). */
+export const verdict = (rule: 'nobody' | 'forklift', place: Place): string => rule === 'nobody' ? 'Nobody gives way, so they touch.' : place === 'head on' ? 'If only one of them gives way, neither gets through.' : 'The forklift looks only ahead, and COCO comes from the side. So it does not stop, and they touch.';
+/** What happens on the right, where both may give way (held to the same drives). */
+export const together = (place: Place): string => place === 'head on' ? 'On the right the forklift stops when COCO is in front of it. COCO stops too, looks for a way round the forklift, and takes it.' : 'On the right COCO stops, lets the forklift pass, and drives on.';
 const RULES: Record<Rule, string> = { nobody: 'Nobody gives way', forklift: 'Only the forklift stops', both: 'Both give way' };
 
 function Watch() {
@@ -76,12 +80,12 @@ function Watch() {
       }} /> };
   };
   return <Band id="watch" runs="MODEL" lead="The same forklift, the same aisle, and COCO on its way to the ring. A red spot means that they touch." foot={<>
-    <Told before={left === 'forklift' ? 'The forklift stops as soon as COCO is in front of it.' : 'Forklifts keep to their lane, whatever is in it.'}>{left === 'forklift' ? 'If only one of them gives way, neither gets through.' : 'Nobody gives way, so they touch.'}</Told>
+    <Told before={left === 'forklift' ? 'The forklift stops as soon as COCO is in front of it.' : 'Forklifts keep to their lane, whatever is in it.'}>{verdict(left, place)}</Told>
     <div>
-      <p>On the right the forklift stops when COCO is in front of it. COCO stops too, looks for a way round the forklift, and takes it.</p>
+      <p>{together(place)}</p>
       <div className="lesson-try"><Pick name="On the left, who gives way?" value={left} onPick={setLeft} testid="rule" of={[{ id: 'nobody', name: 'Nobody' }, { id: 'forklift', name: 'Only the forklift' }]} />
         <Pick name="How do they meet?" value={place} onPick={setPlace} testid="place" of={[{ id: 'head on', name: 'Head on' }, { id: 'crossing', name: 'At a crossing' }]} /></div>
-      <p className="lesson-source">Drives of COCO’s model. That a forklift stops for COCO is a rule we made, as a careful driver would. It is not something COCO can count on.</p>
+      <p className="lesson-source">Drives of COCO’s model. That a forklift stops for COCO is a rule we made, as a careful driver would. It is not something COCO can count on. The model draws circles round a forklift, so it can count as touching when COCO is still up to about 25&nbsp;centimetres away.</p>
     </div>
   </>}>
     <div className="race" ref={near} data-model="" data-ready={data ? '' : undefined}><div ref={play.root}>

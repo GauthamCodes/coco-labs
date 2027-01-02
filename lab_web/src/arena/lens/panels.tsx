@@ -20,6 +20,9 @@ const last = (b: FamilyBatch | null, k: string) => {
   return c && c.length ? c[c.length - 1] : undefined;
 };
 
+/** A bay as the page names it, from 1 (the model numbers its regions from 0). */
+const bay = (v: unknown) => (v === undefined || v === null ? '—' : fmt(Number(v) + 1));
+
 /** One inspector template per family: the latest batch's values at the shown tick. */
 function rows(family: string, b: FamilyBatch): [string, string][] {
   switch (family) {
@@ -68,10 +71,10 @@ function rows(family: string, b: FamilyBatch): [string, string][] {
     case 'decide.search':
       if (b.channel.endsWith('.belief.v1')) {
         const p = b.columns.probability as ArrayLike<number>;
-        return [...Array.from(p, (v, i): [string, string] => [`bay ${i}`, `${(100 * v).toFixed(1)} %`])];
+        return [...Array.from(p, (v, i): [string, string] => [`bay ${i + 1}`, `${(100 * v).toFixed(1)} %`])];
       }
-      if (b.channel.endsWith('.action.v1')) return [['chosen bay', fmt(last(b, 'region'))], ['expected cost', fmt(last(b, 'expected_cost'))], ['why', String(last(b, 'reason'))]];
-      if (b.channel.endsWith('.observation.v1')) return [['looked in bay', fmt(last(b, 'region'))], ['found', String(last(b, 'found'))]];
+      if (b.channel.endsWith('.action.v1')) return [['chosen bay', bay(last(b, 'region'))], ['expected cost', fmt(last(b, 'expected_cost'))], ['why', String(last(b, 'reason'))]];
+      if (b.channel.endsWith('.observation.v1')) return [['looked in bay', bay(last(b, 'region'))], ['found', String(last(b, 'found'))]];
       return [['orders considered', fmt((b.columns.order_len as ArrayLike<number>).length)]];
     case 'sensor.detect':
       return [['looked at', String(last(b, 'region_id'))], ['colour', String(last(b, 'colour'))], ['detected', String(last(b, 'detected'))],

@@ -15,7 +15,7 @@
 .ur-canvas canvas:active { cursor: grabbing; }
 .ur-canvas canvas:focus-visible { outline-offset: -5px; }
 .ur-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 20% 50%; }
-.ur-view h1 { position: absolute; z-index: 1; top: clamp(24px, 4vh, 44px); left: var(--pad); max-width: calc(100% - var(--pad) - 24px); font-size: clamp(44px, 4.6vw, 76px); pointer-events: none; }
+.ur-view h1 { position: absolute; z-index: 1; top: clamp(24px, 4vh, 44px); left: var(--pad); max-width: calc(100% - var(--pad) - 24px); font-size: clamp(44px, 4.6vw, 76px); overflow-wrap: anywhere; pointer-events: none; }
 .ur-under { position: absolute; z-index: 1; right: 24px; bottom: 36px; left: var(--pad); pointer-events: none; }
 .ur-under :is(button, label) { pointer-events: auto; }
 .ur-says { max-width: 46em; margin: 0 0 18px; color: var(--quiet); font-size: var(--t16); text-wrap: pretty; }
@@ -32,6 +32,7 @@
 /* its parts, which open when one is pressed */
 .ur-tree { position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; box-sizing: border-box; width: 372px; padding: 28px 24px 32px var(--pad); overflow-y: auto; background: rgb(16 22 29 / .94); color: var(--text); font-size: var(--t16); line-height: 1.45; }
 .ur[data-tree] .ur-view h1, .ur[data-tree] .ur-under { left: 404px; }
+.ur[data-tree] .ur-view h1 { max-width: calc(100% - 428px); }
 .ur-tree h2 { margin: 0 0 12px; font-size: var(--h3); }
 .ur-tree h2 small { display: block; margin-top: 4px; color: var(--quiet); font: 400 var(--t16)/1.4 var(--sans); }
 .ur-close { float: right; margin-top: 6px; }
@@ -127,6 +128,7 @@
   .ur-view { position: sticky; z-index: 3; top: 0; height: var(--robot); }
   .ur-view h1 { top: 14px; font-size: clamp(38px, 10vw, 48px); }
   .ur[data-tree] .ur-view h1, .ur[data-tree] .ur-under { left: var(--pad); }
+  .ur[data-tree] .ur-view h1 { max-width: calc(100% - 2 * var(--pad)); }
   .ur-under { position: absolute; right: var(--pad); bottom: 14px; }
   .ur-says { margin-bottom: 10px; line-height: 1.35; }
   .ur-do { gap: 8px; }
@@ -144,6 +146,7 @@
   .ur-view { grid-area: 1 / 1 / 3 / 2; position: sticky; top: 0; align-self: start; height: 100svh; }
   .ur-view h1 { top: 12px; font-size: clamp(30px, 8.4vh, 40px); }
   .ur[data-tree] .ur-view h1, .ur[data-tree] .ur-under { left: var(--pad); }
+  .ur[data-tree] .ur-view h1 { max-width: calc(100% - 2 * var(--pad)); }
   .ur-under { right: 16px; bottom: 12px; }
   .ur-says { margin-bottom: 8px; line-height: 1.3; }
   .ur-do { flex-wrap: nowrap; gap: 8px; }

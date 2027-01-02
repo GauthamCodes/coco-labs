@@ -79,6 +79,7 @@ export async function parseConverted(bytes: Uint8Array, caseGrid?: WorldGrid): P
     start: [start[0], start[1], 0], dt: DT, radius: 0, limits: {},
     lidar: { samples: 0, angle_min: 0, angle_max: 0, range_max: 0, mount: [0, 0, 0] },
     planners: [header.algorithm], planner: header.algorithm, hash: '',
+    ...(grid.resolution ? {} : { cells: true as const }),
   };
 
   // the search, keyed by the tick it was planned at

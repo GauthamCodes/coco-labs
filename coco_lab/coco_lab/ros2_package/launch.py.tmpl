@@ -7,9 +7,9 @@ coco_user_{{NAME}}.launch.py: COCO's Nav2 bring-up with your {{KIND}} in place o
 Start Gazebo with COCO (gazebo_models full_world_robo.launch.py) and the arbiter
 (custom_teleop arbiter.launch.py initial_mode:=nav) first, as for COCO's own Nav2.
 
-  planner     Nav2's behaviour tree asks {{ACTION}} (this package) for paths, not
+  planner     Nav2's behaviour tree asks user_compute_path_to_pose (this package) for paths, not
               planner_server (which still runs, unused)
-  controller  the tree asks {{ACTION}} (this package) to follow them, not controller_server;
+  controller  the tree asks user_follow_path (this package) to follow them, not controller_server;
               commands go into Nav2's velocity smoother, collision monitor, cmd_vel_relay and
               COCO's cmd_vel_arbiter, never straight to the wheels
   localiser   Nav2 runs without AMCL; this package publishes map -> odom and /amcl_pose;

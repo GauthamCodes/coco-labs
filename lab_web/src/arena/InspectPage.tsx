@@ -17,12 +17,13 @@ import { PLANNER_LABEL, type PlayPlanner } from '../game/planners';
 import { SEARCHES, inWords, runsOf, testOf, type CaseGroup, type Run } from '../research/recordings';
 import { checked, runHref, Sentences, useGroups } from '../research/parts';
 import { evidenceHref } from '../learn/evidence';
+import { costWords, searchedWords } from './inspect_words';
 import { lately } from './lens/captions';
 import { LensControls } from './lens/controls';
 import { MissionPanel } from './lens/mission';
 import { EventLog, LensCharts, LensInspector } from './lens/panels';
 import { NoWebGL } from '../pages/Errors';
-import { LENS_BY_ID, LENSES, type LayerDef, type LensId } from './lens/registry';
+import { LENS_BY_ID, LENSES, layerMeaning, type LayerDef, type LensId } from './lens/registry';
 import { PerfOverlay } from './PerfOverlay';
 import { Player } from './Player';
 import { PLAN, scaled, type Colour } from './render/palette';
@@ -63,8 +64,9 @@ function Key({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
     {scaled(colour) ? <i className="in-heat" style={{ background: SCALE_CSS }} /> : <Swatch shape={sign} colour={p[colour] as string} />}
     <span>{label}<small>{meaning}</small>{scale && <small className="in-ends">{scale[0]}<i style={{ background: SCALE_CSS }} role="img" aria-label="from blue to red" />{scale[1] ?? (m.session?.shownSearch?.most.toFixed(1) || '…')}</small>}</span></label></li>;
   const world = (w: (typeof WORLD)[number]) => row(w.id, w.label, w.id === 'lidar' && recording && !trace ? FROM_BELIEF : w.meaning, w.colour, w.scale, w.sign, m.layers[w.id], () => m.toggle(w.id));
-  const layer = (l: LayerDef) => (inPlan ? row(l.id, l.label, l.meaning, l.colour, l.scale, SIGN[l.id] ?? 'square', m.layers[l.id as keyof LayerVisibility], () => m.toggle(l.id as keyof LayerVisibility))
-      : row(l.id, l.label, l.meaning, l.colour, l.scale, SIGN[l.id] ?? 'square', m.lensOn[l.id] ?? false, () => m.setLensOn((o) => ({ ...o, [l.id]: !o[l.id] }))));
+  const stack = recording && m.evidence === 'STACK', meaning = (l: LayerDef) => layerMeaning(l, stack);
+  const layer = (l: LayerDef) => (inPlan ? row(l.id, l.label, meaning(l), l.colour, l.scale, SIGN[l.id] ?? 'square', m.layers[l.id as keyof LayerVisibility], () => m.toggle(l.id as keyof LayerVisibility))
+      : row(l.id, l.label, meaning(l), l.colour, l.scale, SIGN[l.id] ?? 'square', m.lensOn[l.id] ?? false, () => m.setLensOn((o) => ({ ...o, [l.id]: !o[l.id] }))));
   const more = [...own.filter((l) => l.from !== 'watch').map(layer), ...(trace ? [] : WORLD.filter((w) => w.id === 'footprint').map(world))];
   return <div className="in-key"><h2>What you see</h2>
     <ul>{trace ? null : WORLD.slice(0, 3).map(world)}{own.filter((l) => l.from === 'watch').map(layer)}{WORLD.filter((w) => w.id === 'occupancy').map(world)}</ul>
@@ -73,22 +75,15 @@ function Key({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
 }
 
 const N = (n: number) => n.toLocaleString('en');
-/** What the search found, in a sentence. */
-function searched(m: ArenaSceneModel): string | null {
-  const p = m.plan;
-  if (!p) return null;
-  const name = PLANNER_LABEL[p.planner as PlayPlanner] ?? p.planner;
-  const looked = N(Number(p.summary.expansions));
-  if (p.status !== 'found') return `${name} checked ${looked} squares. There is no path to the goal.`;
-  return `${name} checked ${looked} squares. Its path is ${(Number(p.summary.path_length) * m.res).toFixed(1)} metres long${p.summary.path_cost != null ? ` and costs ${Number(p.summary.path_cost).toFixed(1)}` : ''}.`;
-}
+/** What the search found, in a sentence: in squares where the grid has no size (a bare trace, v8.0.1). */
+const searched = (m: ArenaSceneModel) => searchedWords(m.plan, m.world?.cells ? null : m.res);
 
 /** The one line under the picture: what just happened, or how the shared run is going. */
 function Now({ m, lens }: { m: ArenaSceneModel; lens: LensId }) {
   const tick = m.tick?.tick ?? 0, said = m.session ? lately(lens, m.session.families, tick) : null;
   if (m.picked) {
     const c = m.picked;
-    return <p data-testid="inspector"><b>The square in row {c.row}, column {c.col}</b> {c.expansion === null || c.expansion === undefined ? `is ${c.state === 'none' ? 'one the search never checked' : c.state === 'frontier' ? 'one it would check next' : c.state}` : <>was checked as number <span data-testid="inspector-order">{N(c.expansion)}</span></>}.{c.g != null && <> The way there costs <span data-testid="inspector-g">{c.g.toFixed(2)}</span>; from there it guesses {(c.h ?? 0).toFixed(2)} more, {(c.f ?? 0).toFixed(2)} in all.</>}{c.parent && ` It was reached from row ${c.parent[0]}, column ${c.parent[1]}.`}</p>;
+    return <p data-testid="inspector"><b>The square in row {c.row}, column {c.col}</b> {c.expansion === null || c.expansion === undefined ? `is ${c.state === 'none' ? 'one the search never checked' : c.state === 'frontier' ? 'one it would check next' : c.state}` : <>was checked as number <span data-testid="inspector-order">{N(c.expansion)}</span></>}.{c.g != null && <> The way there costs <span data-testid="inspector-g">{c.g.toFixed(2)}</span>{costWords(c, m.session?.shownSearch?.planner || m.plan?.planner || '')}</>}{c.parent && ` It was reached from row ${c.parent[0]}, column ${c.parent[1]}.`}</p>;
   }
   return <p>{said ?? (lens === 'plan' ? searched(m) : null) ?? (m.mode === 'attract' ? 'This is a recording of the model. Choose a place on the map, and COCO goes there.' : m.showLive && m.mode === 'live' ? 'Choose a place on the map, and COCO goes there.' : '')}</p>;
 }

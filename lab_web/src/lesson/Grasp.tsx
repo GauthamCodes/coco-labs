@@ -97,7 +97,8 @@ function Watch() {
     size.observe(canvas.current!);
     return () => { size.disconnect(); t.stage.dispose(); table.current = null; setReady(false); };
   }, [seen]);
-  useEffect(() => { if (ready && data) { setGoing(false); setHeld(false); table.current?.set(data, colour, height / 100); } }, [ready, data, colour]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the flat picture too: a new choice is not yet held
+  useEffect(() => { if (data) { setGoing(false); setHeld(false); if (ready) table.current?.set(data, colour, height / 100); } }, [ready, data, colour]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!going || !data) return;
     const last = data.frames.length - 1;
@@ -126,7 +127,7 @@ function Watch() {
           <Dial name="Put it higher" value={height} min={0} max={30} step={1} shown={`${height} cm`} onChange={setHeight} testid="height" />
         </div>
         <div className="lesson-now"><p role="status" data-testid="grasp-says">{trouble ? <>{trouble} <button type="button" className="miss-again" onClick={again}>Try again</button></> : says}</p></div>
-        <button type="button" className="cl-btn" data-testid="grasp-go" aria-disabled={!can || going || flat ? true : undefined} onClick={() => { if (can && !going && !flat) { setHeld(false); setGoing(true); } }}>{going ? 'Picking it up' : held ? 'Pick it up again' : 'Pick it up'}</button>
+        <button type="button" className="cl-btn" data-testid="grasp-go" aria-disabled={!can || going ? true : undefined} onClick={() => { if (!can || going) return; if (flat) { setHeld(true); finish(info.id); if (!told) end(); } else { setHeld(false); setGoing(true); } }}>{going ? 'Picking it up' : held ? 'Pick it up again' : 'Pick it up'}</button>
       </div>
     </div>
   </Band>;

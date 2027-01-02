@@ -1,0 +1,40 @@
+The facts in Research's answers besides their numbers. 2026-12-27, docs/v8.0.1/checks/facts.py
+depot-search: "100 routes, at least 5 m long, starts over all six zones"
+    100 in depot-nav-100
+    straight line start to goal 5.49 m or more
+    starts per zone {'Forklift lanes': 16, 'High-bay aisles': 17, 'Loading dock': 17, 'Mezzanine': 17, 'Office block': 17, 'Workshop maze': 16}
+    limits {"max_ticks": 3000}
+narrow-search: "30 routes: 15 in the maze, 15 across the aisles"
+    30 in depot-narrow-30
+    straight line start to goal 4.74 m or more
+    features path_length_m 10.2828..51.0291, min_clearance_m 0.15..0.55, narrow_run_m 3.5..25.6456, turns 1..28, zones 1..4, actor_exposure_m 0.0..9.8995
+    through {'zone_workshop': 15, 'zone_high_bay': 15}, at least 5.5 m there
+    limits {"max_ticks": 3000}
+corner-time: "30 routes with at least five turns each"
+    30 in ctrl-corners-30
+    straight line start to goal 5.30 m or more
+    features path_length_m 8.6012..29.3007, min_clearance_m 0.15..0.4571, narrow_run_m 0.9899..13.787, turns 5..13, zones 0..2, actor_exposure_m 0.0..8.2598
+    limits {"max_ticks": 1500}
+position-error: "30 drives, at most two minutes"
+    30 in loc-track-30
+    straight line start to goal 6.45 m or more
+    settings {"mcl": {"mcl.beams": 12, "mcl.inject_fraction": 0.05, "mcl.particles": 60}, "ekf": {"ekf.beams": 12}}
+    COCO in ROS 2: max_beams: 60, max_particles: 2000, min_particles: 500
+    limits {"max_ticks": 1200}
+forklift-contacts: "15 routes, each driven twice, two and a half minutes"
+    30 in ctrl-dynamic-30
+    straight line start to goal 8.50 m or more
+    features path_length_m 8.7196..51.8007, min_clearance_m 0.15..2.2259, narrow_run_m 0.0..13.1213, turns 2..15, zones 1..4, actor_exposure_m 3.087..15.4426
+    15 different routes, each driven {('no_yield', 'yield')}
+    touches as stored {('dwa', 'yield'): 0, ('dwa', 'no_yield'): 20, ('rpp', 'yield'): 0, ('rpp', 'no_yield'): 8}
+    limits {"max_ticks": 1500}
+fleet-deadlocks: "30 rounds, two to four robots"
+    30 in multi-depot-30
+    robots [2, 3, 4]
+    nobody stuck in 23 rounds; the same time in 23 of them, everybody's time added up the same in 23
+    limits {"max_ticks": 6000}
+search-cost: "50 routes, at least 3 m long"
+    50 in arena-nav-50
+    straight line start to goal 3.58 m or more
+    limits {"max_ticks": 3000}
+    the two paths differ on 50 of 50 routes

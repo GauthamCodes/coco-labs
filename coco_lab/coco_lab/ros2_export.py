@@ -48,9 +48,21 @@ ROLES = {
     'localiser': 'It replaces AMCL: Nav2 starts without it, map_server runs from this launch '
                  'file, and the node publishes `/amcl_pose` and the `map -> odom` transform '
                  'from your estimate.'}
-BT_NOTES = {'planner': 'ComputePathToPose names server_name="user_compute_path_to_pose".',
-            'controller': 'FollowPath names server_name="user_follow_path".',
+#: Nav2's tree waits 20 ms for a server to say that it has taken a goal, then ends the drive. A
+#: Python node on a busy computer now and then needs longer (v8.0.1: two of two drives ended so)
+ANSWERS = ' server_timeout="2000"'
+BT_NOTES = {'planner': 'ComputePathToPose names server_name="user_compute_path_to_pose" and '
+                       'gives it 2 s to answer.',
+            'controller': 'FollowPath names server_name="user_follow_path" and gives it 2 s '
+                          'to answer.',
             'localiser': 'nothing (the localiser replaces AMCL; the tree is stock).'}
+#: ``ctx.config`` as an experiment gives it to each kind of file. The page loads this module
+#: without the experiments, so the values stand here; test_ros2_node_inputs.py holds them to a run
+CONFIG = {'planner': {'inflation_radius': 0.5, 'cost_scaling_factor': 10.0,
+                      'robot_radius': 0.25, 'cost_weight': 2.0, 'connectivity': 8},
+          'controller': {'planner': 'astar', 'window.robot_radius': 0.25,
+                         'window.inflation_radius': 0.5, 'window.cost_scaling_factor': 65.0},
+          'localiser': {}}
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
 
 
@@ -71,10 +83,11 @@ def export(source: str, name: str, author: str = 'COCO Lab user',
            'AUTHOR': re.sub(r'[<>&"\']', '', author)[:80], 'LICENCE': licence,
            'SHA': code_sha256(source), 'ROLE': ROLES[kind],
            'BT_NOTE': BT_NOTES[kind],
+           'CONFIG': repr(CONFIG[kind]),
            'PLANNER_SERVER':
-               ' server_name="user_compute_path_to_pose"' if kind == 'planner' else '',
+               ' server_name="user_compute_path_to_pose"' + ANSWERS if kind == 'planner' else '',
            'CONTROLLER_SERVER':
-               ' server_name="user_follow_path"' if kind == 'controller' else ''}
+               ' server_name="user_follow_path"' + ANSWERS if kind == 'controller' else ''}
 
     def fill(t: str) -> str:
         text = (TEMPLATES / t).read_text(encoding='utf-8')

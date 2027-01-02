@@ -22,7 +22,8 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import URDFLoader, { type URDFRobot } from 'urdf-loader';
 import { cocoFinish } from '../design/coco_finish';
-import type { Robot } from './model';
+import { principalAxes, type Robot } from './model';
+import { forDrawing, restOf } from './sanitize';
 import { resolveIn } from './upload';
 import { newGltfLoader } from '../game/render/gltf_loader';
 
@@ -40,9 +41,6 @@ export function sealedManager(): THREE.LoadingManager {
   return m;
 }
 
-/** <texture> elements removed (defence in depth: urdf-loader would load them with an image loader). */
-export const withoutTextures = (text: string) => text.replace(/<texture\b[^>]*\/>|<texture\b[^>]*>[\s\S]*?<\/texture>/g, '');
-
 let cocoGlb: Promise<THREE.Object3D> | null = null;
 /** COCO's bundled model (the same file Home and Drive draw), loaded once. */
 export function loadCocoGlb(): Promise<THREE.Object3D> {
@@ -53,7 +51,7 @@ export function loadCocoGlb(): Promise<THREE.Object3D> {
   return cocoGlb;
 }
 
-const holdsMesh = (o: THREE.Object3D) => { let is = false; o.traverse((m) => { is ||= !!(m as THREE.Mesh).isMesh; }); return is; };
+const holdsMesh = (o: THREE.Object3D) => { let is = false; o.traverse((m) => { is ||= !!(m as THREE.Mesh).isMesh && ((m as THREE.Mesh).geometry.attributes.position?.count ?? 0) > 2; }); return is; };
 const originMatrix = (xyz: number[], rpy: number[], scale: number[]) => {
   const m = new THREE.Matrix4();
   m.compose(new THREE.Vector3(xyz[0], xyz[1], xyz[2]), new THREE.Quaternion().setFromEuler(new THREE.Euler(rpy[0], rpy[1], rpy[2], 'ZYX')), new THREE.Vector3(scale[0], scale[1], scale[2]));
@@ -176,6 +174,10 @@ export class UrdfView {
   robot: URDFRobot | null = null;
   /** mesh paths the last build could not resolve (shown to the visitor) */
   missing: string[] = [];
+  /** mesh paths whose file is here, but holds no shape that can be read */
+  broken: string[] = [];
+  /** meshes that are longer than any robot's part, with that length in metres: drawn in millimetres, most likely */
+  huge: { path: string; long: number }[] = [];
   /** nothing of the robot's own shape could be drawn; its collision shapes stand in for it */
   bare = false;
   /** one square of the floor, in metres */
@@ -313,13 +315,13 @@ export class UrdfView {
     const loader = new URDFLoader(manager), paint = new Paint();
     loader.parseCollision = true;
     loader.packages = (pkg: string) => `package://${pkg}`;
-    this.missing = [];
+    this.missing = []; this.broken = []; this.huge = [];
     loader.loadMeshCb = (path: string, _m: THREE.LoadingManager, material: THREE.Material, done: (o: THREE.Object3D, err?: Error) => void) => {
       const obj = this.mesh(path, paint.of(material), src, manager);
-      if (!obj) { this.missing.push(path); done(new THREE.Group()); return; }   // drawn as nothing; listed for the visitor
-      done(obj);
+      if (!obj) this.missing.push(path); else if (!holdsMesh(obj)) this.broken.push(path);   // drawn as nothing; listed for the visitor
+      done(obj && holdsMesh(obj) ? obj : new THREE.Group());
     };
-    const robot = loader.parse(withoutTextures(text));
+    const robot = loader.parse(forDrawing(text, model));
     // boxes, cylinders and balls still have the loader's own material
     robot.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).type === 'MeshPhongMaterial') m.material = paint.of(m.material as THREE.Material); });
     robot.traverse((o) => {
@@ -327,7 +329,14 @@ export class UrdfView {
       if (c.isURDFVisual) c.traverse((m) => { m.castShadow = m.receiveShadow = true; });
       if (c.isURDFCollider) c.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).material = new THREE.MeshBasicMaterial({ color: LAYER_COLOUR.collision, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); });
     });
-    for (const [n, v] of keep) if (robot.joints[n]) robot.joints[n].setJointValue(v);
+    // limits the wrong way round are swapped, as Gazebo does (the loader would hold the joint at its lower one)
+    for (const j of Object.values(robot.joints)) if (j.limit && Number(j.limit.lower) > Number(j.limit.upper)) [j.limit.lower, j.limit.upper] = [j.limit.upper, j.limit.lower];
+    // a joint that follows another goes where that one takes it, as in ROS: its own limits do not hold it back
+    for (const j of Object.values(robot.joints)) for (const m of j.mimicJoints ?? []) (m as unknown as { ignoreLimits: boolean }).ignoreLimits = true;
+    // (a floating or a planar joint has no single value: it stays where the file puts it, as ROS's robot_state_publisher has it)
+    for (const j of model.joints) if (!j.mimic && robot.joints[j.name] && j.type !== 'floating' && j.type !== 'planar') robot.joints[j.name].setJointValue(keep.get(j.name) ?? restOf(j));
+    // a joint that follows another stands where that one puts it, from the start
+    for (const j of Object.values(robot.joints)) for (const m of j.mimicJoints ?? []) (m as unknown as { updateFromMimickedJoint(v: number): void }).updateFromMimickedJoint(Number(j.angle) || 0);
     // black and dark grey show their shape only by what they reflect: on this dark floor they get more of the room
     robot.traverse((o) => {
       const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
@@ -338,9 +347,13 @@ export class UrdfView {
     });
     this.robot = robot;
     this.scene.add(robot);
+    robot.updateMatrixWorld(true);
+    for (const l of model.links) robot.links[l.name]?.children.filter((c) => (c as THREE.Object3D & { isURDFVisual?: boolean }).isURDFVisual).forEach((c, i) => {
+      const g = l.visuals.filter((v) => !v.lost)[i]?.geometry, long = g?.kind === 'mesh' && holdsMesh(c) ? Math.max(...new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3()).toArray()) : 0;
+      if (g?.kind === 'mesh' && long > 20 && !this.huge.some((x) => x.path === g.filename)) this.huge.push({ path: g.filename, long });
+    });
     this.buildOverlay(model);
     this.bare = !model.links.some((l) => l.visuals.length && robot.links[l.name]?.children.some((c) => (c as THREE.Object3D & { isURDFVisual?: boolean }).isURDFVisual && holdsMesh(c)));
-    if (this.bare) this.layers = { ...this.layers, collision: true };
     this.apply();
     robot.updateMatrixWorld(true);
     this.stand();
@@ -419,24 +432,25 @@ export class UrdfView {
       }
       if (e.endsWith('.dae')) {
         const d = new ColladaLoader(manager).parse(new TextDecoder().decode(bytes), '');
-        return d?.scene ? standardize(d.scene) : null;
+        return d?.scene ? standardize(d.scene) : new THREE.Group();
       }
-    } catch { return null; }
+    } catch { return new THREE.Group(); }   // it is here, and cannot be read
     return null;
   }
 
-  /** Inertia boxes (a uniform box with the same principal moments) and the frame axes, from the checked model. */
+  /** Inertia boxes (a uniform box with the same principal moments, along the body's own axes) and the frame axes, from the checked model. */
   private buildOverlay(model: Robot) {
     if (!this.robot) return;
     for (const l of model.links) {
       const link = this.robot.links[l.name];
       if (!link) continue;
       if (l.inertial && l.inertial.mass > 0) {
-        const { ixx, iyy, izz } = l.inertial.inertia, m = l.inertial.mass;
-        const d = [Math.sqrt(Math.max(0, 6 * (iyy + izz - ixx) / m)), Math.sqrt(Math.max(0, 6 * (ixx + izz - iyy) / m)), Math.sqrt(Math.max(0, 6 * (ixx + iyy - izz) / m))];
+        const { moments: [a, b, c], axes } = principalAxes(l.inertial.inertia), m = l.inertial.mass;
+        const d = [b + c - a, a + c - b, a + b - c].map((v) => Math.sqrt(Math.max(0, (6 * v) / m)));
         const box = new THREE.Mesh(new THREE.BoxGeometry(Math.max(d[0], 1e-3), Math.max(d[1], 1e-3), Math.max(d[2], 1e-3)), new THREE.MeshBasicMaterial({ color: LAYER_COLOUR.inertia, wireframe: true, toneMapped: false }));
         box.matrixAutoUpdate = false;
-        box.matrix.copy(originMatrix(l.inertial.origin.xyz, l.inertial.origin.rpy, [1, 1, 1]));
+        const own = new THREE.Matrix4().makeBasis(...(axes.map((v) => new THREE.Vector3(...v)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]));
+        box.matrix.copy(originMatrix(l.inertial.origin.xyz, l.inertial.origin.rpy, [1, 1, 1])).multiply(own);
         box.userData.layer = 'inertia';
         link.add(box);
       }
@@ -449,19 +463,25 @@ export class UrdfView {
     }
   }
 
+  /** Collision shapes are drawn when they are asked for, and when a robot has nothing else to show. */
+  private get touchable() { return this.layers.collision || this.bare; }
   setLayers(l: Layers) { this.layers = l; this.apply(); this.highlight(); this.kick(); }
   private apply() {
     if (!this.robot) return;
     this.robot.traverse((o) => {
       const c = o as THREE.Object3D & { isURDFVisual?: boolean; isURDFCollider?: boolean };
       if (c.isURDFVisual) c.visible = this.layers.visual;
-      if (c.isURDFCollider) c.visible = this.layers.collision;
+      if (c.isURDFCollider) c.visible = this.touchable;
       if (o.userData.layer === 'inertia') o.visible = this.layers.inertia;
       if (o.userData.layer === 'axes') o.visible = this.layers.axes;
     });
   }
 
-  setJoint(name: string, v: number) { this.keepInSight(() => { this.robot?.joints[name]?.setJointValue(v); }); this.highlight(); this.kick(); }
+  setJoint(name: string, v: number) {
+    const j = this.robot?.joints[name], stops = j && (j.jointType === 'revolute' || j.jointType === 'prismatic') ? j.limit : null, to = stops ? Math.min(Number(stops.upper), Math.max(Number(stops.lower), v)) : v;
+    this.keepInSight(() => { j?.setJointValue(to); });   // held here, so that a joint which follows it stops too
+    this.highlight(); this.kick();
+  }
   jointValue(name: string): number { return Number(this.robot?.joints[name]?.angle ?? 0); }
 
   select(link: string | null) { this.selected = link; this.highlight(); this.kick(); }
@@ -483,7 +503,7 @@ export class UrdfView {
     this.robot!.updateMatrixWorld(true);
     for (const c of link.children) {
       const k = c as THREE.Object3D & { isURDFVisual?: boolean; isURDFCollider?: boolean };
-      if (k.isURDFVisual || (k.isURDFCollider && this.layers.collision)) box.expandByObject(k, true);
+      if (k.isURDFVisual || (k.isURDFCollider && this.touchable)) box.expandByObject(k, true);
     }
     if (box.isEmpty()) {
       this.point.visible = true;
@@ -577,6 +597,8 @@ export class UrdfView {
     root.removeFromParent();
     root.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const mat of [m.material].flat()) mat?.dispose?.(); });
   }
+  /** Take the robot away: the file that is open now has a mistake, and this is not it. */
+  empty() { this.clear(); this.bare = false; this.kick(); }
   private clear() {
     if (!this.robot) return;
     this.scene.remove(this.robot);
@@ -587,6 +609,16 @@ export class UrdfView {
       for (const mat of Array.isArray(m.material) ? m.material : [m.material]) mat?.dispose?.();
     });
     this.robot = null;
+  }
+
+  /** where every part stands, seen from the one they all hang from: x, y, z and a quaternion (for checks) */
+  poses(): Record<string, number[]> {
+    const out: Record<string, number[]> = {}, m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    if (!this.robot) return out;
+    this.robot.updateMatrixWorld(true);
+    const root = this.robot.matrixWorld.clone().invert();
+    for (const [name, link] of Object.entries(this.robot.links)) { m.multiplyMatrices(root, link.matrixWorld).decompose(p, q, s); out[name] = [...p.toArray(), ...q.toArray()]; }
+    return out;
   }
 
   /** what the drawn meshes are made of (for checks): material type, colour, emissive, and whether normals exist */

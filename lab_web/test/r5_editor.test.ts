@@ -88,7 +88,9 @@ describe('the world editor', () => {
     await expect(decodeLevel(`v1.${'A'.repeat(200 * 1024)}`)).rejects.toThrow(/too large/);
     const ok = addGoal(addSolid(newLevel(), 'rack', [5, 5]), [9, 7]);
     expect(asLevel(JSON.parse(JSON.stringify(ok)))).toEqual(ok);
-    for (const bad of [null, 'x', { ...ok, pieces: 'x' }, { ...ok, w: 1e9 }, { ...ok, title: '<img src=x onerror=alert(1)>'.repeat(10) },
+    // v8.0.1: a name too long for the field is cut, not the whole level refused (React shows it as text)
+    expect(asLevel({ ...ok, title: '<img src=x onerror=alert(1)>'.repeat(10) })?.title).toBe('<img src=x onerror=alert(1)>'.repeat(10).slice(0, 80));
+    for (const bad of [null, 'x', { ...ok, pieces: 'x' }, { ...ok, w: 1e9 }, { ...ok, title: 7 },
       { ...ok, pieces: [{ id: '<b>', kind: 'box', center: [1, 1], size: [1, 1], height: 1 }] },
       { ...ok, pieces: [{ id: 'box_1', kind: 'script', center: [1, 1] }] }, { ...ok, goals: [[1, Infinity]] }, { ...ok, start: { x: 1 } }]) {
       expect(asLevel(bad)).toBeNull();

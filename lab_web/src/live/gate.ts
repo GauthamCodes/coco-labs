@@ -106,15 +106,19 @@ export class HealthWatch {
 /**
  * Probe `ws`'s /healthz until a coco.v1 server answers, then call `open()`
  * once (the Live tab creates and connects its LiveClient there, exactly as
- * before). Returns the cancel function.
+ * before). Returns the cancel function. `firstInMs` (v8.0.1) waits before the
+ * first check: after a connection dropped, so that a server which accepts and
+ * closes is not asked again at once, over and over.
  */
 export function openWhenReachable(
-  ws: string, fetchFn: FetchLike, open: () => void, onReport: (r: ProbeReport) => void, timers: Timers = REAL,
+  ws: string, fetchFn: FetchLike, open: () => void, onReport: (r: ProbeReport) => void, timers: Timers = REAL, firstInMs = 0,
 ): () => void {
   const w = new HealthWatch(() => check(ws, fetchFn), (r) => {
     onReport(r);
     if (r.reachable) open();
   }, { stopOnReachable: true }, timers);
-  w.start();
-  return () => w.stop();
+  let wait: unknown = null;
+  if (firstInMs > 0) wait = timers.setTimeout(() => { wait = null; w.start(); }, firstInMs);
+  else w.start();
+  return () => { if (wait != null) timers.clearTimeout(wait); wait = null; w.stop(); };
 }

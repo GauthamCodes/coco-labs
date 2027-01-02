@@ -24,6 +24,6 @@ export const LEARN: Record<PanelId, { title: string; text: string }> = {
   },
   plot: {
     title: 'Plot (as in rqt_plot)',
-    text: 'rqt_plot draws numeric message fields over time: an engineer\'s first look at a controller. Here: the commanded speed v and turn rate ω (/cmd_vel), the distance left to the goal, and the nearest LiDAR return (the smallest valid range in /scan) -- what a local controller like Nav2\'s DWB keeps away from. All are the browser model\'s values against its sim time.',
+    text: 'rqt_plot draws numeric message fields over time: an engineer\'s first look at a controller. Here: the speed v and turn rate ω COCO actually moved at (/odom\'s twist: what the wheels reached after the model\'s acceleration limit, 0 when a wall stops it, so not the command on /cmd_vel_teleop), the distance left to the goal it was driving to, and the nearest LiDAR return (the smallest valid range in /scan) -- what a local controller like Nav2\'s DWB keeps away from. All are the browser model\'s values against its sim time.',
   },
 };

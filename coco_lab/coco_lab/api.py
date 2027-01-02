@@ -40,6 +40,8 @@ Everything here is plain Python (no ROS import, README invariant 1) and evidence
 class MODEL in the browser.
 """
 
+from bisect import bisect_right
+from itertools import accumulate
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from .numerics import math
@@ -93,6 +95,15 @@ class NoValidControl(RuntimeError):
 
 class InvalidPath(RuntimeError):
     """Raise from ``control()`` when the path cannot be followed (Nav2's InvalidPath)."""
+
+
+def _own(v):
+    """Return a copy of plain data (numbers, text, lists, dicts) that shares nothing with it."""
+    if isinstance(v, dict):
+        return {k: _own(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return type(v)([_own(x) for x in v])
+    return v
 
 
 def _f(v, name: str) -> float:
@@ -502,6 +513,9 @@ class Robot(_Msg):
         self.wheel_radius, self.wheel_separation = wheel_radius, wheel_separation
         self.lidar_mount = tuple(lidar_mount)
 
+    def _copy(self) -> 'Robot':
+        return Robot(*[getattr(self, k) for k in self._fields()])
+
     @classmethod
     def from_spec(cls, rb: Dict) -> 'Robot':
         """Return the Robot of a World Spec's ``robot`` block."""
@@ -536,9 +550,32 @@ class Random:
         """Return a normal deviate (Box-Muller; two draws)."""
         return self._rng.gauss(mu, sigma)
 
-    def randrange(self, n: int) -> int:
-        """Return an integer in [0, n)."""
-        return self._rng.randrange(n)
+    def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+        """Return a normal deviate, as :meth:`gauss` does."""
+        return self._rng.gauss(mu, sigma)
+
+    def triangular(self, low: float = 0.0, high: float = 1.0, mode: Optional[float] = None):
+        """Return a float in [low, high], most often near ``mode`` (the middle by default)."""
+        u = self._rng.random()
+        if high == low:
+            return low
+        c = 0.5 if mode is None else (mode - low) / (high - low)
+        if u > c:
+            u, c, low, high = 1.0 - u, 1.0 - c, high, low
+        return low + (high - low) * math.sqrt(u * c)
+
+    def expovariate(self, lambd: float = 1.0) -> float:
+        """Return an exponential deviate of mean ``1 / lambd``."""
+        return -math.log(1.0 - self._rng.random()) / lambd
+
+    def randrange(self, start: int, stop: Optional[int] = None, step: int = 1) -> int:
+        """Return an integer in [0, start), or one of ``range(start, stop, step)``."""
+        if stop is None:
+            return self._rng.randrange(start)
+        r = range(start, stop, step)
+        if not r:
+            raise ValueError(f'randrange({start}, {stop}, {step}) has nothing to choose from')
+        return r[self._rng.randrange(len(r))]
 
     def randint(self, a: int, b: int) -> int:
         """Return an integer in [a, b]."""
@@ -547,6 +584,21 @@ class Random:
     def choice(self, seq):
         """Return one element of a non-empty sequence."""
         return seq[self._rng.randrange(len(seq))]
+
+    def choices(self, population, weights=None, *, cum_weights=None, k: int = 1) -> list:
+        """Return ``k`` elements, each drawn anew, as often as their weights say."""
+        n = len(population)
+        if not n:
+            raise IndexError('choices from an empty sequence')
+        if weights is None and cum_weights is None:
+            return [population[self._rng.randrange(n)] for _ in range(k)]
+        up = list(accumulate(weights)) if cum_weights is None else list(cum_weights)
+        if len(up) != n:
+            raise ValueError(f'{len(up)} weights for {n} elements')
+        if not (up[-1] > 0.0 and math.isfinite(up[-1])):
+            raise ValueError('the weights must add up to more than zero')
+        return [population[min(n - 1, bisect_right(up, self._rng.random() * up[-1]))]
+                for _ in range(k)]
 
     def shuffle(self, items: list) -> None:
         """Shuffle a list in place (Fisher-Yates)."""
@@ -577,6 +629,9 @@ class Context:
     ``time`` sim time (s) and ``dt`` the tick (s); ``budget`` the steps one call may
     take (``step()``); ``initial_pose`` where a localiser starts (``/initialpose``);
     ``emit(kind, **data)`` your thinking (:data:`EVENT_KINDS`).
+
+    ``memory`` is what stays. Everything else is given to you anew at every call, so what your
+    code changes in it is gone at the next one and reaches no other run.
     """
 
     #: events kept per call for drawing (a planner's all go to the run's chain); more are
@@ -588,8 +643,8 @@ class Context:
         """Built by the runner, never by your code."""
         self.rng = Random(rng)
         self.robot = robot
-        self.params = dict(params or {})
-        self.config = dict(config or {})
+        self.params = _own(dict(params or {}))
+        self.config = _own(dict(config or {}))
         self.memory: Dict = {}
         self.time = 0.0
         self.dt = dt
@@ -600,6 +655,30 @@ class Context:
         self.dropped = 0
         self._sink = sink
         self._costmap: Optional[Costmap] = None
+        #: what the runner gave, for _renew(): nobody else holds these objects
+        self._given = {'rng': self.rng, 'robot': robot._copy(), 'params': _own(self.params),
+                       'config': _own(self.config), 'dt': dt, 'budget': budget,
+                       'initial_pose': None}
+
+    def _start_at(self, x: float, y: float, theta: float) -> None:
+        """Start a localiser at a pose (``/initialpose``), with an empty memory."""
+        self._given['initial_pose'] = Pose2D(x, y, theta)
+        self.initial_pose = Pose2D(x, y, theta)
+        self.memory = {}
+
+    def _renew(self) -> List[str]:
+        """Give everything but ``memory`` anew; return the names of what had been changed."""
+        changed = []
+        for name, value in self._given.items():
+            if getattr(self, name, None) == value:
+                continue
+            changed.append(name)
+            if isinstance(value, Robot):
+                value = value._copy()
+            elif isinstance(value, Pose2D):
+                value = Pose2D(value.x, value.y, value.theta)
+            setattr(self, name, _own(value))
+        return changed
 
     def step(self, n: int = 1) -> None:
         """Count ``n`` steps of work; raise :class:`BudgetExceeded` past ``budget``."""

@@ -24,6 +24,18 @@ function Slide({ name, value, min, max, step, says, testId, onChange, onSend }: 
   const sent = useRef(value), send = () => { if (sent.current !== value) { sent.current = value; onSend(); } };
   return <label className="cl-field">{name}: {says}<input type="range" min={min} max={max} step={step} value={value} style={{ '--done': `${(100 * (value - min)) / (max - min)}%` } as CSSProperties} data-testid={testId} onChange={(e) => onChange(Number(e.target.value))} onPointerUp={send} onKeyUp={send} onBlur={send} /></label>;
 }
+/**
+ * What some choices send (v8.0.1). A false belief needs localisation off: a running filter's estimate is the belief, so
+ * coco_lab.move_arena's offset would do nothing (and the Localise lens switches a filter on). "The bay of its colour" is
+ * sent too, so it can be chosen again after a bay was (coco_lab.mission_arena: mission.truth=layout).
+ */
+export const SENDS = {
+  mislocalise: () => ['localise.filter=off', 'move.belief_offset=0.0,-4.0,0.0'],
+  scenario: (v: string) => (v === 'mislocalised' ? ['localise.filter=off', `move.scenario=${v}`] : [`move.scenario=${v}`]),
+  truth: (v: string) => [`mission.truth=${v}`],
+};
+const all = (send: Send, choices: string[]) => { for (const c of choices) send(c); };
+
 const Box = ({ testId, children, hint }: { testId: string; children: ReactNode; hint: string }) => <div data-testid={testId}><div className="tl-fields">{children}</div><p className="in-hint">{hint}</p></div>;
 
 function LocaliseControls({ send, initial }: { send: Send; initial?: Initial }) {
@@ -51,22 +63,22 @@ function MapControls({ send, initial }: { send: Send; initial?: Initial }) {
 
 function MoveControls({ send, initial }: { send: Send; initial?: Initial }) {
   const [controller, setController] = useState(str(initial, 'move.controller', 'dwa')), [scenario, setScenario] = useState(str(initial, 'move.scenario', 'none'));
-  return <Box testId="move-controls" hint="These are our own controllers, written after Nav2’s. People have a body here; in the Gazebo recordings they had none.">
+  return <Box testId="move-controls" hint="These are our own controllers, written after Nav2’s. People have a body here; in the Gazebo recordings they had none. Where it thinks it is elsewhere, its localisation is switched off, so nothing puts it right.">
     <Choice name="How it steers" value={controller} testId="move-controller" of={[['dwa', 'It tries many moves (DWA)'], ['rpp', 'It aims at a point (Regulated Pure Pursuit)'], ['mppi', 'It tries many whole drives (MPPI)'], ['builtin', 'From corner to corner']]} onChange={(v) => { setController(v); send(`move.controller=${v}`); }} />
-    <Choice name="Where" value={scenario} testId="move-scenario" of={[['none', 'Where you send it'], ['static_room', 'Round the end of a wall, into a room'], ['crossing', 'A person crosses'], ['oncoming', 'A person walks towards it'], ['mislocalised', 'It thinks it is 3.4 metres from where it is']]} onChange={(v) => { setScenario(v); send(`move.scenario=${v}`); }} />
+    <Choice name="Where" value={scenario} testId="move-scenario" of={[['none', 'Where you send it'], ['static_room', 'Round the end of a wall, into a room'], ['crossing', 'A person crosses'], ['oncoming', 'A person walks towards it'], ['mislocalised', 'It thinks it is 3.4 metres from where it is']]} onChange={(v) => { setScenario(v); all(send, SENDS.scenario(v)); }} />
   </Box>;
 }
 
 function DecideControls({ send, initial }: { send: Send; initial?: Initial }) {
   const [colour, setColour] = useState(str(initial, 'mission.start', 'red')), [truth, setTruth] = useState(str(initial, 'mission.truth', 'layout')), [detect, setDetect] = useState(num(initial, 'mission.detect', 0.9));
-  return <><Box testId="decide-controls" hint="COCO is told the colour, never where the rod stands. It assumes that its camera sees the rod 9 times in 10.">
+  return <><Box testId="decide-controls" hint="COCO is told the colour, never where the rod stands. It assumes that its camera sees the rod 9 times in 10. Making it believe it is elsewhere switches its localisation off, or the laser would put it right.">
     <Choice name="Fetch the rod that is" value={colour} testId="decide-colour" of={['red', 'green', 'blue', 'yellow'].map((c) => [c, c] as const)} onChange={setColour} />
-    <Choice name="It really stands in" value={truth} testId="decide-truth" of={[['layout', 'the bay of its colour'], ...['1', '2', '3', '4'].map((b) => [`bay_${b}`, `bay ${b}`] as const)]} onChange={(v) => { setTruth(v); if (v !== 'layout') send(`mission.truth=${v}`); }} />
+    <Choice name="It really stands in" value={truth} testId="decide-truth" of={[['layout', 'the bay of its colour'], ...['1', '2', '3', '4'].map((b) => [`bay_${b}`, `bay ${b}`] as const)]} onChange={(v) => { setTruth(v); all(send, SENDS.truth(v)); }} />
     <Slide name="The camera really sees it" value={detect} min={0.3} max={1} step={0.05} says={`${Math.round(100 * detect)} times in 100`} testId="decide-detect" onChange={setDetect} onSend={() => send(`mission.detect=${detect}`)} />
   </Box><p className="rs-buttons">
     <button type="button" className="cl-btn" data-testid="decide-start" onClick={() => send(`mission.start=${colour}`)}>Fetch it</button>
     <button type="button" className="cl-btn cl-btn--line" data-testid="decide-mcl" onClick={() => { send('arena.range_sigma=0.02'); send('localise.filter=mcl'); }}>Let it find its place with the laser</button>
-    <button type="button" className="cl-btn cl-btn--line" data-testid="decide-mislocalise" onClick={() => send('move.belief_offset=0.0,-4.0,0.0')}>Make it believe it is 4 metres south</button>
+    <button type="button" className="cl-btn cl-btn--line" data-testid="decide-mislocalise" onClick={() => all(send, SENDS.mislocalise())}>Make it believe it is 4 metres south</button>
     <button type="button" className="tl-plain" data-testid="decide-abort" onClick={() => send('mission.abort=1')}>Give up</button></p></>;
 }
 
