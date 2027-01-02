@@ -3,7 +3,7 @@
 /** V9: what the pages of Recordings share: the published list, one drive as a small mark, and sentences with where they are from. */
 import { useEffect, useState } from 'react';
 import { evidenceHref } from '../learn/evidence';
-import type { CaseGroup, Outcome, Run, Sentence } from './recordings';
+import type { CaseGroup, Converted, Outcome, Run, Sentence } from './recordings';
 import './recordings.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -19,6 +19,18 @@ export function useGroups(wanted = true): [CaseGroup[] | null, string | null] {
     return () => { mine = false; };
   }, [wanted]);
   return [groups, failed];
+}
+let classes: Promise<Map<string, string>> | null = null;
+/** Each converted run's evidence class (generated/v2/index.json), so that a line says where it was worked out; empty while it loads or if it does not. */
+export function useEvidence(): ReadonlyMap<string, string> {
+  const [of, setOf] = useState<ReadonlyMap<string, string>>(new Map());
+  useEffect(() => {
+    let mine = true;
+    classes ??= fetch(`${BASE}generated/v2/index.json`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((j: { runs?: Converted[] }) => new Map((j.runs ?? []).map((r) => [r.id, r.evidence])));
+    classes.then((m) => { if (mine) setOf(m); }, () => { classes = null; });
+    return () => { mine = false; };
+  }, []);
+  return of;
 }
 export const runHref = (id: string) => `${BASE}?view=research&casefile=${encodeURIComponent(id)}`;
 

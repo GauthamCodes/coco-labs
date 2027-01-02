@@ -1,13 +1,24 @@
 # Copyright 2026 Gautham Anil
-# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Diagnoses use the same COCO-Bench run chains as the failure records."""
 import json
 from pathlib import Path
 
-import pytest
-
 from coco_lab import experiments
 from coco_lab.diagnosis import explain_failure
+import pytest
 
 DOCS = Path(__file__).resolve().parents[2] / 'docs' / 'v2'
 
@@ -26,8 +37,10 @@ def _recorded_case(root, scenario, status):
      'q001', 'not_localised', 'localisation_divergence'),
     ('r3/bench/ctrl-dynamic-30/control/public', 'd001_yield', 'timeout', 'timeout'),
     ('r3/bench/ctrl-corners-30/control/public', 't026', 'failed_to_make_progress', 'oscillation'),
-    ('r3/bench/arena-nav-50/control/public', 's001', 'failed_to_make_progress', 'turning_in_place'),
-    ('r3/bench/arena-nav-50/control/public', 's005', 'failed_to_make_progress', 'turning_in_place'),
+    ('r3/bench/arena-nav-50/control/public', 's001', 'failed_to_make_progress',
+     'turning_in_place'),
+    ('r3/bench/arena-nav-50/control/public', 's005', 'failed_to_make_progress',
+     'turning_in_place'),
     ('r3/bench/ctrl-corridor-30/control/public', 'k025', 'failed_to_make_progress', 'unknown'),
     ('r3/bench/ctrl-corridor-30/control/public', 'k026', 'failed_to_make_progress', 'unknown'),
     ('r3/bench/ctrl-corridor-30/control/public', 'k009', 'no_valid_control', 'unknown'),

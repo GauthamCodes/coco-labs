@@ -36,6 +36,9 @@ def room_of(walls):
 
 # -- 1: two speeds, and what the wheels say ----------------------------------------------------------------------------
 
+STEPS = 60   # of a tenth of a second
+
+
 def wheels(options, spec):
     """Six seconds at two wheel speeds (rad/s): where COCO goes, and where it would be if its wheels were right."""
     robot = spec['robot']
@@ -44,9 +47,13 @@ def wheels(options, spec):
     truth = [(0, 0, math.pi / 2)]
     says = truth.copy()
     rng = random.Random(SEED)
-    for _ in range(60):
+    # sample_delta() takes a variance for each of the 60 steps. This one makes the whole way be off by `noise`, a share of it, as a standard deviation
+    # (when COCO turns on the spot each side rolls too, half the distance between the wheels for every radian)
+    share = STEPS * options['noise'] ** 2
+    faults = [share, share, share, share * (robot['wheel_separation'] / 2) ** 2]
+    for _ in range(STEPS):
         pose = step_pose(truth[-1], speed, turn, 0.1)
-        says.append(apply_delta(says[-1], *sample_delta(*odom_delta(truth[-1], pose), [options['noise']] * 4, rng)))
+        says.append(apply_delta(says[-1], *sample_delta(*odom_delta(truth[-1], pose), faults, rng)))
         truth.append(pose)
     return {'truth': truth, 'says': says, 'speed': speed, 'turn': turn, 'off': math.dist(truth[-1][:2], says[-1][:2]),
             'left': left * 6, 'right': right * 6}
@@ -167,8 +174,17 @@ class Mapper:
 
         code = {FREE: '0', OCCUPIED: '1'}
         floor = sum(k == FREE for k in self.known) / (FINE * FINE * sum(not b for b in self.room.blocked))
+        # only the open squares that COCO can drive to from here, over open squares: a press elsewhere would have no way,
+        # and a dot there would offer a square that cannot be pressed (COCO's own rule passes such edges by too)
+        reach, todo = {self.stops[-1]}, [self.stops[-1]]
+        while todo:
+            c, r = todo.pop()
+            for n in ((c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)):
+                if n not in reach and 0 <= n[0] < WIDTH and 0 <= n[1] < HEIGHT and self.open(*n):
+                    reach.add(n)
+                    todo.append(n)
         return {'stop': self.stops[-1], 'way': way, 'map': ''.join(code.get(k, '2') for k in self.known),
-                'open': [(c, r) for r in range(HEIGHT) for c in range(WIDTH) if self.open(c, r)], 'edges': self.edges(),
+                'open': [(c, r) for r in range(HEIGHT) for c in range(WIDTH) if (c, r) in reach], 'edges': [e for e in self.edges() if e in reach],
                 'floor': min(1, floor), 'done': floor >= 0.995}   # the page knows the room; COCO would look on until no edge is left
 
 
@@ -278,18 +294,23 @@ def moves(options):
 
 
 def push(options):
-    """A mass of 1 kg with drag, pushed towards a line one metre away by a PID controller, for six seconds."""
+    """A mass of 1 kg with drag, pushed towards a line one metre away by a PID controller, for six seconds (steps of Runge and Kutta)."""
     dt = 0.02
-    x = v = area = 0.0
-    line = [[0, x]]
-    for i in range(1, 301):
-        error = 1.0 - x
-        area += error * dt
+
+    def change(place, speed, area):
+        error = 1.0 - place
         # the derivative of the measured place: no kick at the start
-        force = options['kp'] * error + options['ki'] * area - options['kd'] * v
-        v += (force - 0.8 * v) * dt
-        x += v * dt
-        line.append([round(i * dt, 2), x])
+        return speed, options['kp'] * error + options['ki'] * area - options['kd'] * speed - 0.8 * speed, error
+
+    now = (0.0, 0.0, 0.0)   # the place, the speed, and what was missing so far, added up
+    line = [[0, 0.0]]
+    for i in range(1, 301):
+        a = change(*now)
+        b = change(*(n + dt / 2 * k for n, k in zip(now, a)))
+        c = change(*(n + dt / 2 * k for n, k in zip(now, b)))
+        d = change(*(n + dt * k for n, k in zip(now, c)))
+        now = tuple(n + dt / 6 * (p + 2 * q + 2 * r + s) for n, p, q, r, s in zip(now, a, b, c, d))
+        line.append([round(i * dt, 2), now[0]])
     settled = next((t for i, (t, _) in enumerate(line) if all(abs(p - 1) <= 0.02 for _, p in line[i:])), None)
     return {'line': line, 'over': max(0, max(p for _, p in line) - 1), 'settled': settled}
 

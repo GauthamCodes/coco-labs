@@ -1,0 +1,20 @@
+What Build says about Gazebo, tried there. 2026-12-27 (e: 2026-12-29), docs/v8.0.1/checks/gazebo_facts.py
+
+a. a pendulum on j1 falls; j2, whose part is balanced, has <mimic joint="j1">. Turned at two moments, degrees: j1 1, j2 -0; j1 122, j2 -0
+   Gazebo: [Err] [Physics.cc:1808] Attempting to create a mimic constraint for joint [j2] but the chosen physics engine does not support mimic constraints, so no constraint will be created.
+b. its picture and its collision shape are files that are not there; put in with "ros2 run ros_gz_sim create -file", from 1 m up. Its height at two moments, m: -0.46, -40.29. It said: [INFO] [1798368991.172221246] [ros_gz_sim]: Entity creation successful. | [Err] [SystemPaths.cc:426] Unable to find file with URI [model://not_here/meshes/a.stl] | [Err] [SystemPaths.cc:526] Could not resolve file [model://not_here/meshes/a.stl]
+b. only its picture is; it collides as a box; put in with "ros2 run ros_gz_sim create -file", from 1 m up. Its height at two moments, m: 0.34, 0.10. It said: [INFO] [1798368997.835455212] [ros_gz_sim]: Entity creation successful.
+c. a balanced part on a joint with effort 50, told to turn at 1 rad/s. Turned at two moments, degrees: 8, 79
+c. a balanced part on a joint with effort 0, told to turn at 1 rad/s. Turned at two moments, degrees: 0, 0
+c. a balanced part on a joint with effort -1, told to turn at 1 rad/s. Turned at two moments, degrees: 17, 98
+d. a robot without a fault: there
+d. a joint with the name of a part: not there. Gazebo: Msg: Link with name [b] in model with name [r] has a name collision. Please rename this lin
+d. a part called a::b: not there. Gazebo: Msg: Error: Detected delimiter '::' in element name in<link name='a::b'>
+d. two sensors of one name on a part: not there. Gazebo: Msg: sensor with name[s] already exists.
+d. two materials of one name: not there. Gazebo: Msg: Failed to parse the URDF file after converting to SDFormat.
+d. on a world, a base without mass that holds an arm: not there. Gazebo: Msg: relative_to name[a] specified by joint with name[j] does not match a nested model, link, joint, or frame name in model with name[r].
+d. an <axis> without xyz: not there. Gazebo: Msg: The norm of the xyz vector cannot be zero
+e. a part called __b__: not there. Gazebo: Msg: The supplied link name [__b__] is reserved.
+e. a joint that follows the joint of a part without mass: not there. Gazebo: Msg: urdf2sdf: link[c] is not modeled in sdf.[Err] [UserCommands.cc:928] Error Code 41: Msg: A joint with name[k] specified by an axis mimic in joint 
+e. two joints that follow each other: there
+e. a fixed joint that follows itself: there

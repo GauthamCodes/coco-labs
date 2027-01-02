@@ -1,0 +1,30 @@
+Twelve robots by other people in Build, as a visitor brings them. 2026-12-29, docs/v8.0.1/checks/robots.py and lab_web/tools/v801/robots_check.mjs
+The robots are not ours and not in this repository; a ZIP was made of each with the shapes that its file names. For each: links and joints as an XML parser reads them;
+where every part stands for twelve settings of all joints, multiplied out joint by joint; the ends of every slider; whether a joint goes further than its limits.
+
+a1       four legs; unitree_ros be7cab1, BSD-3
+         right: 23 parts drawn, as in the file; every part where the file puts it (to 1e-16 m); sliders that end where the file says: 12, none goes further. The file alone: 5 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 0, warnings 5
+anymal   four legs; anymal_b_simple_description 988b5df, BSD-3
+         right: 22 parts drawn, as in the file; every part where the file puts it (to 2e-16 m); sliders that end where the file says: 12, none goes further. The file alone: 8 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 0, warnings 4
+fanuc    an arm with meshes; moveit_resources e1657c1, BSD
+         right: 9 parts drawn, as in the file; every part where the file puts it (to 4e-16 m); sliders that end where the file says: 6, none goes further. The file alone: 14 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 1, warnings 12
+iiwa     an arm whose shapes are .gltf files; RobotLocomotion/models da07bdf, its own licence file, from iiwa_stack
+         right: 11 parts drawn, as in the file; every part where the file puts it (to 4e-16 m); sliders that end where the file says: 7, none goes further. The file alone: 15 shapes named as missing; in the ZIP: 13 (.gltf, which the page says it does not read). Told about the file: mistakes for a simulator 0, warnings 0
+kinova   an arm; Gepetto example-robot-data 3bc9c93, BSD-2
+         right: 13 parts drawn, as in the file; every part where the file puts it (to 7e-16 m); sliders that end where the file says: 6, none goes further. The file alone: 11 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 0, warnings 1
+panda    an arm with meshes and two sliding fingers; moveit_resources e1657c1, BSD
+         right: 12 parts drawn, as in the file; every part where the file puts it (to 5e-16 m); sliders that end where the file says: 8, none goes further. The file alone: 20 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 1, warnings 9
+pr2      a large one: 95 parts; moveit_resources e1657c1, BSD
+         right: 95 parts drawn, as in the file; every part where the file puts it (to 4e-16 m); sliders that end where the file says: 39, none goes further. The file alone: 38 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 0, warnings 5
+robotiq  a gripper: five joints follow one; robotiq_arg85 a65190b, BSD
+         right: 9 parts drawn, as in the file; every part where the file puts it (to 1e-16 m); sliders that end where the file says: 1, none goes further. The file alone: 10 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 0, warnings 3
+so100    an arm to build oneself; SO-ARM100 141aea7, Apache-2.0
+         right: 7 parts drawn, as in the file; every part where the file puts it (to 2e-16 m); sliders that end where the file says: 6, none goes further. The file alone: 13 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 1, warnings 0
+tb3      on wheels; nav2_minimal_tb3_sim 1.0.1, Apache-2.0
+         right: 13 parts drawn, as in the file; every part where the file puts it (to 1e-16 m); sliders that end where the file says: 2, none goes further. The file alone: 4 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 0, warnings 1
+tb4      on wheels; nav2_minimal_tb4_description 1.0.1, Apache-2.0
+         right: 32 parts drawn, as in the file; every part where the file puts it (to 1e-16 m); sliders that end where the file says: 2, none goes further. The file alone: 11 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 0, warnings 0
+ur5      an arm with .dae shapes; Gepetto example-robot-data 3bc9c93, BSD-2
+         right: 11 parts drawn, as in the file; every part where the file puts it (to 3e-16 m); sliders that end where the file says: 6, none goes further. The file alone: 14 shapes named as missing; in the ZIP: 0. Told about the file: mistakes for a simulator 0, warnings 0
+
+12 of 12 right

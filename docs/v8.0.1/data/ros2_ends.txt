@@ -1,0 +1,57 @@
+(coco_depot_v1: made here again, the same as the file that Gazebo's runs used, byte for byte: True)
+(coco_depot_clutter_v1: made here again, the same as the file that Gazebo's runs used, byte for byte: True)
+Every count of gap.json came out again from the stored rows. Then the same rows, sorted by where the route begins and ends:
+
+                                                           all routes: agree    both ends on ROS’s map   the browser     ROS 2  an end on the raised floor: ROS 2 / the browser
+planning      compute_path_to_pose                                  62 of 80                  62 of 62            62        62      0 / 18 of 18
+planning      compute_path_to_pose+snapped                          78 of 80                  62 of 62            62        62      16 / 18 of 18
+planning      compute_path_to_pose@NavFn                            62 of 80                  62 of 62            62        62      0 / 18 of 18
+planning      compute_path_to_pose@NavFn+snapped                    77 of 80                  62 of 62            62        62      15 / 18 of 18
+planning      compute_path_to_pose@SmacHybrid+snapped               71 of 80                  62 of 62            62        62      9 / 18 of 18
+planning      user_compute_path_to_pose                             77 of 80                  62 of 62            62        62      15 / 18 of 18
+control       dwb                                                   37 of 70                  33 of 54            33        52      0 / 12 of 16
+control       mppi                                                  39 of 70                  36 of 54            38        50      0 / 13 of 16
+control       rpp                                                   25 of 70                  21 of 54            21        54      0 / 12 of 16
+localisation  amcl:mcl                                              12 of 20                  11 of 15            11        15      0 / 4 of 5
+localisation  amcl:mcl_augmented                                    10 of 20                   8 of 15             8        15      0 / 3 of 5
+localisation  pf:mcl                                                12 of 20                  11 of 15            11        15      0 / 4 of 5
+
+35 of the 155 routes begin or end on the raised floor:
+  ctrl-corners-30   t003: ends there
+  ctrl-corners-30   t007: ends there
+  ctrl-corners-30   t016: starts there
+  ctrl-corners-30   t023: ends there
+  ctrl-corners-30   t024: ends there
+  ctrl-corridor-30  k004: ends there
+  ctrl-corridor-30  k007: starts there
+  ctrl-corridor-30  k010: ends there
+  ctrl-dynamic-30   d004: starts there
+  ctrl-dynamic-30   d007: ends there
+  ctrl-dynamic-30   d008: starts there
+  ctrl-dynamic-30   d011: starts there
+  depot-clutter-50  c002: starts there
+  depot-clutter-50  c012: starts there
+  depot-clutter-50  c017: starts there
+  depot-long-50     l001: ends there
+  depot-long-50     l002: ends there
+  depot-long-50     l003: ends there
+  depot-long-50     l005: ends there
+  depot-long-50     l008: ends there
+  depot-long-50     l011: starts there
+  depot-long-50     l014: starts there
+  depot-long-50     l019: starts there
+  depot-long-50     l020: starts there
+  depot-long-50     l022: starts there
+  depot-narrow-30   n001: ends there
+  depot-narrow-30   n015: ends there
+  depot-nav-100     s003: ends there
+  depot-nav-100     s007: ends there
+  depot-nav-100     s025: ends there
+  loc-track-30      p001: ends there
+  loc-track-30      p009: ends there
+  loc-track-30      p010: starts there
+  loc-track-30      p012: ends there
+  loc-track-30      p024: ends there
+
+R2, three sessions of 20 routes: 6 begin or end on the raised floor (s036, s041, s046, s051, s061, s086), the same that Nav2's own planner refused. On the other 14: the A* starter 42 of 42, Nav2's own planner 42 of 42
+R2, 5 drives: s041, s061 begin or end up there. Of the other 3 ended at the goal: the A* starter 3, Lazy Theta* 0, Lazy Theta* again 0, Nav2's own planner 3

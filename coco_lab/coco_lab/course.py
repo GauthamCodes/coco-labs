@@ -194,24 +194,31 @@ def scenarios(e: Dict, which: str, answer: Optional[Dict] = None) -> List[Dict]:
                 f = B.features(w, s)
                 if f is None or not _keep(f, g.get('keep', {})):
                     continue
-                scen.append(dict(s, features=f))
+                s = dict(s, features=f)
+                if e.get('zones'):
+                    s['zone'] = _zone(e, _trip(s))
+                    if not _way_round(e, _trip(s), s['zone']):
+                        continue   # nobody could make this trip (v8.0.1)
+                scen.append(s)
                 if len(scen) == n:
                     break
             if len(scen) == n:
                 break
         if len(scen) < n:
             raise CourseError(f'{e["id"]}: only {len(scen)} of {n} {which} scenarios pass')
-    out = []
-    keep = ('start', 'goal', 'seed', 'config', 'kidnap', 'kidnap_at_s')
-    for i, s in enumerate(scen):
-        d = {k: s[k] for k in keep if k in s}
-        d['id'] = f'{which[0]}{i + 1}'
-        d['start'] = [round(v, 6) for v in d['start']]
-        d['goal'] = [round(v, 6) for v in d['goal'][:2]]
-        out.append(d)
+    out = [_trip(s, f'{which[0]}{i + 1}') for i, s in enumerate(scen)]
     if e.get('zones'):
-        out = [dict(s, zone=_zone(e, s)) for s in out]
+        out = [dict(d, zone=s['zone'] if 'zone' in s else _zone(e, d)) for d, s in zip(out, scen)]
     return out
+
+
+def _trip(s: Dict, name: str = 'x1') -> Dict:
+    """Return what an experiment takes of a drawn scenario."""
+    d = {k: s[k] for k in ('start', 'goal', 'seed', 'config', 'kidnap', 'kidnap_at_s') if k in s}
+    d['id'] = name
+    d['start'] = [round(v, 6) for v in d['start']]
+    d['goal'] = [round(v, 6) for v in d['goal'][:2]]
+    return d
 
 
 def _zone(e: Dict, s: Dict) -> List[float]:
@@ -224,6 +231,34 @@ def _zone(e: Dict, s: Dict) -> List[float]:
     half = e['zones']['half_m']
     return [round(mid[0] - half, 3), round(mid[1] - half, 3),
             round(mid[0] + half, 3), round(mid[1] + half, 3)]
+
+
+def _way_round(e: Dict, s: Dict, zone: List[float]) -> bool:
+    """Return whether the trip can be made with the zone closed (any way will do)."""
+    from heapq import heappop, heappush
+
+    from . import experiments as ex
+    from .costmap import InflationParams
+    from .exp_families import COSTMAPS
+    w = ex.world(e['world'])
+    m = w.lab_map
+    p = ex.plan(_spec(e, [{'name': 'astar'}], [dict(s, zone=None)]))['runs'][0]['params']
+    _, grid = COSTMAPS.get(w, InflationParams(p['inflation_radius'], p['cost_scaling_factor'],
+                                              p['robot_radius']),
+                           p['connectivity'], p['cost_weight'])
+    a, b = m.cell_at(*s['start'][:2]), m.cell_at(*s['goal'][:2])
+    heap, seen = [(0, a)], {a}
+    while heap:
+        _, c = heappop(heap)
+        if c == b:
+            return True
+        for n in grid.neighbours(c):
+            if n not in seen:
+                seen.add(n)
+                x, y = m.cell_centre(*n)
+                if not (zone[0] <= x <= zone[2] and zone[1] <= y <= zone[3]):
+                    heappush(heap, (max(abs(n[0] - b[0]), abs(n[1] - b[1])), n))
+    return False
 
 
 def _reference_cells(e: Dict, s: Dict) -> List:
@@ -448,13 +483,14 @@ def check_median_ratio_max(c, runs, which, **_):
 
 def check_function_cases(c, runs, which, fns=None, cases=None, **_):
     """Check that a function returns the reference solution's values on every case."""
+    from .api import _own   # each call gets lists of its own: an answer may use them up
     user, ref = fns
     tol = c.get('tol', 0.0)
     bad = []
     for args in cases:
-        want = ref(*args)
+        want = ref(*_own(args))
         try:
-            got = user(*args)
+            got = user(*_own(args))
         except Exception as e:  # the learner's function raised: that is the answer to grade
             return [_result(c, False, which, None, None, None,
                             f'your {c["function"]}{_args(args)} raised {type(e).__name__}: '
@@ -471,13 +507,26 @@ def check_function_cases(c, runs, which, fns=None, cases=None, **_):
                     f'all {len(cases)} cases match')]
 
 
+def _out_of_reach(n: int, w: float, copies: int) -> bool:
+    """Return whether no fair draw of ``n`` gives a weight ``w`` this many copies (Chernoff)."""
+    a = copies / n
+    if w >= 1.0 or a == w:
+        return a != w
+    d = (a * math.log(a / w) if a else 0.0) + \
+        ((1 - a) * math.log((1 - a) / (1 - w)) if a < 1 else 0.0)
+    return n * d > 21.0   # a chance below e^-21, one in a billion
+
+
 def check_resample(c, runs, which, fns=None, cases=None, **_):
     """
     Check resampling by properties (any correct resampler passes; the rng is seeded).
 
-    the same number of particles; each one of the inputs; never a zero-weight particle; and
-    each particle's count within ``N w +- (4 sqrt(N w (1 - w)) + 1)`` (a 4-sigma band that
-    multinomial, systematic and stratified resampling all meet at these sizes).
+    the same number of particles; each one of the inputs; never a zero-weight particle; no
+    particle with more or fewer copies than chance could give it (one draw per copy is the
+    method with the most chance in it; systematic and stratified draws have less); and, over
+    all of them, heavy particles neither favoured nor neglected: ``sum (copies - N w) w`` stays
+    within six standard deviations of 0. Until v8.0.1 one draw per copy was refused in every
+    eighth try, and copies by the squared weights passed (docs/v8.0.1/data/exercises.txt).
     """
     from .rng import Rng
     from . import api
@@ -485,7 +534,7 @@ def check_resample(c, runs, which, fns=None, cases=None, **_):
     for k, (parts, wts, seed) in enumerate(cases):
         rng = api.Random(Rng(seed))
         try:
-            out = user(list(parts), list(wts), rng)
+            out = user(api._own(parts), list(wts), rng)
         except Exception as e:  # graded, not raised
             return [_result(c, False, which, None, None, None,
                             f'case {k + 1}: resample raised {type(e).__name__}: {str(e)[:160]}')]
@@ -509,11 +558,19 @@ def check_resample(c, runs, which, fns=None, cases=None, **_):
                 return [_result(c, False, which, None, ci, 0,
                                 f'case {k + 1}: particle {i} has weight 0 but was copied {ci} '
                                 'times (a zero-weight guess must die)')]
-            band = 4 * math.sqrt(n * wi * (1 - wi)) + 1
-            if abs(ci - n * wi) > band:
+            if wi and _out_of_reach(n, wi, ci):
                 return [_result(c, False, which, None, ci, round(n * wi, 2),
                                 f'case {k + 1}: particle {i} (weight {wi:.3f}) was copied {ci} '
                                 f'times; about {n * wi:.1f} expected (copies follow the weights)')]
+        # do the copies follow the weights as a whole? The average weight of a copy says it
+        mean = math.fsum(w * w for w in wts)
+        off = math.fsum((ci - n * wi) * wi for wi, ci in zip(wts, counts)) / n
+        sigma = math.sqrt(max(0.0, math.fsum(w * w * w for w in wts) - mean * mean) / n)
+        if abs(off) > 6 * sigma + 1e-9:
+            return [_result(c, False, which, None, round(mean + off, 6), round(mean, 6),
+                            f'case {k + 1}: heavy particles were copied too '
+                            f'{"often" if off > 0 else "rarely"}: a copy weighs {mean + off:.4f} '
+                            f'on average, {mean:.4f} expected (copies follow the weights)')]
     return [_result(c, True, which, None, f'{len(cases)}/{len(cases)}', len(cases),
                     f'all {len(cases)} weight sets resampled correctly')]
 
@@ -692,8 +749,8 @@ def _load(code: str, entries: List[str]):
     m = user_code.UserModule(code, entry=entries[0])
     fns = []
     for name in entries:
-        f = m.namespace.get(name)
-        if not callable(f):
+        f = m.function(name)
+        if f is None:
             raise CourseError(f'the file has no function {name}()')
         fns.append(f)
     return fns
@@ -779,7 +836,8 @@ def grade(ex_id: str, answer: Dict) -> Dict:
                 cases = _cases(e, which, answer)
                 for c in e['checks']:
                     f = (fns_user[0], fns_ref[0])
-                    results += CHECKS[c['kind']](c, None, which, fns=f, cases=cases)
+                    with fns_user[0].running():   # to compare an answer is to read it
+                        results += CHECKS[c['kind']](c, None, which, fns=f, cases=cases)
         else:
             results += _grade_runs(e, answer, info)
     except Exception as err:  # noqa: B902 -- a broken answer is a graded answer

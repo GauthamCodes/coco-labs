@@ -1,5 +1,10 @@
 # R2 · Bring Your Own Algorithm — results
 
+> **2026-12-27, v8.0.1:** six of the 20 Depot routes that were planned in Gazebo, and two of the five drives, begin or end on the raised floor, which Nav2's
+> flat map does not have. "60/60 against 42/60" and "4/5 against 3/5" count them. On the other routes the A\* starter and Nav2's own planner both found
+> **42 of 42**, and COCO reached **3 of 3** goals with either: [ros2_ends.txt](../../v8.0.1/data/ros2_ends.txt). The exported node had moved such an end
+> by up to 7.4 m without saying so; it no longer does. The numbers below are as they were written.
+
 Prompt: [`R2_PROMPT.md`](R2_PROMPT.md). Progress log: [`R2_STATUS.md`](R2_STATUS.md). Branch `v2/r2-byoa` from main
 `4894c76` (R1 merged); worktree `~/coco_labs_ws/worktrees/r2`. Evidence per checkpoint in [`data/`](data/).
 Evidence classes as in AGENTS.md: **MODEL** (COCO Lab's Python reference, natively or in the browser), **STACK**

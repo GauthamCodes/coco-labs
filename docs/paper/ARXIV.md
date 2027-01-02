@@ -3,6 +3,21 @@
 **Submitting (arXiv or any venue) is Gautham's call** (R3 prompt §0.5). This file says how to make the
 bundle and what to check first. Author: "Gautham Anil" (Gautham, 2026-12-25), no affiliation (Gautham, 2026-11-07).
 
+## Before anybody submits it: one comparison has to be written again (2026-12-27, v8.0.1)
+
+`sections/experiments.tex` compares the model with ROS 2 on routes of which some begin or end on the Depot's raised floor. Nav2's flat map does not have that
+floor, so ROS 2 could not do them, and the text explains the difference by a "start/goal convention" and reports one distance as unresolved. Counted without
+those routes ([ros2_ends.txt](../v8.0.1/data/ros2_ends.txt)): planning agrees on 62 of 62 (not 77 of 80), Nav2's controllers arrive on 50 to 54 of 54
+drives and the model's on 21 to 38 (not "disagreements run both ways"), localisation 15 of 15 and 11. These need that count, and so do their numbers in
+`scripts/paper_numbers.py`:
+
+- *Model versus ROS 2*: the paragraphs *Planning*, *Control*, *Localisation* and *The snapping convention*.
+- *The same planner in the model and in ROS 2*: "60/60 against 42/60, a convention difference". It is 42 of 42 for both on the 14 routes that the map has.
+- *Case study: an any-angle planner …*: 0/5, 3/5 and 4/5 are of five drives, of which two begin or end on the raised floor. Of the other three: 0, 3 and 3.
+- *Why the any-angle planner fails under Nav2*: "29 to 77%" has its 77 from a goal on the raised floor. Without it: 29 to 45%.
+
+Nothing in the paper was changed.
+
 ## Making the PDF and the bundle
 
 - **In CI (no TeX needed locally):** the `Paper` workflow (`.github/workflows/paper.yml`) runs
@@ -47,7 +62,7 @@ regenerate everything).
 4. **Format:** the venue's page limit and template (the draft uses IEEEtran conference); the reproducibility
    appendix may count against the limit.
 5. **Claims:** MODEL vs STACK labels in every result; "no physical robot" stated; negative results (Theta\*'s
-   0/5) kept; the s086 discrepancy stated as unresolved.
+   0/5) kept; the s086 discrepancy explained by the raised floor (above), no longer as unresolved.
 6. **Links:** the "Reproduce this paper" link opens on the deployed site and its digest check passes (it needs
    R3 deployed).
 7. **Licence:** the repository is Apache-2.0; arXiv's licence choice for the paper is Gautham's.

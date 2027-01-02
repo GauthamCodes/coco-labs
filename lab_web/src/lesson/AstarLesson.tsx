@@ -56,7 +56,7 @@ export default function AstarLesson({ at }: { at?: string | null }) {
         </Part>
 
         <Part id="draw">
-          <p>A* and Dijkstra are not the only ones. Breadth-first search takes the fewest steps, and a diagonal step counts as one although it is longer. Theta* need not go from square to square: it may cut across them. RRT has no squares at all. It picks random points and grows a tree towards them, and its path is rarely the shortest.</p>
+          <p>A* and Dijkstra are not the only ones. Breadth-first search takes the fewest steps, and a diagonal step counts as one although it is longer. Theta* need not go from square to square: it may cut across them. RRT does not search square by square. It picks random points and grows a tree towards them, and its path is rarely the shortest.</p>
           <p>Build something that is hard for one and easy for another.</p>
           <DrawWalls />
           <p>One room says little. <a href={experimentHref('planners')} data-testid="in-research">Send six methods on five trips through the Depot</a>, in Research, and compare them there.</p>
