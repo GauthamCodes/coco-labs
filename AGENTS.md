@@ -2,7 +2,7 @@
 
 ## Authority and read first
 
-**v8.0.1 is released (2026-12-31) and is what is public.** It is v8.0.0 made right: [order](docs/v8.0.1/PROMPT.md) · [status, and what was wrong](docs/v8.0.1/STATUS.md). V10 (v8.0.0, 2026-12-27) is its look and its speed: [prompt](docs/v10/V10_PROMPT.md) · [status](docs/v10/V10_STATUS.md) · [DESIGN](docs/v10/DESIGN.md): dark on every page, the colour comes from what the robot measures and computes, few choices, much faster until one drives. CI fails on a page outside that design. The model, its results and the recorded data did not change.
+**v8.0.1 is released (2027-01-02) and is what is public.** It is v8.0.0 made right: [order](docs/v8.0.1/PROMPT.md) · [status, and what was wrong](docs/v8.0.1/STATUS.md). V10 (v8.0.0, 2026-12-27) is its look and its speed: [prompt](docs/v10/V10_PROMPT.md) · [status](docs/v10/V10_STATUS.md) · [DESIGN](docs/v10/DESIGN.md): dark on every page, the colour comes from what the robot measures and computes, few choices, much faster until one drives. CI fails on a page outside that design. The model, its results and the recorded data did not change.
 
 **V9 made it one product:** [prompt](docs/v9/V9_PROMPT.md) · [plan](docs/v9/V9_PLAN.md) · [status](docs/v9/V9_STATUS.md). Its [DESIGN](docs/v9/DESIGN.md) is a record now. **COCO Lab is finished (Gautham, 2026-12-25): no new features, no redesign, no more cuts. Only real faults get touched. Since v8.0.1 it is frozen (Gautham, 2026-12-30): no more looks, no new branches. Only a fault that a visitor meets gets repaired.** V7 and [V8](docs/v8/V8_STATUS.md) are released before it.
 

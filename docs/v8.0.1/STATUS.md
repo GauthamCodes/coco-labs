@@ -2,7 +2,7 @@
 
 The order, word for word: [PROMPT](PROMPT.md). It was worked on in `v8/correctness` (PR #141). Since 29 December everything stands together in
 `integrate/overnight` (PR #154, from main `73114fdb`), with the pull requests #142 to #153 of those two days: [INTEGRATION](INTEGRATION.md) says what went in,
-how each conflict was resolved and what was repaired there. **Released on 31 December 2026** ([his words](#the-release)).
+how each conflict was resolved and what was repaired there. **Released on 2 January 2027** ([his words](#the-release)).
 
 A check counts here only if the right answer comes from somewhere else than the code that is checked. The scripts in `checks/` can be run
 again. `data/` holds what came out, for most of them as a summary of their rows. Those about ROS 2 read recorded sessions of `~/coco_lab_runs`,
@@ -183,7 +183,7 @@ Two further readers went over each of these pull requests. What they found was r
 
 ## The release
 
-Gautham wrote "release" on 30 December 2026. Before the merge ten newer commits of #142 turned up, and he decided: "B and resolve all conflicts", so they [went in first](INTEGRATION.md#the-second-round-of-142) and it went out on the 31st. His other decisions: an unreadable number under "Move COCO without telling it" is refused with the field's name, as it is; the eleven licences stay; three stays
+Gautham wrote "release" on 30 December 2026. Before the merge ten newer commits of #142 turned up, and he decided: "B and resolve all conflicts", so they [went in first](INTEGRATION.md#the-second-round-of-142) and it went out on 2 January 2027. His other decisions: an unreadable number under "Move COCO without telling it" is refused with the field's name, as it is; the eleven licences stay; three stays
 at 0.186 and [#137](https://github.com/GauthamCodes/coco-labs/pull/137) is closed; `planner_theta_star.py` is not touched. After the release this version is frozen: no more looks, no new branches, and only a
 fault that a visitor meets gets repaired.
 

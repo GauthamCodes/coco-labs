@@ -4,6 +4,9 @@ Branch `integrate/overnight` from main `73114fdb`, PR #154. Merged in Gautham's 
 #141, #144, #146, #148, #149, #150, #151, #152, #153, #145, #142, #147, #143. #153 is newer than his list and stands on #152.
 On 31 December the [second round of #142](#the-second-round-of-142) followed: ten more commits, which had come after the first ten.
 
+On 1 January 2027 two updates came into `main` by themselves ([Dependabot](../MAINTAINING.md), merged when every check had passed), and they are in too: #155, the base image of the Codespace, 7.0.0 to 7.1.0, and #156, GitHub's own step that packs the site,
+5.0.0 to 5.0.1. One conflict, in `lab.yml`: #143 had moved that step into another job, so the new version stands there. The sources of the two images differ only in files that the Codespace replaces with this repository's own; its check and its ten rounds passed with the new one.
+
 Each pull request was read by a second reader against the plan (no new features, no redesign but for Drive's, which Gautham asked for, no stored result changed) and the
 rules of [V10's design](../v10/DESIGN.md), and what that reader flagged was checked by a third. No stored result, golden file or recording changes in any of them.
 

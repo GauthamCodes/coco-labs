@@ -3,7 +3,7 @@
 # on a 2-core runner: RTF driving 0.79-0.82 -> 0.99, round gate 20/20 runs; docs/v8/V8_STATUS.md),
 # plus this repository's control gateway and entrypoint, so a Codespace always runs the gateway in this commit
 # (V7.2 added spawn_urdf). Built by Codespaces from the repository root (devcontainer.json: context "..").
-FROM ghcr.io/gauthamcodes/coco-ros2:7.0.0@sha256:c820c430e8328880b75014aa21d55dbd57d6179fc159fcde5aa440fcdaea1cf3
+FROM ghcr.io/gauthamcodes/coco-ros2:7.1.0@sha256:e280b0b9e07ca6fd9ea1c54e78cc36d0b4592f39216e81943705ea04947623be
 COPY hosting/image/hosted_profile.py /opt/coco/bin/hosted_profile.py
 RUN python3 /opt/coco/bin/hosted_profile.py /opt/coco /opt/coco_ws/install/gazebo_models/share/gazebo_models 0.008
 ARG SITE=/opt/coco_ws/install/coco_web/lib/python3.12/site-packages/coco_web

@@ -5,7 +5,7 @@ Every number below comes from a committed record; follow the links. Labels: **MO
 natively), **STACK** (COCO's full ROS 2 stack in Gazebo), **LIVE** (the browser connected to a ROS 2 stack the
 visitor runs). No physical robot exists.
 
-## v8.0.1 — 2026-12-31
+## v8.0.1 — 2027-01-02
 
 Is everything on the site right? The algorithms, the robot, the answers of Research, the chapters, Build, and then the other pages too, were held against something that is not our own code: formulas, small solvers written for it, SciPy, ROS 2's and Gazebo's own programs. How, on how many cases, what came out, and what was not checked: [v8.0.1 status](docs/v8.0.1/STATUS.md).
 
