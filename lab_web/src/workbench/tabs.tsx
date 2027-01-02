@@ -16,9 +16,9 @@ export const TABS: readonly Tool[] = [
   { id: 'gap', label: 'The browser model against ROS 2', href: '?view=workbench&tab=gap', says: 'The same routes in both, and how often the two agree.' },
   // not in Research's index (Gautham, 2026-12-25): reached from the leaderboard, from chapter 12 and its question, from Drive, and from the end of Research
   { id: 'benchmarks', label: 'Benchmarks', href: '?view=workbench&tab=benchmarks', says: 'The fixed sets of routes behind the leaderboard, drawn on the floor.', start: 'The fixed sets of routes that every method is measured on.', up: { name: 'Leaderboard', href: '?view=workbench&tab=leaderboard' } },
-  { id: 'fleet', label: 'A fleet of COCOs', href: '?view=workbench&tab=fleet', says: 'Send up to four robots through the Depot together and see who has to wait.', start: 'Choose a situation and two ways to plan for it. Both drive it, side by side.', up: { name: 'Research', href: '?view=workbench#rs-fleet' } },
+  { id: 'fleet', label: 'A fleet of COCOs', href: '?view=workbench&tab=fleet', says: 'Send up to four robots through the Depot together and see who has to wait.', start: 'Choose a situation and two ways to plan for it. Both drive it, side by side.', up: { name: 'Research', href: '?view=workbench#rs-fleet-deadlocks' } },
   { id: 'editor', label: 'Draw a world', href: '?view=workbench&tab=editor', says: 'Put walls and shelves on a floor of your own, then plan or drive on it.', start: 'Pick a part, then draw it on the floor.', up: { name: 'Drive', href: '?view=play' } },
-  { id: 'datasets', label: 'Download the data', href: '?view=workbench&tab=datasets', says: 'The results and the recordings, as files.' },
+  { id: 'datasets', label: 'Download the data', href: '?view=workbench&tab=datasets', says: 'The results of the runs behind every answer and every set of routes, as files.' },
 ];
 const tool = (id: Tab) => TABS.find((t) => t.id === id)!;
 /** The seven that Research lists. */

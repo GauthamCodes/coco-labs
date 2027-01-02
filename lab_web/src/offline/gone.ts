@@ -18,6 +18,14 @@ export function loadedAgain(error: unknown, w: Pick<Window, 'history' | 'navigat
   return true;
 }
 
+/** A page was shown: the next file that goes missing, after the next deploy, may load the address again (QA 2026-12-29: it stayed marked). */
+export function loadedFine(w: Pick<Window, 'history'> = window): void {
+  const state = w.history.state as { cocoAgain?: boolean } | null;
+  if (!state?.cocoAgain) return;
+  const { cocoAgain: _, ...rest } = state;
+  w.history.replaceState(rest, '');
+}
+
 /**
  * V10: fetch a page's program before anybody asks for it. Leaving in that moment, or a line that fails, breaks it off, and that is no error: the press fetches it then.
  * Only its styles are asked for once more here, because Vite asks for a file of styles only once, and the page would open without them.

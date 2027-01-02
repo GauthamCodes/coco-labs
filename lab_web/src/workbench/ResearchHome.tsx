@@ -37,8 +37,8 @@ export function ResearchHome() {
       <Scale title="How far a square is from the start" says={`The colours of the squares: blue is near the start, green about ${WAY_M / 2} metres away, red ${WAY_M} metres.`} ticks={[0, 10, 20, WAY_M].map((m) => ({ name: `${m} m`, at: m / WAY_M }))} /></div>
     <section aria-labelledby="ask-more">
       <h2 id="ask-more" className="cl-sr">Six more questions</h2>
-      <p className="ask-blocks">Each block is one run: <i className="ty-first" /> the method in the answer did better, <i className="ty-second" /> the other one did, <i className="ty-none" /> it made no difference.</p>
-      <ul>{GROUPS.flatMap((g) => g.ids).filter((id) => id !== FIRST).map((id) => { const w = WORDS[id]; return <li key={id}><a href={questionHref(id)} data-testid={`question-${id}`}>
+      <p className="ask-blocks">Each block is one route, done with both methods: <i className="ty-first" /> the method in the answer did better (where neither wins, the first one named), <i className="ty-second" /> the other one did, <i className="ty-none" /> it made no difference.</p>
+      <ul>{GROUPS.flatMap((g) => g.ids).filter((id) => id !== FIRST).map((id) => { const w = WORDS[id]; return <li key={id}><a href={questionHref(id)} data-testid={`question-${id}`} id={`rs-${id}`}>
         <h3>{ask(id)}</h3><p>{w.short(NUMBERS[id]).replace(/\.$/, '')}</p><TallyBar t={tally(id)} />
       </a></li>; })}</ul>
       <nav aria-label="Tools"><a className="cl-go" href={`${BASE}?view=workbench&tab=studio`} data-testid="wb-tab-studio">Test your own method</a>
